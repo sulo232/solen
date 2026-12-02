@@ -1,6 +1,6 @@
 # Orphan Component Report
 
-Generated 2026-11-01 by `node scripts/orphan-census.mjs --write` (fe-07). Runs monthly via
+Generated 2026-12-02 by `node scripts/orphan-census.mjs --write` (fe-07). Runs monthly via
 `.github/workflows/orphan-sweep.yml`, does not block any PR.
 
 A component below has ZERO mentions of its own basename anywhere under app/, components/,
