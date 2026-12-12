@@ -3,6 +3,7 @@
 // mockup-ok: port of LOCKED search-morph mockup (app/[locale]/dev/search-morph/page.tsx,
 // council-approved 2026-06-30). Entire file is a design port, not a live exploration.
 
+import { NavSearchIcon } from "../layout/NavIcons";
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -27,7 +28,6 @@ import {
   ChevronUp,
   Loader2,
   X,
-  Search,
   Store,
   MapPin,
   Clock,
@@ -1768,8 +1768,8 @@ export function SearchOverlay({
   const collapsedFace = (s: Step) => (
     <button type="button" key={s} onClick={() => openStep(s)}
       className="flex h-14 w-full items-center justify-between px-4 text-left">
-      <span className="text-[14px] font-medium text-s-ink-2">{stepMeta[s].label}</span>
-      <span className={`truncate pl-3 text-[14px] ${stepMeta[s].value ? "font-semibold text-s-ink" : "text-s-ink-2"}`}>
+      <span className="text-[14px] leading-5 font-medium text-s-ink-2">{stepMeta[s].label}</span>
+      <span className={`truncate pl-3 text-[14px] leading-5 ${stepMeta[s].value ? "font-[600] text-s-ink" : "text-s-ink-2"}`}>
         {stepMeta[s].value || stepMeta[s].placeholder}
       </span>
     </button>
@@ -1829,7 +1829,7 @@ export function SearchOverlay({
           </button>
         ) : (
           <span className="grid h-6 w-6 shrink-0 place-items-center">
-            <Search size={19} strokeWidth={2.2} className="text-s-ink-2" />
+            <NavSearchIcon size={19} strokeWidth={1.8} className="text-s-ink-2" />
           </span>
         )}
       {/* R4b (2026-08-02 round 3, owner "it reads zoomed in"): this input computed to 15px.
@@ -1917,8 +1917,8 @@ export function SearchOverlay({
         // forward instead of a wall.
         return (
           <>
-            <p className="mb-1 text-[15px] font-semibold text-s-ink">{noMatchTitleTxt}</p> {/* mockup-ok: variant B, owner pick off /dev/search-states 2026-08-11 */}
-            <p className="mb-3 text-[14px] text-s-ink-2">{t("noMatchBody", { query: serviceQ.trim() })}</p> {/* mockup-ok: variant B, owner pick off /dev/search-states 2026-08-11 */}
+            <p className="mb-1 text-[16px] font-medium leading-[22px] text-s-ink">{noMatchTitleTxt}</p> {/* mockup-ok: variant B, owner pick off /dev/search-states 2026-08-11 */}
+            <p className="mb-3 text-[14px] leading-5 text-s-ink-2">{t("noMatchBody", { query: serviceQ.trim() })}</p> {/* mockup-ok: variant B, owner pick off /dev/search-states 2026-08-11 */}
             {categoryRows}
           </>
         );
@@ -1996,7 +1996,7 @@ export function SearchOverlay({
               </div>
               <button
                 onClick={() => handleSubmit()}
-                className="mt-2 flex w-full items-center justify-center gap-1 py-2 text-[13px] font-semibold text-s-ink transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
+                className="mt-2 flex w-full items-center justify-center gap-1 py-2 text-[15px] font-[600] text-s-ink transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
               >
                 {seeAllResultsTxt} <ChevronRight size={15} strokeWidth={1.9} />
               </button>
@@ -2131,13 +2131,13 @@ export function SearchOverlay({
 
   // selected-ok: bg-s-ink is the ONE primary commit CTA, not a selected state
   const footerInner = (
-    <div className="flex items-center justify-between px-5 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
+    <div className="flex items-center justify-between px-4 pb-[max(14px,env(safe-area-inset-bottom))] pt-3">
       {/* A11 (2026-08-11): 93x21 measured, so the row it sits in gives it the height instead of a
           box around the words (an h-11 wrapper would have drawn a button where a text link belongs).
           The text, the weight and the underline-on-hover are untouched. */}
-      <button onClick={reset} className="flex h-11 items-center text-[14px] font-semibold text-s-ink underline-offset-4 hover:underline">{resetTxt}</button>
-      <button onClick={handleSubmit} className="flex items-center gap-2 rounded-full bg-s-ink px-6 py-3 font-heading text-[15px] font-bold text-white transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide" /* selected-ok: primary commit CTA */>
-        <Search size={16} strokeWidth={1.9} />{submitTxt}
+      <button onClick={reset} className="flex h-11 items-center text-[15px] font-[600] text-s-ink underline-offset-4 hover:underline">{resetTxt}</button>
+      <button onClick={handleSubmit} className="flex items-center gap-2 rounded-full bg-s-ink px-6 py-3 font-heading text-[15px] font-[600] text-white transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide" /* selected-ok: primary commit CTA */>
+        <NavSearchIcon size={16} strokeWidth={1.8} />{submitTxt}
       </button>
     </div>
   );
@@ -2233,12 +2233,12 @@ export function SearchOverlay({
                   visual echo of the collapsed bar (aria-hidden, no pointer-events), not a
                   second control. mockup-ok: SEARCH_MORPH.md H5 */}
               <motion.div aria-hidden style={{ opacity: ghostLabelOp }} className="pointer-events-none absolute inset-x-0 top-0 flex h-14 items-center gap-2.5 px-4"> {/* mockup-ok: SEARCH_MORPH.md H5 */}
-                <Search size={18} strokeWidth={1.9} className="shrink-0 text-s-ink-2" />
+                <NavSearchIcon size={18} strokeWidth={1.8} className="shrink-0 text-s-ink-2" />
                 <span className="truncate font-body text-[16px] font-medium text-s-ink">{ghostLabelTxt}</span>
               </motion.div> {/* mockup-ok: SEARCH_MORPH.md H5 */}
               <motion.div inert={activeStep !== "service"} style={{ opacity: svcT, pointerEvents: svcBodyHit }} className="absolute inset-0 flex flex-col"> {/* S7: inert when this slot is not the active step */}
                 <motion.div style={{ height: headingH, opacity: headingContentOp }} className="shrink-0 overflow-hidden"> {/* mockup-ok: SEARCH_MORPH.md G1/G2, rises with the container, no stagger */}
-                  <h2 className="px-4 pb-1 pt-4 font-heading text-[24px] font-bold leading-tight tracking-[-0.02em] text-s-ink">{searchHeadingTxt}</h2>
+                  <h2 className="px-4 pb-1 pt-4 font-heading text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{searchHeadingTxt}</h2>
                 </motion.div> {/* mockup-ok: SEARCH_MORPH.md F1/F2 */}
                 {/* A2/Model B (2026-07-04): the category pill row sits ABOVE the query input,
                     results-only (showCategoryPills). Picking a pill writes ONLY `category` , it
@@ -2249,7 +2249,7 @@ export function SearchOverlay({
                     so the outer motion.div's height/opacity stay the only animated properties. */}
                 {showCategoryPills && (
                   <motion.div style={{ height: pillsH, opacity: pillsContentOp }} className="shrink-0 overflow-hidden"> {/* mockup-ok: SEARCH_MORPH.md A2/G1/G2 */}
-                    <div className="px-3 pb-2 pt-3">
+                    <div className="px-4 pb-2 pt-3">
                       <CategoryPillsRow active={category} onSelect={setCategory} ariaLabel={categoriesLabelTxt} />
                     </div>
                   </motion.div>
@@ -2258,7 +2258,7 @@ export function SearchOverlay({
                     (no stagger, see the correction note above `containerT`). Wasn't a motion
                     element at all before F1/F2 , content simply rendered at opacity 1 from frame
                     one, the exact "it's all already over there" complaint that started this. */}
-                <motion.div style={{ opacity: fieldOp }} className="shrink-0 px-3 pb-1 pt-4"> {/* mockup-ok: SEARCH_MORPH.md G1/G2 */}
+                <motion.div style={{ opacity: fieldOp }} className="shrink-0 px-4 pb-1 pt-4"> {/* mockup-ok: SEARCH_MORPH.md G1/G2 */}
                   {serviceBar}
                 </motion.div> {/* mockup-ok: SEARCH_MORPH.md G1/G2 */}
                 {/* C6 (round 2, "bottom is cut off"): the footer/steps rows collapse away to 0
@@ -2330,7 +2330,7 @@ export function SearchOverlay({
                     <motion.div inert={inputFocused} style={{ height: locHeadingH, opacity: headingContentOp }} className="shrink-0 overflow-hidden"> {/* mockup-ok: existing focus-fold axis */}
                     <button type="button" onClick={composeStep}
                       className="flex w-full items-center justify-between pb-3 text-left">
-                      <span className="font-heading text-[24px] font-bold leading-tight tracking-[-0.02em] text-s-ink">{locationHeadingTxt}</span>
+                      <span className="font-heading text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{locationHeadingTxt}</span>
                       {/* B1 continued: ONE way back, not two. With the field focused the arrow inside
                           it is the way out, so this collapse chevron would be a second control for
                           the same job on the same screen. His reference carries exactly one. It
@@ -2371,7 +2371,7 @@ export function SearchOverlay({
                           <ChevronLeft size={22} strokeWidth={2.2} />
                         </button>
                       ) : (
-                        <Search size={18} strokeWidth={1.9} className="shrink-0 text-s-ink-2" />
+                        <NavSearchIcon size={18} strokeWidth={1.8} className="shrink-0 text-s-ink-2" />
                       )}
                       {/* mockup-ok: !important preserves the existing look, not a new one; same
                           carve-out as the service query input above (V3-D-input-fill-2026-07-17). */}
@@ -2418,7 +2418,7 @@ export function SearchOverlay({
                     {/* C7: same accordion-collapse as the location heading above. */}
                     <button type="button" onClick={composeStep}
                       className="mb-2 flex shrink-0 items-center justify-between text-left">
-                      <span className="font-heading text-[24px] font-bold leading-tight tracking-[-0.02em] text-s-ink">{dateHeadingTxt}</span>
+                      <span className="font-heading text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{dateHeadingTxt}</span>
                       <ChevronUp size={20} strokeWidth={2.2} className="text-s-ink-2" aria-hidden />
                     </button>
                     <div className="relative mb-3 flex shrink-0 rounded-full bg-s-bg-sunken p-1">
@@ -2426,11 +2426,11 @@ export function SearchOverlay({
                         className="absolute inset-y-1 w-[calc(50%-4px)] rounded-full bg-white shadow-sm"
                         style={{ left: dateTab === "daten" ? 4 : "calc(50% + 0px)" }} />
                       <button onClick={() => setDateTab("daten")}
-                        className={`relative z-10 flex-1 rounded-full py-2 text-center text-[13px] transition-colors ${dateTab === "daten" ? "font-semibold text-s-ink" : "font-medium text-s-ink-2"}`}>
+                        className={`relative z-10 flex-1 rounded-full py-2 text-center text-[14px] leading-5 transition-colors ${dateTab === "daten" ? "font-[600] text-s-ink" : "font-medium text-s-ink-2"}`}>
                         {tabDatesTxt}
                       </button>
                       <button onClick={() => setDateTab("flexibel")}
-                        className={`relative z-10 flex-1 rounded-full py-2 text-center text-[13px] transition-colors ${dateTab === "flexibel" ? "font-semibold text-s-ink" : "font-medium text-s-ink-2"}`}>
+                        className={`relative z-10 flex-1 rounded-full py-2 text-center text-[14px] leading-5 transition-colors ${dateTab === "flexibel" ? "font-[600] text-s-ink" : "font-medium text-s-ink-2"}`}>
                         {tabFlexibleTxt}
                       </button>
                     </div>
@@ -2447,7 +2447,7 @@ export function SearchOverlay({
                         {dateTab === "daten" ? (
                           <motion.div key="daten" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.18 }}>
                             <div className="mb-2 flex items-center justify-between">
-                              <p className="font-heading text-[17px] font-bold capitalize text-s-ink">
+                              <p className="font-heading text-[16px] font-medium leading-[22px] capitalize text-s-ink">
                                 {shownMonth.toLocaleDateString(locale === "fr" ? "fr-CH" : locale === "it" ? "it-CH" : locale === "en" ? "en-CH" : "de-CH", { month: "long" })} {shownMonth.getFullYear()}
                               </p>
                               <div className="flex items-center gap-1">
@@ -2461,7 +2461,7 @@ export function SearchOverlay({
                                 </button>
                               </div>
                             </div>
-                            <div className="mb-1 grid grid-cols-7 text-center text-[12px] font-medium text-s-ink-2">
+                            <div className="mb-1 grid grid-cols-7 text-center text-[14px] leading-5 font-medium text-s-ink-2">
                               {WEEKDAYS.map((w, i) => <span key={i}>{w}</span>)}
                             </div>
                             <MonthGrid monthDate={shownMonth} now={now} windowEnd={windowEnd} selKey={selKey} locale={locale}
@@ -2485,13 +2485,13 @@ export function SearchOverlay({
                                 className="overflow-hidden transition-opacity duration-[280ms] ease-glide"
                                 style={{ opacity: selKey ? 1 : 0 }}
                               >
-                                <p className="mb-2 mt-3 text-[13px] font-semibold text-s-ink">{uhrzeitTxt}</p>
+                                <p className="mb-2 mt-3 text-[16px] font-medium leading-[22px] text-s-ink">{uhrzeitTxt}</p>
                                 <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
                                   {timeChips.map(({ label, urlVal }) => {
                                     const picked = zeitPeriod === urlVal;
                                     return (
                                       <button key={label} onClick={() => setZeitPeriod((cur) => cur === urlVal ? "" : urlVal)}
-                                        className={`shrink-0 rounded-full border px-4 py-2 text-[13px] font-medium transition-colors ${picked ? "border-s-accent bg-s-accent text-white" /* selected-ok: period chip */ : "border-s-border text-s-ink-2 hover:bg-s-bg-sunken"}`}>
+                                        className={`shrink-0 rounded-full border px-4 py-2 text-[13px] font-[600] leading-[18px] transition-colors ${picked ? "border-s-accent bg-s-accent text-white" /* selected-ok: period chip */ : "border-s-border text-s-ink-2 hover:bg-s-bg-sunken"}`}>
                                         {label}
                                       </button>
                                     );
@@ -2506,7 +2506,7 @@ export function SearchOverlay({
                             {/* selected-ok: blue fill for date/slot chips (design contract) */}
                             {flexDates.map((dd) => (
                               <button key={dd} onClick={() => { setDateLabel(dd); setIsoDate(""); setSelKey(null); }}
-                                className={`rounded-2xl border py-4 text-center text-[14px] font-medium transition-colors ${dateLabel === dd ? "border-s-accent bg-s-accent font-semibold text-white" /* selected-ok: flex date chip */ : "border-s-border text-s-ink-2 hover:bg-s-bg-sunken"}`}>
+                                className={`rounded-2xl border py-4 text-center text-[14px] leading-5 font-medium transition-colors ${dateLabel === dd ? "border-s-accent bg-s-accent font-[600] text-white" /* selected-ok: flex date chip */ : "border-s-border text-s-ink-2 hover:bg-s-bg-sunken"}`}>
                                 {dd}
                               </button>
                             ))}
@@ -2537,7 +2537,7 @@ export function SearchOverlay({
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 function SectionLabel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <p className={`mb-1 text-[13px] font-semibold text-s-ink ${className}`}>{children}</p>;
+  return <p className={`mb-1 text-[16px] font-medium leading-[22px] text-s-ink ${className}`}>{children}</p>;
 }
 
 // C3 (2026-08-12, owner: "how to jump to the inspo page from there"). There was no way: the section
@@ -2549,8 +2549,8 @@ function FeedSectionLabel({ children, className = "", href, seeAll }: {
 }) {
   return (
     <div className={`mb-1 flex items-center justify-between ${className}`}>
-      <p className="text-[13px] font-semibold text-s-ink">{children}</p>
-      <Link href={href} className="flex items-center gap-0.5 text-[13px] font-semibold text-s-ink">
+      <p className="text-[16px] font-medium leading-[22px] text-s-ink">{children}</p>
+      <Link href={href} className="flex items-center gap-0.5 text-[14px] leading-5 font-medium text-s-ink">
         {seeAll}
         <ChevronRight size={15} strokeWidth={1.9} />
       </Link>
@@ -2603,7 +2603,7 @@ function CategoryPillsRow({ active, onSelect, ariaLabel }: { active: string; onS
             role="tab"
             aria-selected={isActive}
             onClick={() => onSelect(isActive ? "" : c.slug)}
-            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 font-body text-[15px] leading-none transition-colors duration-150 ease-glide ${isActive ? "border-s-bg-sunken bg-s-bg-sunken font-semibold text-s-ink" /* mockup-ok: locked selected state */ : "border-s-border bg-white font-medium text-s-ink" /* mockup-ok */}`}
+            className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 font-body text-[13px] leading-[18px] transition-colors duration-150 ease-glide ${isActive ? "border-s-bg-sunken bg-s-bg-sunken font-[600] text-s-ink" /* mockup-ok: locked selected state */ : "border-s-border bg-white font-medium text-s-ink" /* mockup-ok */}`}
           >
             {c.iconSrc ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -2636,7 +2636,7 @@ function LookCard({ image, title, onClick }: { image: string; title: string; onC
       <span className="block w-full overflow-hidden rounded-[14px] bg-s-bg-sunken" style={{ aspectRatio: "9 / 16" }}>
         {image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}
       </span>
-      <span className="line-clamp-2 px-0.5 text-[13px] font-semibold leading-snug text-s-ink">{title}</span>
+      <span className="line-clamp-2 px-0.5 text-[14px] font-[600] leading-5 text-s-ink">{title}</span>
     </button>
   );
 }
@@ -2646,8 +2646,8 @@ function LookCard({ image, title, onClick }: { image: string; title: string; onC
 function AutocompleteRow({ label, primary, onClick }: { label: string; primary?: boolean; onClick: () => void }) {
   return (
     <button onClick={onClick} className="flex w-full items-center gap-3 py-2.5 text-left">
-      <Search size={16} strokeWidth={1.9} className="shrink-0 text-s-ink-2" />
-      <span className={`min-w-0 flex-1 truncate text-[14px] text-s-ink ${primary ? "font-semibold" : "font-medium"}`}>{label}</span>
+      <NavSearchIcon size={16} strokeWidth={1.8} className="shrink-0 text-s-ink-2" />
+      <span className={`min-w-0 flex-1 truncate text-[14px] leading-5 text-s-ink ${primary ? "font-[600]" : "font-medium"}`}>{label}</span>
       <ArrowUpLeft size={15} strokeWidth={1.9} className="shrink-0 text-s-ink-2" />
     </button>
   );
@@ -2688,7 +2688,7 @@ function MonthGrid({ monthDate, now, windowEnd, selKey, onPick, locale }: {
             ) : (
               /* mockup-ok: swaps one existing token for another on the today branch, per his question */
               <button onClick={() => onPick(key, `${d}. ${monthLong}`)}
-                className={`grid h-9 w-9 place-items-center rounded-full text-[14px] transition-colors ${selected ? "bg-s-ink font-bold text-white" /* selected-ok: owner 2026-08-12 "tapped is blue it should be black", overruling the blue date-fill row of the design contract by name */ : isToday ? "bg-s-bg-sunken font-bold text-s-ink" : "font-medium text-s-ink hover:bg-s-bg-sunken"}`}>
+                className={`grid h-9 w-9 place-items-center rounded-full text-[14px] transition-colors ${selected ? "bg-s-ink font-[600] text-white" /* selected-ok: owner 2026-08-12 "tapped is blue it should be black", overruling the blue date-fill row of the design contract by name */ : isToday ? "bg-s-bg-sunken font-bold text-s-ink" : "font-medium text-s-ink hover:bg-s-bg-sunken"}`}>
                 {d}
               </button>
             )}
@@ -2736,16 +2736,16 @@ function SuggestRow({ name, sub, Icon, img, photo, rating, tintBg, tintFg, art, 
         )}
         <span className="min-w-0">
           <span className="flex min-w-0 items-baseline gap-2">
-            <span className="min-w-0 truncate text-[15px] font-semibold text-s-ink">{name}</span>
+            <span className="min-w-0 truncate text-[14px] leading-5 font-[600] text-s-ink">{name}</span>
             {/* The gold star against the grey line under it IS the separation, so no dot. */}
             {rating != null ? (
-              <span className="flex shrink-0 items-center gap-1 text-[13px] text-s-ink">
+              <span className="flex shrink-0 items-center gap-1 text-[14px] leading-5 text-s-ink">
                 <Star size={12} strokeWidth={0} fill="currentColor" className="shrink-0 text-s-star" />
                 <span>{rating.toFixed(1)}</span>
               </span>
             ) : null}
           </span>
-          {sub ? <span className="block truncate text-[13px] text-s-ink-2">{sub}</span> : null}
+          {sub ? <span className="block truncate text-[14px] leading-5 text-s-ink-2">{sub}</span> : null}
         </span>
       </button>
       {onRemove && (

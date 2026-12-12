@@ -5,6 +5,10 @@ import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/sup
 import { checkFeatureEnabled, checkUserBanned } from "@/lib/feature-flags";
 import { applyRateLimit, generalLimiter } from "@/lib/ratelimit";
 import { validateBody, expressRebookConfirmSchema } from "@/lib/validations";
+import { SALON_GATE_COLUMNS, checkSalonVisible, checkSalonAcceptsBooking } from "@/lib/bookings/salon-booking-gate";
+import { claimSlot } from "@/lib/bookings/claim-slot";
+import { effectivePaymentMode } from "@/lib/bookings/payment-mode";
+import { isViewerAdmin } from "@/lib/salon-visibility";
 
 // POST /api/bookings/express-rebook/confirm — Confirm express rebook, create booking
 export async function POST(req: NextRequest) {
@@ -35,7 +39,7 @@ export async function POST(req: NextRequest) {
   // resolve the price instead. The client's service_id can no longer drive price or resolution.
   const { data: slot } = await admin
     .from("availability_slots")
-    .select("id, salon_id, service_id, price_override, starts_at, ends_at, status")
+    .select("id, salon_id, service_id, staff_member_id, price_override, starts_at, ends_at, status")
     .eq("id", slot_id)
     .single();
 
@@ -81,6 +85,10 @@ export async function POST(req: NextRequest) {
   // (constrained by staff_member_id up front); this handler's slot query has no such constraint,
   // so a foreign or deactivated staff_member_id would otherwise be written straight onto the booking.
   if (staff_id) {
+    // Same rule and code as POST /api/bookings: the slot's own stylist is the truth.
+    if (slot.staff_member_id && staff_id !== slot.staff_member_id) {
+      return NextResponse.json({ message: "Stylist does not match this slot", code: "STAFF_SLOT_MISMATCH" }, { status: 400 });
+    }
     const { data: staffMember, error: staffError } = await admin
       .from("staff_members")
       .select("id, is_active")
@@ -98,25 +106,56 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Fix C: mirror app/api/bookings/route.ts's status logic. This route has no
-  // payment_method field from the client (no online-pay UI wired here yet), so the
-  // discriminator is the salon's own payment_mode: 'deposit'/'prepay' means the salon
-  // requires online payment before a booking is confirmed, same as the main route's
-  // "ONLINE_PAYMENT_REQUIRED" guard. Such a booking must stay 'pending' + payment_status
-  // 'none' until the Stripe webhook (via a follow-up /api/stripe/booking-pay-intent call,
-  // which is booking_id-generic) flips it to 'confirmed'/'paid'. Only an 'at_salon' salon
-  // gets instant-confirmed here.
-  const { data: salon } = await admin
+  // Salon gates (lib/bookings/salon-booking-gate.ts: every booking creator must pass them), all
+  // decided before any write. Admin client: row policies hide a hidden salon from the caller.
+  // This route has no payment_method field from the client (no online-pay UI wired here yet), so
+  // a deposit/prepay salon (effectivePaymentMode, which honours an enforced admin override) is
+  // treated as an online payment: the booking stays 'pending' + payment_status 'none' until the
+  // Stripe webhook (via a follow-up /api/stripe/booking-pay-intent call, which is booking_id-
+  // generic) flips it to 'confirmed'/'paid'.
+  const { data: salon, error: salonError } = await admin
     .from("salons")
-    .select("payment_mode, booking_confirmation_mode")
+    .select(SALON_GATE_COLUMNS)
     .eq("id", slot.salon_id)
-    .single();
-  const salPayMode = salon?.payment_mode ?? "at_salon";
-  const requiresOnlinePayment = salPayMode === "deposit" || salPayMode === "prepay";
-  const confirmMode = salon?.booking_confirmation_mode ?? "instant";
-  const bookingStatus = requiresOnlinePayment
-    ? "pending"
-    : confirmMode === "manual_approval" ? "pending_approval" : "confirmed";
+    .maybeSingle();
+  if (salonError) {
+    console.error("[express-rebook/confirm] salon lookup failed:", salonError);
+    return NextResponse.json({ error: "Failed to verify salon" }, { status: 500 });
+  }
+  const hidden = await checkSalonVisible(salon, { id: user.id, isAdmin: () => isViewerAdmin(user.id) });
+  if (hidden || !salon) {
+    return NextResponse.json({ error: "Salon not found", code: "SALON_NOT_FOUND" }, { status: 404 });
+  }
+  const mode = effectivePaymentMode({
+    payment_mode: salon.payment_mode ?? null,
+    payment_mode_admin: salon.payment_mode_admin ?? null,
+    payment_mode_enforced: salon.payment_mode_enforced ?? null,
+  });
+  const requiresOnlinePayment = mode === "deposit" || mode === "prepay";
+  const gate = checkSalonAcceptsBooking(salon, {
+    slotStartsAt: slot.starts_at,
+    paymentMethod: requiresOnlinePayment ? "online" : null,
+  });
+  if (!gate.ok) return NextResponse.json({ error: gate.message, code: gate.code }, { status: gate.status });
+  const bookingStatus = requiresOnlinePayment ? "pending" : gate.bookingStatus;
+
+  // source_booking_id becomes rebooked_from_id: it must be the caller's own booking at this salon.
+  if (source_booking_id) {
+    const { data: source, error: sourceError } = await admin
+      .from("bookings")
+      .select("id")
+      .eq("id", source_booking_id)
+      .eq("user_id", user.id)
+      .eq("salon_id", slot.salon_id)
+      .maybeSingle();
+    if (sourceError) {
+      console.error("[express-rebook/confirm] source booking lookup failed:", sourceError);
+      return NextResponse.json({ error: "Failed to verify source booking" }, { status: 500 });
+    }
+    if (!source) {
+      return NextResponse.json({ error: "Source booking not found", code: "SOURCE_BOOKING_INVALID" }, { status: 403 });
+    }
+  }
 
   // Price precedence copied exactly from app/api/bookings/route.ts:295 (slot.price_override ??
   // slot.services?.price ?? 0): the slot's own override wins when set, otherwise its service's
@@ -150,22 +189,21 @@ export async function POST(req: NextRequest) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  // Mark slot as booked. TOCTOU guard (audit fix B): the update only claims the slot if
-  // it is STILL 'available' (the read above is not atomic with this write), and
-  // .select("id") tells us whether this request's write actually matched a row.
-  const { data: slotUpdateRows, error: slotUpdateError } = await admin
-    .from("availability_slots")
-    .update({ status: "booked" })
-    .eq("id", slot_id)
-    .eq("status", "available")
-    .select("id");
+  // Mark slot as booked via claimSlot (the single owner of the slot CAS: only claims it if it is
+  // STILL 'available', since the read above is not atomic with this write). booking_id/booked_by
+  // let the cancel paths free the slot again.
+  const { claimed, error: slotUpdateError } = await claimSlot(admin, slot_id, {
+    booking_id: booking.id,
+    booked_by: user.id,
+  });
 
-  if (slotUpdateError || !slotUpdateRows?.length) {
+  if (slotUpdateError || !claimed) {
     if (slotUpdateError) console.error("[express-rebook/confirm] slot booking update failed:", slotUpdateError);
     // 0 rows matched (or a write error): the slot was claimed by another request between
     // the read and this write. Roll back the booking row we just inserted so no
     // orphan/unheld booking remains.
-    await admin.from("bookings").delete().eq("id", booking.id);
+    const { error: rollbackError } = await admin.from("bookings").delete().eq("id", booking.id);
+    if (rollbackError) console.error("[express-rebook/confirm] booking rollback failed:", { bookingId: booking.id, error: rollbackError });
     return NextResponse.json({ error: "Slot no longer available", code: "SLOT_TAKEN" }, { status: 409 });
   }
 

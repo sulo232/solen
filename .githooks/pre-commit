@@ -1,0 +1,5 @@
+#!/bin/sh
+# Local quality floor (there is no CI until something is pushed). Runs on every commit.
+# Enable once per clone: git config core.hooksPath .githooks
+# Skipping it is a decision the owner makes, not a default.
+exec npm run --silent verify

@@ -107,7 +107,7 @@ function PriceSlider({
   };
   return (
     <div className="pt-1">
-      <div className="mb-4 font-body text-[15px] font-semibold text-s-ink">
+      <div className="mb-4 font-body text-[16px] font-medium leading-[22px] text-s-ink">
         {val >= MAX ? anyLabel : upToLabel(val)}
       </div>
       {/* V3-D392: custom track so the FILL (left → thumb) shows colour (accent blue),
@@ -132,7 +132,7 @@ function PriceSlider({
           style={{ left: `${pct}%` }}
         />
       </div>
-      <div className="mt-2 flex justify-between font-body text-[12px] text-s-ink-2">
+      <div className="mt-2 flex justify-between font-body text-[14px] leading-5 text-s-ink-2">
         <span>CHF {MIN}</span>
         <span>CHF {MAX}+</span>
       </div>
@@ -206,7 +206,7 @@ function RatingBar({
   return (
     <div className="pt-1">
       {/* Selected value: star + the current stop. */}
-      <div className="mb-4 flex items-center gap-1.5 font-body text-[15px] font-semibold text-s-ink">
+      <div className="mb-4 flex items-center gap-1.5 font-body text-[16px] font-medium leading-[22px] text-s-ink">
         <Star size={16} strokeWidth={1.9} stroke="none" aria-hidden className="fill-s-star" />
         {label}
       </div>
@@ -250,9 +250,9 @@ function RatingBar({
         </motion.div>
       </div>
       {/* Tick labels under the track - one per stop, >= 12px. */}
-      <div className="mt-2 flex justify-between font-body text-[12px] text-s-ink-2">
+      <div className="mt-2 flex justify-between font-body text-[14px] leading-5 text-s-ink-2">
         {RATING_STOPS.map((s, i) => (
-          <span key={i} className={i === idx ? "font-semibold text-s-ink" : undefined}>
+          <span key={i} className={i === idx ? "font-[600] text-s-ink" : undefined}>
             {s == null ? anyLabel : String(s)}
           </span>
         ))}
@@ -384,17 +384,18 @@ function SheetChip({
       className={cn(
         // mockup-ok: 44px a11y-floor contract row (interactive controls >= h-11); matches the
         // top-level filter chips raised in SearchTemplate this pass, so in-modal chips stay consistent.
-        "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill px-3.5",
-        "font-body text-[14px] font-medium leading-none",
-        "transition-[background-color,border-color,color,transform] duration-150 ease-glide",
+        "inline-flex min-h-[44px] min-w-[64px] items-center justify-center gap-1.5 rounded-pill px-[18px]",
+        "font-body text-[15px] font-[500] leading-[18px]",
+        "transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-glide",
         "active:scale-[0.97] active:duration-[80ms]",
         "focus-visible:outline-none",
         active
           // Owner (2026-07-02, approved mockup /dev/filter-refine): selected = calm GRAY sunken,
           // NO ink/blue border ("you have the pill, just sync it out grayed"). Gray wash + ink
           // text + semibold (TabPill treatment). border-transparent keeps the box size stable.
-          ? "border border-transparent bg-s-bg-sunken text-s-ink font-semibold"
-          : "border border-s-border bg-white text-s-ink hover:bg-s-bg-sunken",
+          // Owner 2026-11-17 (/dev/chip-questions B, "the black fill fuck no"): chips rest grey, no edge; the picked one is white and lifted. 15/500, no weight change.
+          ? "border border-transparent bg-white text-s-ink shadow-[0_2px_8px_rgba(0,0,0,0.10)]"
+          : "border border-transparent bg-s-bg-sunken text-s-ink",
       )}
     >
       {children}
@@ -414,7 +415,7 @@ function FilterGroup({
       {/* V3-D390: heading hidden in a focused single-category sheet (the sheet title
           already names it). Section H2 recipe (LOCKFILE §2.5). */}
       {heading && (
-        <h3 className="font-display mb-3 text-[16px] font-semibold leading-tight tracking-[-0.01em] text-s-ink">
+        <h3 className="font-display mb-3 text-[16px] font-medium leading-[22px] text-s-ink">
           {heading}
         </h3>
       )}
@@ -466,13 +467,13 @@ function FilterSheetContent({
                   className={cn(
                     // mockup-ok: 44px a11y-floor contract row; sort segment raised to min-h-[44px].
                     "relative flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-[9px] px-2 text-center",
-                    "font-body text-[12.5px] leading-none",
+                    "font-body text-[14px] leading-5",
                     "transition-colors duration-150 ease-glide",
                     "focus-visible:outline-none",
                     isActive
                       // Owner (2026-07-01): neutral, not blue. The white pill (below) is
                       // the active fill; the label just goes semibold ink.
-                      ? "font-semibold text-s-ink"
+                      ? "font-[600] text-s-ink"
                       : "font-medium text-s-ink-2 hover:text-s-ink",
                   )}
                 >
@@ -622,7 +623,7 @@ export function FilterSheet(props: FilterSheetProps) {
       aria-live="polite"
       className={cn(
         "flex-1 rounded-pill border border-s-border bg-white px-6 py-3 text-center",
-        "font-body text-[15px] font-medium leading-none tracking-[-0.005em] text-s-ink tabular-nums",
+        "font-body text-[14px] font-medium leading-5 tracking-[-0.005em] text-s-ink tabular-nums",
         "transition-[colors,transform] duration-150 ease-glide",
         "hover:bg-s-bg-sunken active:scale-[0.98] active:duration-[80ms]",
       )}

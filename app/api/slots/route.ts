@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/supabase";
 import { validateBody, createSlotSchema } from "@/lib/validations";
 import { zurichWallClockToUtc, zurichCalendarRange } from "@/lib/time/zurich";
-import { applyRateLimit, generalLimiter } from "@/lib/ratelimit";
+import { applyRateLimit, generalLimiter, getClientIp } from "@/lib/ratelimit";
 import { requireSalonAccess } from "@/lib/auth/require";
 
 // GET /api/slots?salon_id=&date=&service_id=&staff_member_id=
@@ -75,6 +75,9 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  const rateLimited = await applyRateLimit(generalLimiter, { ip: getClientIp(request) });
+  if (rateLimited) return rateLimited;
+
   const supabase = await createServerSupabaseClient();
 
   // 1..45 day span cap applies to BOTH the summary and the row-returning from/to path (a
@@ -97,8 +100,9 @@ export async function GET(request: NextRequest) {
   // booked/available/blocked breakdown back (it renders three status dots, an owner-approved
   // look that must not change), so this calls slot_day_status_summary (day, total, available,
   // booked, blocked), not the plainer slot_day_summary from round 3. See
-  // supabase/migrations/20260904220000_slot_day_summary.sql for both functions (SECURITY
-  // DEFINER, counts only, no row-level fields).
+  // supabase/migrations/20260904220000_slot_day_summary.sql for both functions (counts only,
+  // no row-level fields). SECURITY INVOKER since 20261117115516, so RLS decides what each
+  // caller counts: the public sees available slots only, owners their own salon's booked/blocked.
   if (hasRange && summary) {
     // "as any": slot_day_status_summary is applied live (confirmed via a direct REST rpc call
     // before wiring this) but the generated Database types have not been regenerated yet, so
@@ -118,24 +122,24 @@ export async function GET(request: NextRequest) {
   }
 
   // Build time range: single day (`date`), a 7-day window (`week` anchor), or an explicit
-  // from/to range. Date.UTC handles month/year rollover TZ-stably; comparison strings stay
-  // naive (matches the stored starts_at format / prior single-day behavior).
-  let startOfRange: string;
-  let endOfRange: string;
+  // from/to range. Day bounds are Zurich midnights (DST-correct), not UTC midnights.
+  let firstDay: string;
+  let lastDay: string;
   if (hasRange) {
-    const [fy, fm, fd] = (from as string).split("-").map(Number);
-    const [ty, tm, td] = (to as string).split("-").map(Number);
-    const toDateExclusive = new Date(Date.UTC(ty, tm - 1, td + 1)); // `to` is inclusive
-    startOfRange = `${from}T00:00:00`;
-    endOfRange = `${toDateExclusive.toISOString().slice(0, 10)}T00:00:00`;
+    firstDay = from as string;
+    lastDay = to as string;
   } else {
-    const anchor = (week ?? date) as string;
-    const span = week ? 7 : 1;
-    const [ay, am, ad] = anchor.split("-").map(Number);
-    const endDate = new Date(Date.UTC(ay, am - 1, ad + span));
-    startOfRange = `${anchor}T00:00:00`;
-    endOfRange = `${endDate.toISOString().slice(0, 10)}T00:00:00`;
+    firstDay = (week ?? date) as string;
+    const [ay, am, ad] = firstDay.split("-").map(Number);
+    const last = new Date(Date.UTC(ay, am - 1, ad + (week ? 6 : 0)));
+    lastDay = Number.isFinite(last.getTime()) ? last.toISOString().slice(0, 10) : "";
   }
+  const range = zurichCalendarRange(firstDay, lastDay);
+  if (!range) {
+    return NextResponse.json({ message: "Invalid date", code: "VALIDATION_ERROR" }, { status: 400 });
+  }
+  const startOfRange = range.start;
+  const endOfRange = range.end;
 
   // Column allowlist: this GET has no auth check, so a client-supplied salon_id can be
   // queried by anyone. select("*") used to also return booked_by/booking_id/client_id

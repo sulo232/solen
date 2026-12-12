@@ -39,7 +39,7 @@ export default function CategoryTabBar({ activeCategory, onChange, trailing }: C
             /* V3-D398 (council): text-only tab; active = SOLID accent + white (was the accent-pale tint, which the user
                read as washed-out — "colours, not a pale shape"). Category icons removed (nails/brows made no sense). */
             className={[
-              "flex-shrink-0 px-4 py-3 rounded-pill text-xs font-heading font-medium whitespace-nowrap transition-[background-color,color] duration-150",
+              "flex-shrink-0 px-4 py-3 rounded-pill text-[13px] font-[600] leading-[18px] font-heading whitespace-nowrap transition-[background-color,color] duration-150",
               isActive
                 ? "bg-s-ink text-white"
                 : "bg-s-bg-surface text-s-ink/70 border border-s-border hover:bg-s-bg-sunken",

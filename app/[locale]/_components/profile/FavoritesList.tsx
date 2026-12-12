@@ -92,10 +92,10 @@ export default function FavoritesList({
   if (cards.length === 0) {
     return (
       <div className="mt-10 text-center">
-        <p className="font-body text-[15px] text-s-ink-2">{t("removedFromFavorites")}.</p>
+        <p className="font-body text-[14px] font-normal leading-5 text-s-ink-2">{t("removedFromFavorites")}.</p>
         <a
           href={`/${locale}/inspo`}
-          className="mt-2 inline-block font-body text-[14px] font-medium text-s-accent"
+          className="mt-2 inline-block font-body text-[14px] font-[500] leading-5 text-s-accent"
         >
           {t("view")}
         </a>
@@ -105,7 +105,7 @@ export default function FavoritesList({
 
   return (
     <>
-      <p className="font-body text-[13px] text-s-ink-2">
+      <p className="font-body text-[14px] font-normal leading-5 text-s-ink-2">
         {tProfile("salonsCount", { count: cards.length })}
       </p>
       <section className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">

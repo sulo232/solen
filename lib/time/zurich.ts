@@ -70,6 +70,17 @@ export function zurichYmd(d: Date): string {
   return ZURICH_YMD_FMT.format(d);
 }
 
+// "HH:MM" Zurich wall-clock (24h) for server-built labels; the runtime zone is UTC.
+const ZURICH_HHMM_FMT = new Intl.DateTimeFormat("de-CH", {
+  timeZone: "Europe/Zurich",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+export function zurichHhmm(d: Date): string {
+  return ZURICH_HHMM_FMT.format(d);
+}
+
 // Calendar readers share inclusive civil dates, with a bounded range and true
 // Zurich midnight instants. Invalid/overflow dates must not normalize silently.
 export function zurichCalendarRange(

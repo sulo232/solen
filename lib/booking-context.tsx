@@ -2,6 +2,16 @@
 
 import { createContext, useContext, useEffect, useReducer, ReactNode } from 'react';
 import type { BookingContextType, BookingFormData, BookingStep, SelectedService } from './booking-state';
+import { zurichHhmm, zurichYmd } from './time/zurich';
+
+export function initialSwissStart(value: string): { selectedDate: Date; selectedTime: string; selectedStartAt: string } | null {
+  // Without an offset JavaScript parses a timestamp in the browser's zone.
+  if (!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return null;
+  const instant = new Date(value);
+  if (!Number.isFinite(instant.getTime())) return null;
+  const [year, month, day] = zurichYmd(instant).split('-').map(Number);
+  return { selectedDate: new Date(year, month - 1, day), selectedTime: zurichHhmm(instant), selectedStartAt: instant.toISOString() };
+}
 
 const BookingContext = createContext<BookingContextType | undefined>(undefined);
 
@@ -33,6 +43,7 @@ function isSelectedService(value: unknown): value is SelectedService {
   return (
     typeof service.id === 'string' &&
     service.id.length > 0 &&
+    (service.optionId === undefined || (typeof service.optionId === 'string' && service.optionId.length > 0)) &&
     typeof service.name_de === 'string' &&
     typeof service.name_en === 'string' &&
     typeof service.price === 'number' &&
@@ -93,6 +104,7 @@ export function readFreshDraft(
       savedAt,
       services: (parsed.services as SelectedService[]).map((service) => ({
         id: service.id,
+        ...(service.optionId ? { optionId: service.optionId } : {}),
         name_de: service.name_de,
         name_en: service.name_en,
         price: service.price,
@@ -133,6 +145,7 @@ export function persistBookingDraft(
       savedAt: now,
       services: formData.services.map((service) => ({
         id: service.id,
+        ...(service.optionId ? { optionId: service.optionId } : {}),
         name_de: service.name_de,
         name_en: service.name_en,
         price: service.price,
@@ -162,6 +175,7 @@ export function clearBookingDraft(
 export function restoredDraftPatch({
   draft,
   knownServices,
+  knownOptions,
   knownStaffIds,
   hasInitialServices,
   hasInitialStaff,
@@ -169,6 +183,7 @@ export function restoredDraftPatch({
 }: {
   draft: StoredBookingDraft;
   knownServices?: SelectedService[];
+  knownOptions?: { id: string; service_id: string; price: number; duration_minutes: number }[];
   knownStaffIds?: string[];
   hasInitialServices: boolean;
   hasInitialStaff: boolean;
@@ -178,7 +193,12 @@ export function restoredDraftPatch({
   if (!hasInitialServices && knownServices) {
     const liveById = new Map(knownServices.map((service) => [service.id, service]));
     const services = draft.services
-      .map((service) => liveById.get(service.id))
+      .map((service) => {
+        const live = liveById.get(service.id);
+        if (!live) return undefined;
+        const option = knownOptions?.find((o) => o.id === service.optionId && o.service_id === service.id);
+        return option ? { ...live, optionId: option.id, price: option.price, duration_minutes: option.duration_minutes } : live;
+      })
       .filter((service): service is SelectedService => Boolean(service));
     patch.services = services;
     patch.totalPrice = services.reduce((sum, service) => sum + service.price, 0);
@@ -217,6 +237,7 @@ const initialFormData: BookingFormData = {
   selectedStaffId: 'any',
   selectedDate: null,
   selectedTime: null,
+  selectedStartAt: null,
   totalDuration: 0,
   totalPrice: 0,
   addonIds: [],
@@ -237,12 +258,21 @@ function bookingReducer(state: typeof initialState, action: BookingAction) {
   switch (action.type) {
     case 'SET_STEP':
       return { ...state, currentStep: action.payload };
-    case 'UPDATE_DATA':
+    case 'UPDATE_DATA': {
+      const patch: Partial<BookingFormData> = action.payload;
+      const changed = (patch.selectedStaffId !== undefined && patch.selectedStaffId !== state.formData.selectedStaffId) ||
+        (patch.services !== undefined && (patch.services.length !== state.formData.services.length ||
+          patch.services.some((service, i) => {
+            const prev = state.formData.services[i];
+            return prev.id !== service.id || prev.optionId !== service.optionId || prev.duration_minutes !== service.duration_minutes;
+          })));
       return {
         ...state,
-        formData: { ...state.formData, ...action.payload },
+        formData: { ...state.formData, ...patch, ...(changed ? { selectedTime: null, selectedStartAt: null } :
+          patch.selectedTime === null || (patch.selectedTime !== undefined && patch.selectedStartAt === undefined) ? { selectedStartAt: null } : {}) },
         error: null,
       };
+    }
     case 'SET_ERROR':
       return { ...state, error: action.payload };
     case 'SET_LOADING':
@@ -258,6 +288,7 @@ export function BookingProvider({
   children,
   salonId,
   knownServices,
+  knownOptions,
   knownStaffIds,
   initialStaffId,
   initialService,
@@ -266,10 +297,12 @@ export function BookingProvider({
   initialDate,
   initialNote,
   initialBundleId,
+  initialStep,
 }: {
   children: ReactNode;
   salonId: string;
   knownServices?: SelectedService[];
+  knownOptions?: { id: string; service_id: string; price: number; duration_minutes: number }[];
   knownStaffIds?: string[];
   initialStaffId?: string;
   initialService?: SelectedService;
@@ -283,6 +316,9 @@ export function BookingProvider({
   initialNote?: string;
   /** A5 BUG-1: ?bundle=<id> from the PDP bundle card. Seeds formData.bundleId so PayConfirmStep's POST includes bundle_id. */
   initialBundleId?: string;
+  /** Owner 2026-10-07 (book-in-place 1B/2C): services picked on the salon page skip the services
+   *  step; the page validates this and only passes 'staff' or 'datetime' with a seeded cart. */
+  initialStep?: BookingStep;
 }) {
   const [draftReadyForSalon, setDraftReadyForSalon] = useReducer(
     (_: string | null, next: string | null) => next,
@@ -313,12 +349,8 @@ export function BookingProvider({
     // datetime step lands pre-filled on that slot. selectedTime is "HH:MM" (local,
     // 24h) to match DateTimeStep's slot.time format.
     if (initialStart) {
-      const d = new Date(initialStart);
-      if (!Number.isNaN(d.getTime())) {
-        const hh = String(d.getHours()).padStart(2, "0");
-        const mm = String(d.getMinutes()).padStart(2, "0");
-        fd = { ...fd, selectedDate: d, selectedTime: `${hh}:${mm}` };
-      }
+      const start = initialSwissStart(initialStart);
+      if (start) fd = { ...fd, ...start };
     } else if (initialDate && /^\d{4}-\d{2}-\d{2}$/.test(initialDate) && isRealCalendarDate(initialDate)) {
       // GAP #5: a searched date (already format/range/round-trip-validated server-side
       // in booking/page.tsx, re-checked here for defense-in-depth) seeds ONLY the date.
@@ -331,14 +363,15 @@ export function BookingProvider({
     // Discovery "book this look": the cut-instruction arrives as ?note= and seeds the booking note, so the user
     // reaches the hair step with "how to cut it" already written (owner 2026-06-14).
     if (initialNote && initialNote.trim()) {
-      fd = { ...fd, customerNote: initialNote.trim() };
+      fd = { ...fd, customerNote: initialNote.trim().slice(0, 500) };
     }
     // A5 BUG-1: ?bundle=<id> (validated server-side against the active bundles of this salon) rides
     // through to the POST /api/bookings body, so the server prices the discounted bundle, not the sum.
     if (initialBundleId) {
       fd = { ...fd, bundleId: initialBundleId };
     }
-    return fd === base.formData ? base : { ...base, formData: fd };
+    const step = initialStep && seedServices ? initialStep : base.currentStep;
+    return fd === base.formData && step === base.currentStep ? base : { ...base, formData: fd, currentStep: step };
   });
 
   useEffect(() => {
@@ -347,6 +380,7 @@ export function BookingProvider({
       const patch = restoredDraftPatch({
         draft,
         knownServices,
+        knownOptions,
         knownStaffIds,
         hasInitialServices: Boolean((initialServices && initialServices.length) || initialService),
         hasInitialStaff: Boolean(initialStaffId),
@@ -364,6 +398,7 @@ export function BookingProvider({
     initialStaffId,
     initialStart,
     knownServices,
+    knownOptions,
     knownStaffIds,
     salonId,
   ]);

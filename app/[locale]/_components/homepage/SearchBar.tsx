@@ -1,5 +1,6 @@
 "use client";
 
+import { NavSearchIcon } from "../layout/NavIcons";
 import * as React from "react";
 import { flushSync } from "react-dom";
 import { useParams } from "next/navigation";
@@ -9,7 +10,6 @@ import {
   Calendar,
   MapPin,
   Moon,
-  Search,
   Sun,
   Sunrise,
   Sunset,
@@ -268,7 +268,7 @@ export function SearchBar() {
           )}
         >
           <CollapsedRow
-            icon={<Search size={18} strokeWidth={1.9} />}
+            icon={<NavSearchIcon size={18} strokeWidth={1.8} />}
             ariaLabel={t("ariaSearchService")}
             value={service || t("serviceField")}
             isPlaceholder={!service}

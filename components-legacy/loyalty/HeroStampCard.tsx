@@ -47,7 +47,7 @@ export default function HeroStampCard({
     <Link
       href={`/${locale}/salon/${salonSlug}`}
       className="block rounded-[16px] p-5 sm:p-6 text-white transition-[transform] duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2"
-      style={{ background: "linear-gradient(135deg,#1B4D1B 0%,#F3A864 100%)" }}
+      style={{ background: "#1B4D1B" }}
     >
       {/* Top row — salon identity + count chip */}
       <div className="flex items-center justify-between gap-3">
@@ -61,20 +61,20 @@ export default function HeroStampCard({
               className="rounded-full object-cover shrink-0"
             />
           ) : (
-            <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 font-heading text-[12px] uppercase">
+            <div className="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center shrink-0 font-heading text-[14px] font-[400] leading-5">
               {salonName[0]}
             </div>
           )}
-          <span className="font-body font-semibold text-[13px] truncate">{salonName}</span>
+          <span className="font-body text-[13px] font-[600] leading-[18px] truncate">{salonName}</span>
         </div>
-        <span className="font-body font-bold text-[12px] tabular-nums px-2.5 py-1 rounded-full bg-white/20 shrink-0">
+        <span className="font-body text-[13px] font-[600] leading-[18px] tabular-nums px-2.5 py-1 rounded-full bg-white/20 shrink-0">
           {stampsCollected}/{stampsTotal}
         </span>
       </div>
 
       {/* Headline */}
       <h2
-        className="mt-4 font-heading text-[24px] sm:text-[28px] uppercase leading-[0.98]"
+        className="mt-4 font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]"
         style={{ letterSpacing: "0.01em" }}
       >
         {remaining > 0 ? `${remaining} mehr für ${rewardText}` : rewardText}

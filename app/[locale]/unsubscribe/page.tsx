@@ -48,28 +48,28 @@ export default function UnsubscribePage() {
       <div className="w-full max-w-sm text-center py-16">
         {!isValidEmail ? (
           <>
-            <h1 className="font-display text-2xl font-semibold text-s-ink mb-3">{t("title")}</h1>
+            <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-3">{t("title")}</h1>
             <p className="text-sm text-s-ink-2">{t("invalidEmail")}</p>
           </>
         ) : state === "done" ? (
           <>
-            <h1 className="font-display text-2xl font-semibold text-s-ink mb-3">{t("confirmedTitle")}</h1>
+            <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-3">{t("confirmedTitle")}</h1>
             <p className="text-sm text-s-ink-2">{t("confirmedDescription", { email })}</p>
           </>
         ) : state === "error" ? (
           <>
-            <h1 className="font-display text-2xl font-semibold text-s-ink mb-3">{t("title")}</h1>
+            <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-3">{t("title")}</h1>
             <p className="text-sm text-s-ink-2">{t("errorDescription")}</p>
           </>
         ) : (
           <>
-            <h1 className="font-display text-2xl font-semibold text-s-ink mb-3">{t("title")}</h1>
+            <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-3">{t("title")}</h1>
             <p className="text-sm text-s-ink-2 mb-8">{t("description", { email })}</p>
             <button
               type="button"
               onClick={handleConfirm}
               disabled={state === "loading"}
-              className="h-11 px-6 rounded-btn bg-s-ink text-white text-[15px] font-medium disabled:opacity-50"
+              className="h-11 px-6 rounded-btn bg-s-ink text-white text-[15px] font-[600] disabled:opacity-50"
             >
               {t("confirmButton")}
             </button>

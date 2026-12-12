@@ -50,7 +50,7 @@ export function computeBundlePriceChf(
 
 // Machine error codes for the guarded load (mirrors the /api/bookings 400 codes so
 // the caller can pass them straight through to the client, which translates them).
-export type BundleLoadErrorCode = "BUNDLE_UNAVAILABLE" | "BUNDLE_MISMATCH";
+export type BundleLoadErrorCode = "BUNDLE_UNAVAILABLE" | "BUNDLE_MISMATCH" | "BUNDLE_READ_FAILED";
 
 export interface PricedBundle {
   id: string;
@@ -92,21 +92,23 @@ export async function loadPricedBundle(
 ): Promise<BundleLoadResult> {
   const { bundleId, salonId, selectedServiceIds } = args;
 
-  const { data: bundle } = await admin
+  const { data: bundle, error: bundleError } = await admin
     .from("service_bundles")
     .select("id, salon_id, pricing_mode, custom_price, percent_off, is_active")
     .eq("id", bundleId)
     .single();
+  if (bundleError && bundleError.code !== "PGRST116") return { ok: false, code: "BUNDLE_READ_FAILED" };
 
   // Guard 1: exists, active, and this salon's.
   if (!bundle || bundle.is_active !== true || bundle.salon_id !== salonId) {
     return { ok: false, code: "BUNDLE_UNAVAILABLE" };
   }
 
-  const { data: bundleItems } = await admin
+  const { data: bundleItems, error: itemError } = await admin
     .from("service_bundle_items")
     .select("service_id")
     .eq("bundle_id", bundle.id);
+  if (itemError) return { ok: false, code: "BUNDLE_READ_FAILED" };
 
   const serviceIds = [...new Set((bundleItems ?? []).map((i) => i.service_id as string))];
 
@@ -126,11 +128,12 @@ export async function loadPricedBundle(
     }
   }
 
-  const { data: svcRows } = await admin
+  const { data: svcRows, error: servicesError } = await admin
     .from("services")
     .select("id, price, duration_minutes, buffer_minutes, is_active, salon_id")
     .in("id", serviceIds)
     .eq("salon_id", salonId);
+  if (servicesError) return { ok: false, code: "BUNDLE_READ_FAILED" };
 
   // Guard 4: every item resolves, is active, and is in this salon (else the bundle is stale).
   if (

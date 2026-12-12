@@ -4,6 +4,7 @@ import { checkFeatureEnabled, checkUserBanned } from "@/lib/feature-flags";
 import { applyRateLimit, discoveryPostLimiter } from "@/lib/ratelimit";
 import { validateBody, discoveryPostSchema } from "@/lib/validations";
 import { checkContentFlags } from "@/lib/content-flags";
+import { zurichCalendarRange, zurichYmd } from "@/lib/time/zurich";
 import type { Database } from "@/lib/database.types";
 
 type DiscoveryItemInsert = Database["public"]["Tables"]["discovery_items"]["Insert"];
@@ -37,13 +38,13 @@ export async function POST(req: NextRequest) {
     ownerSalonId = salon?.id ?? null;
   }
 
-  // Count today's posts for auto-flagging
-  const today = new Date().toISOString().split("T")[0];
+  // Count today's posts (since Zurich midnight, not UTC midnight) for auto-flagging
+  const today = zurichYmd(new Date());
   const { count } = await supabase
     .from("discovery_items")
     .select("id", { count: "exact", head: true })
     .eq("owner_user_id", user.id)
-    .gte("created_at", `${today}T00:00:00Z`);
+    .gte("created_at", zurichCalendarRange(today, today)!.start);
 
   // Auto-flag check
   const flags = checkContentFlags({

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/supabase";
 import { isSalonHidden, loadSalonDetailWithAccess } from "@/lib/salon-detail";
 import { applyRateLimit, generalLimiter, getClientIp } from "@/lib/ratelimit";
+import { loadStaffRatings } from "@/lib/staff-ratings";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -77,15 +78,15 @@ export async function GET(
       .from("reviews")
       .select("id, rating, comment, created_at, profiles(display_name, avatar_url), review_photos(id, photo_url)")
       .eq("staff_member_id", id)
+      .eq("salon_id", staff.salon_id)
       .eq("is_hidden", false)
       .order("created_at", { ascending: false })
       .limit(100),
-    db.from("staff_ratings_view")
-      .select("average_rating, review_count")
-      .eq("staff_id", staff.id).maybeSingle(),
+    // Only reviews written for this stylist's own salon count; see lib/staff-ratings.ts.
+    loadStaffRatings(db, staff.salon_id, [staff.id]),
   ]);
   if (ratingRes.error) console.error("[staff/profile] rating lookup failed:", ratingRes.error);
-  const rating = ratingRes.error ? null : ratingRes.data;
+  const rating = ratingRes.ratings.get(staff.id) ?? null;
 
   return NextResponse.json({
     staff: {

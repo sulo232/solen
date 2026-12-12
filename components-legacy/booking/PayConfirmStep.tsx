@@ -20,12 +20,6 @@ import BookingPaymentForm from '@/components-legacy/booking/BookingPaymentForm';
 import type { Salon, StaffMember } from '@/lib/types';
 import { effectivePaymentMode } from '@/lib/bookings/payment-mode';
 
-// Local-parts yyyy-mm-dd (timezone-safe — avoids the UTC date shift toISOString() causes).
-const ymd = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
-    d.getDate()
-  ).padStart(2, '0')}`;
-
 /**
  * PayConfirmStep — Q55 (locked 2026-05-02) wizard step 3 of 3.
  *
@@ -53,9 +47,10 @@ interface PayConfirmStepProps {
   // Owner 2026-08-21: gates the voucher code field below, true only when this salon has at
   // least one redeemable voucher.
   salonHasRedeemableVoucher: boolean;
+  onHoldChange?: (held: boolean) => void;
 }
 
-export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedeemableVoucher }: PayConfirmStepProps) {
+export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedeemableVoucher, onHoldChange }: PayConfirmStepProps) {
   const t = useTranslations('booking');
   // P1: NEW pay/confirm copy lives in its own `payConfirm` namespace (existing booking.* keys untouched).
   const tp = useTranslations('payConfirm');
@@ -122,6 +117,10 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
   // confirm and a redirect confirm land on the exact same page.
   const [confirmationPath, setConfirmationPath] = useState<string | null>(null);
   const chargeRef = useRef(false);
+  const pendingOnline = useRef<{ id: string; path: string; voucherCode: string | null; accessToken: string | null } | null>(null);
+  const [hasPendingOnline, setHasPendingOnline] = useState(false);
+  const reselectRequired = useRef(false);
+  const [paymentFormVersion, setPaymentFormVersion] = useState(0);
 
   // Voucher spend (#19/#50, 2026-07-18): the backend (booking-pay-intent) already implements
   // voucher_code redemption + auto-applied referral credit, this wires the FE. voucherCodeInput
@@ -215,6 +214,8 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
   };
 
   const handleConfirm = async () => {
+    if (reselectRequired.current || chargeRef.current) return;
+    if (pendingOnline.current && paymentMethod !== 'online') return;
     if (!paymentMethod) {
       showError(t('payment.selectPaymentMethod'));
       return;
@@ -226,7 +227,7 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
     // SP-1: a logged-out guest must supply contact info before booking. Force-validate the form on
     // press so field errors surface, and use the freshly-validated value (don't trust a stale state).
     let resolvedGuest = guestInfo;
-    if (!isLoggedIn) {
+    if (!isLoggedIn && !pendingOnline.current) {
       resolvedGuest = guestFormRef.current?.validate() ?? null;
       if (!resolvedGuest) {
         showError(tg('fillRequired'));
@@ -236,102 +237,117 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
 
     // C1: guard against a double-create (re-render / double-tap) while the round-trip is open.
     if (chargeRef.current) return;
-    if (isLoggedIn && (!contactName.trim() || contactPhone.replace(/\D/g, '').length < 9)) {
+    if (!pendingOnline.current && isLoggedIn && (!contactName.trim() || contactPhone.replace(/\D/g, '').length < 9)) {
       showError(tp('fillRequiredFields'));
       return;
     }
     chargeRef.current = true;
+    onHoldChange?.(true);
     setIsSubmitting(true);
     setError(null);
 
     try {
-      // TZ-safe: selectedDate is a LOCAL calendar day and selectedTime is a Swiss wall-clock
-      // "HH:MM". Use local date parts (toISOString() UTC-shifts the day, rolling it near midnight),
-      // and DON'T append `Z` — `Z` forces the wall-clock to UTC, storing 14:00 CH as 16:00. A
-      // local-time Date yields the correct instant on a CH-local device.
-      const dateStr = ymd(formData.selectedDate);
-      const startsAt = new Date(`${dateStr}T${formData.selectedTime}:00`).toISOString();
+      let held = pendingOnline.current;
+      if (!held) {
+        const startsAt = formData.selectedStartAt;
+        if (!startsAt) throw new Error('Missing selected slot instant');
+        const optionIds = formData.services.flatMap((service) => service.optionId ? [service.optionId] : []);
 
-      // 1. Create the booking. For online-pay it lands as status "pending" / payment_status "none"
-      //    (the abandon-sweep cron cancels it if the card step is never completed). For in_person
-      //    it's created exactly as before (no charge) — behaviour below is byte-for-byte unchanged.
-      // Persist the contact onto the profile (best-effort; booking proceeds regardless)
-      if (isLoggedIn && contactName.trim()) {
-        fetch('/api/profile', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ display_name: contactName.trim(), phone_number: contactPhone.replace(/\s/g, '') }),
-        }).catch(() => {});
-      }
-      const bookingRes = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          salon_id: salon.id,
-          service_id: formData.services[0].id,
-          extra_service_ids: formData.services.slice(1).map((s) => s.id),
-          // A5 BUG-1: carry the bundle tag through so the server recomputes the discounted bundle
-          // price (loadPricedBundle) instead of the full sum. No client price is trusted; this id
-          // only selects which bundle to price against. Absent => a normal (non-bundle) booking.
-          bundle_id: formData.bundleId || undefined,
-          staff_member_id: formData.selectedStaffId === 'any' ? null : formData.selectedStaffId,
-          starts_at: startsAt,
-          payment_method: paymentMethod,
-          promo_code: formData.promoCode || null,
-          gift_card_code: formData.giftCardCode || null,
-          total_price: totalPrice,
-          is_first_visit: true,
-          customer_note: formData.customerNote || null,
-          locale,
-          // SP-1: send guest fields only when logged out. The route ignores them for a session
-          // user; for a guest it requires name + phone (email optional).
-          ...(!isLoggedIn && resolvedGuest
-            ? {
-                guest_name: resolvedGuest.name,
-                guest_phone: resolvedGuest.phone,
-                guest_email: resolvedGuest.email || undefined,
-              }
-            : {}),
-        }),
-      });
-
-      if (!bookingRes.ok) {
-        const errorData = await bookingRes.json().catch(() => null);
-        console.error('[PayConfirmStep] create booking failed:', errorData?.message);
-        // 409 + SLOT_TAKEN is the one failure the customer can actually act on: someone else
-        // took this stylist at this time while they were paying (app/api/bookings/route.ts
-        // returns it at four sites, including the 23P01 catch for the prevent_double_booking
-        // exclusion constraint). Telling them "Booking failed" hides the one useful instruction,
-        // which is to pick another time. errors.slot_taken already exists in all four locales.
-        if (bookingRes.status === 409 && errorData?.code === 'SLOT_TAKEN') {
-          throw new Error(te('slot_taken'));
+        // 1. Create the booking. For online-pay it lands as status "pending" / payment_status "none"
+        //    (the abandon-sweep cron cancels it if the card step is never completed). For in_person
+        //    it's created exactly as before (no charge) — behaviour below is byte-for-byte unchanged.
+        // Persist the contact onto the profile (best-effort; booking proceeds regardless)
+        if (isLoggedIn && contactName.trim()) {
+          fetch('/api/profile', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ display_name: contactName.trim(), phone_number: contactPhone.replace(/\s/g, '') }),
+          }).catch(() => {});
         }
-        // Friendly localized copy, not the raw server string.
-        throw new Error(t('payment.bookingFailed'));
-      }
+        const bookingRes = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            salon_id: salon.id,
+            service_id: formData.services[0].id,
+            extra_service_ids: formData.services.slice(1).map((s) => s.id),
+            // A5 BUG-1: carry the bundle tag through so the server recomputes the discounted bundle
+            // price (loadPricedBundle) instead of the full sum. No client price is trusted; this id
+            // only selects which bundle to price against. Absent => a normal (non-bundle) booking.
+            bundle_id: formData.bundleId || undefined,
+            ...(optionIds.length ? { option_ids: optionIds } : {}),
+            ...(!formData.bundleId ? { quoted_total_chf: formData.totalPrice } : {}),
+            staff_member_id: formData.selectedStaffId === 'any' ? null : formData.selectedStaffId,
+            starts_at: startsAt,
+            payment_method: paymentMethod,
+            promo_code: formData.promoCode || null,
+            gift_card_code: formData.giftCardCode || null,
+            total_price: totalPrice,
+            is_first_visit: true,
+            customer_note: formData.customerNote || null,
+            locale,
+            // SP-1: send guest fields only when logged out. The route ignores them for a session
+            // user; for a guest it requires name + phone (email optional).
+            ...(!isLoggedIn && resolvedGuest
+              ? {
+                  guest_name: resolvedGuest.name,
+                  guest_phone: resolvedGuest.phone,
+                  guest_email: resolvedGuest.email || undefined,
+                }
+              : {}),
+          }),
+        });
 
-      const booking = await bookingRes.json();
-      const bookingId = booking.data?.id ?? booking.id;
-      const path = buildConfirmationPath(
-        bookingId,
-        !isLoggedIn ? (booking.access_token ?? null) : null,
-        booking.reference_code ?? null,
-      );
+        if (!bookingRes.ok) {
+          const errorData = await bookingRes.json().catch(() => null);
+          console.error('[PayConfirmStep] create booking failed:', errorData?.message);
+          // 409 + SLOT_TAKEN is the one failure the customer can actually act on: someone else
+          // took this stylist at this time while they were paying (app/api/bookings/route.ts
+          // returns it at four sites, including the 23P01 catch for the prevent_double_booking
+          // exclusion constraint). Telling them "Booking failed" hides the one useful instruction,
+          // which is to pick another time. errors.slot_taken already exists in all four locales.
+          if (bookingRes.status === 409 && errorData?.code === 'SLOT_TAKEN') {
+            throw new Error(te('slot_taken'));
+          }
+          if (errorData?.code === 'PRICE_CHANGED' || errorData?.code === 'INVALID_PRICE') {
+            reselectRequired.current = true;
+            showError(`${t('payment.bookingFailed')} ${t('chooseServices')}`);
+            onHoldChange?.(false);
+            goToStep('services-staff');
+            return;
+          }
+          // Friendly localized copy, not the raw server string.
+          throw new Error(t('payment.bookingFailed'));
+        }
 
-      // 2a. IN-PERSON (and any non-online method): unchanged — the booking is created without a
-      //     charge; go straight to the confirmation page.
-      if (paymentMethod !== 'online') {
-        // Locale-prefix the push , without it next-intl middleware rerouted /de bookings
-        // to the default-locale /en/confirmation (found in the 2026-06-11 e2e).
-        // Reset the wizard so browser-back can't re-confirm a fully-armed flow
-        // (owner 2026-06-12: "they can just click back and book as many times as
-        // they want"); the server DUPLICATE_BOOKING guard is the backstop.
-        // REPLACE not push (owner 2026-07-02: "after you book, click back it jumps you into the
-        // search version"): the booking is done, so drop the wizard from history , back goes to
-        // the salon page, not the reset booking flow.
-        resetForm();
-        router.replace(`/${locale}${path}`);
-        return;
+        const booking = await bookingRes.json();
+        const bookingId = booking.data?.id ?? booking.id;
+        const path = buildConfirmationPath(
+          bookingId,
+          !isLoggedIn ? (booking.access_token ?? null) : null,
+          booking.reference_code ?? null,
+        );
+
+        // 2a. IN-PERSON (and any non-online method): unchanged — the booking is created without a
+        //     charge; go straight to the confirmation page.
+        if (paymentMethod !== 'online') {
+          // Locale-prefix the push , without it next-intl middleware rerouted /de bookings
+          // to the default-locale /en/confirmation (found in the 2026-06-11 e2e).
+          // Reset the wizard so browser-back can't re-confirm a fully-armed flow
+          // (owner 2026-06-12: "they can just click back and book as many times as
+          // they want"); the server DUPLICATE_BOOKING guard is the backstop.
+          // REPLACE not push (owner 2026-07-02: "after you book, click back it jumps you into the
+          // search version"): the booking is done, so drop the wizard from history , back goes to
+          // the salon page, not the reset booking flow.
+          onHoldChange?.(false);
+          resetForm();
+          router.replace(`/${locale}${path}`);
+          return;
+        }
+
+        held = { id: bookingId, path, voucherCode: appliedVoucherCode, accessToken: !isLoggedIn ? (booking.access_token ?? null) : null };
+        pendingOnline.current = held;
+        setHasPendingOnline(true);
       }
 
       // 2b. ONLINE: create the PaymentIntent for THIS booking and switch to the card step. The
@@ -340,13 +356,23 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          booking_id: bookingId,
-          ...(appliedVoucherCode ? { voucher_code: appliedVoucherCode } : {}),
+          booking_id: held.id,
+          ...(held.voucherCode ? { voucher_code: held.voucherCode } : {}),
+          ...(held.accessToken ? { access_token: held.accessToken } : {}),
         }),
       });
       const piData = await piRes.json().catch(() => null);
       if (!piRes.ok || !piData?.client_secret) {
         console.error('[PayConfirmStep] booking-pay-intent failed:', piData?.error ?? piRes.status);
+        if ((piData?.code === 'PRICE_CHANGED' || piData?.code === 'INVALID_PRICE') && piData?.released === true) {
+          pendingOnline.current = null;
+          setHasPendingOnline(false);
+          reselectRequired.current = true;
+          showError(`${t('payment.bookingFailed')} ${t('chooseServices')}`);
+          onHoldChange?.(false);
+          goToStep('services-staff');
+          return;
+        }
         throw new Error(t('payment.bookingFailed'));
       }
 
@@ -360,7 +386,7 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
         voucherApplied: Number(piData.voucher_applied) || 0,
         voucherCode: piData.voucher_code ?? null,
       });
-      const voucherFailed = appliedVoucherCode && !piData.voucher_code;
+      const voucherFailed = held.voucherCode && !piData.voucher_code;
       setVoucherError(voucherFailed ? tp('voucherInvalid') : null);
       // The inline error text lives in the phase:'select' voucher block, which unmounts in
       // this SAME state update once phase flips to 'pay' below, so it would never actually
@@ -368,14 +394,15 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
       // payment still proceeds at the un-discounted price rather than blocking the booking.
       if (voucherFailed) toast.error(tp('voucherInvalid'));
 
-      setConfirmationPath(path);
+      setConfirmationPath(held.path);
       setClientSecret(piData.client_secret);
       setPhase('pay');
     } catch (err) {
       console.error('[PayConfirmStep] Booking failed:', err);
       showError(err instanceof Error ? err.message : t('payment.unknownError'));
-      // Allow another attempt — the booking either wasn't created or its PI step failed.
+      // If creation succeeded, retain its identity for the next PI attempt.
       chargeRef.current = false;
+      if (!pendingOnline.current) onHoldChange?.(false);
     } finally {
       setIsSubmitting(false);
     }
@@ -397,7 +424,7 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
           white icon-led rows (walk-in-pay checkout language), normal-case Inter Tight,
           Ändern links jump back to the owning step, MwSt line + blue total. NO
           uppercase/tracked eyebrows (owner-banned). */}
-      <motion.div {...summaryCardMotion} className="rounded-card border border-s-border bg-white p-4 shadow-elevation-1">
+      <motion.div {...summaryCardMotion} className="rounded-card border border-s-border bg-white p-4">
         {/* Salon */}
         <div className="flex items-center gap-3">
           {salon.cover_photo_url ? (
@@ -409,13 +436,13 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
               className="h-11 w-11 shrink-0 rounded-[12px] object-cover"
             />
           ) : (
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-s-bg-sunken font-heading text-base font-semibold text-s-ink">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-s-bg-sunken font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
               {salon.name.charAt(0)}
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate font-heading text-[15px] font-semibold tracking-[-0.01em] text-s-ink">{salon.name}</p>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[13px]">
+            <p className="truncate font-heading text-[14px] font-[600] leading-5 text-s-ink">{salon.name}</p>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[14px] font-[400] leading-5">
               {salon.average_rating != null && Number(salon.average_rating) > 0 &&
                 salon.review_count != null && Number(salon.review_count) > 0 && (
                 <span className="flex items-center gap-1">
@@ -438,11 +465,11 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
                 read as the same size as that square. */}
             <Avatar src={staff.avatar_url} name={staff.name} size={44} opticalOvershoot />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-heading text-[15px] font-semibold text-s-ink">{staff.name}</p>
-              <p className="text-[13px] text-s-ink-2">{tp('yourStylist')}</p>
+              <p className="truncate font-heading text-[14px] font-[600] leading-5 text-s-ink">{staff.name}</p>
+              <p className="text-[14px] font-[400] leading-5 text-s-ink-2">{tp('yourStylist')}</p>
             </div>
             {phase === 'select' && (
-              <button type="button" onClick={() => goToStep('services-staff')} className="shrink-0 text-[13px] font-semibold text-s-accent">
+              <button type="button" disabled={hasPendingOnline || isSubmitting} onClick={() => goToStep('services-staff')} className="shrink-0 text-[13px] font-[600] leading-[18px] text-s-accent">
                 {tp('changeLabel')}
               </button>
             )}
@@ -456,11 +483,11 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
               <Scissors size={20} strokeWidth={2.2} aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-heading text-[15px] font-semibold text-s-ink">{locale === 'en' ? s.name_en : s.name_de}</p>
-              {s.duration_minutes ? <p className="text-[13px] tabular-nums text-s-ink-2">{s.duration_minutes} Min</p> : null}
+              <p className="truncate font-heading text-[14px] font-[600] leading-5 text-s-ink">{locale === 'en' ? s.name_en : s.name_de}</p>
+              {s.duration_minutes ? <p className="text-[14px] font-[400] leading-5 tabular-nums text-s-ink-2">{s.duration_minutes} Min</p> : null}
             </div>
             {phase === 'select' && i === 0 && (
-              <button type="button" onClick={() => goToStep('services-staff')} className="shrink-0 text-[13px] font-semibold text-s-accent">
+              <button type="button" disabled={hasPendingOnline || isSubmitting} onClick={() => goToStep('services-staff')} className="shrink-0 text-[13px] font-[600] leading-[18px] text-s-accent">
                 {tp('changeLabel')}
               </button>
             )}
@@ -473,10 +500,10 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
             <Calendar size={20} strokeWidth={2.2} aria-hidden />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-heading text-[15px] font-semibold tabular-nums text-s-ink">{dateLabel} {timeLabel}</p>
+            <p className="font-heading text-[14px] font-[600] leading-5 tabular-nums text-s-ink">{dateLabel} {timeLabel}</p>
           </div>
           {phase === 'select' && (
-            <button type="button" onClick={() => goToStep('datetime')} className="shrink-0 text-[13px] font-semibold text-s-accent">
+            <button type="button" disabled={hasPendingOnline || isSubmitting} onClick={() => goToStep('datetime')} className="shrink-0 text-[13px] font-[600] leading-[18px] text-s-accent">
               {tp('changeLabel')}
             </button>
           )}
@@ -484,16 +511,16 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
       </motion.div>
 
       {/* Price card, per-service lines + included VAT + blue total (walk-in-pay pattern) */}
-      <motion.div {...priceCardMotion} className="rounded-card border border-s-border bg-white p-4 shadow-elevation-1">
+      <motion.div {...priceCardMotion} className="rounded-card border border-s-border bg-white p-4">
         <div className="space-y-1.5">
           {formData.services.map((s) => (
-            <div key={s.id} className="flex items-baseline justify-between gap-3 text-[14px]">
+            <div key={s.id} className="flex items-baseline justify-between gap-3 text-[14px] font-[400] leading-5">
               <span className="truncate text-s-ink">{locale === 'en' ? s.name_en : s.name_de}</span>
               <span className="shrink-0 tabular-nums text-s-ink">{formatPrice(s.price, localeCode)}</span>
             </div>
           ))}
           {salonVatRegistered && vatIncludedAmount > 0 && (
-            <div className="flex items-baseline justify-between gap-3 text-[13px]">
+            <div className="flex items-baseline justify-between gap-3 text-[14px] font-[400] leading-5">
               <span className="text-s-ink-2">{tp('vatIncl', { rate: new Intl.NumberFormat(localeCode, { maximumFractionDigits: 20 }).format(vatRatePercent) })}</span>
               <span className="shrink-0 tabular-nums text-s-ink-2">{formatPrice(vatIncludedAmount, localeCode)}</span>
             </div>
@@ -504,21 +531,21 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
               layout), swapping only the LOCKFILE semantic success token text-s-success for the
               savings amount, no new size/color/spacing invented. */}
           {payIntentSummary && payIntentSummary.voucherApplied > 0 && (
-            <div className="flex items-baseline justify-between gap-3 text-[13px]"> {/* mockup-ok */}
+            <div className="flex items-baseline justify-between gap-3 text-[14px] font-[400] leading-5"> {/* mockup-ok */}
               <span className="text-s-success">{tp('voucherLine')}</span>
               <span className="shrink-0 tabular-nums text-s-success">-{formatPrice(payIntentSummary.voucherApplied, localeCode)}</span>
             </div>
           )}
           {payIntentSummary && payIntentSummary.creditApplied > 0 && (
-            <div className="flex items-baseline justify-between gap-3 text-[13px]"> {/* mockup-ok */}
+            <div className="flex items-baseline justify-between gap-3 text-[14px] font-[400] leading-5"> {/* mockup-ok */}
               <span className="text-s-success">{tp('creditLine')}</span>
               <span className="shrink-0 tabular-nums text-s-success">-{formatPrice(payIntentSummary.creditApplied, localeCode)}</span>
             </div>
           )}
         </div>
         <div className="mt-2.5 flex items-baseline justify-between gap-3 border-t border-s-border pt-2.5">
-          <span className="font-heading text-[15px] font-semibold text-s-ink">{tp('totalLabel')}</span>
-          <span className="font-heading text-[22px] font-bold tabular-nums tracking-[-0.01em] text-s-ink">
+          <span className="font-heading text-[14px] font-[600] leading-5 text-s-ink">{tp('totalLabel')}</span>
+          <span className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] tabular-nums text-s-ink">
             {formatPrice(
               payIntentSummary
                 ? Math.max(0, totalPrice - payIntentSummary.voucherApplied - payIntentSummary.creditApplied)
@@ -545,13 +572,13 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
             <div className="flex items-center gap-3">
               <UserRound size={18} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="font-body text-[14.5px] font-semibold text-s-ink">{contactName}</p>
-                <p className="font-body mt-px text-[13px] text-s-ink-2">{contactPhone}</p>
+                <p className="font-body text-[14px] font-[600] leading-5 text-s-ink">{contactName}</p>
+                <p className="font-body mt-px text-[14px] font-[400] leading-5 text-s-ink-2">{contactPhone}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingContact(true)}
-                className="font-body text-[13.5px] font-semibold text-s-accent transition-opacity hover:opacity-80"
+                className="font-body text-[13px] font-[600] leading-[18px] text-s-accent transition-opacity hover:opacity-80"
               >
                 {tp('contactChange')}
               </button>
@@ -562,7 +589,7 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
             {contactName.trim() && !editingContact ? (
               <div className="flex items-center gap-3">
                 <UserRound size={18} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
-                <p className="font-body text-[14.5px] font-semibold text-s-ink">{contactName}</p>
+                <p className="font-body text-[14px] font-[600] leading-5 text-s-ink">{contactName}</p>
               </div>
             ) : (
               <input
@@ -584,7 +611,7 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
               aria-label={tp('contactPhone')}
               className="mt-3 w-full"
             />
-            <p className="font-body mt-1.5 text-[12px] text-s-ink-2">{tp('contactHint')}</p>
+            <p className="font-body mt-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">{tp('contactHint')}</p>
           </div>
         )
       )}
@@ -592,10 +619,10 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
       {!isLoggedIn && (
         <div className="rounded-input border border-s-border bg-s-bg-surface p-4">
           <div className="mb-4">
-            <p className="font-heading text-[15px] font-semibold text-s-ink tracking-[-0.01em]">
+            <p className="font-heading text-[14px] font-[600] leading-5 text-s-ink">
               {tg('title')}
             </p>
-            <p className="text-[13px] text-s-ink-2 mt-0.5">{tg('subtitle')}</p>
+            <p className="text-[14px] font-[400] leading-5 text-s-ink-2 mt-0.5">{tg('subtitle')}</p>
           </div>
           <GuestBookingForm
             ref={guestFormRef}
@@ -609,7 +636,7 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
 
       {/* (d) Payment — driven by the salon's payment_mode (Phase D), not a free customer choice */}
       <div>
-        <p className="mb-2 text-[13px] font-semibold text-s-ink">
+        <p className="mb-2 text-[13px] font-[600] leading-[18px] text-s-ink">
           {tp('paymentEyebrow')}
         </p>
         {paymentMode === 'at_salon' ? (
@@ -629,14 +656,15 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
                 <CreditCard size={20} strokeWidth={2.2} className="text-s-accent" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-body text-[14px] font-semibold text-s-ink">{tp('payOnlineTitle')}</span>
-                <span className="mt-0.5 block font-body text-[12.5px] text-s-ink-2">{tp('payOnlineSub')}</span>
+                <span className="block font-body text-[14px] font-[600] leading-5 text-s-ink">{tp('payOnlineTitle')}</span>
+                <span className="mt-0.5 block font-body text-[14px] font-[400] leading-5 text-s-ink-2">{tp('payOnlineSub')}</span>
               </span>
             </button>
             )}
             <button
               type="button"
               aria-pressed={payChoice === 'in_person'}
+              disabled={hasPendingOnline || isSubmitting}
               onClick={() => setPayChoice('in_person')}
               className={`flex w-full items-center gap-3 rounded-[12px] bg-white px-4 py-4 text-left transition-colors ${
                 payChoice === 'in_person' ? 'border-2 border-s-ink' : 'border border-s-border'
@@ -646,8 +674,8 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
                 <Store size={20} strokeWidth={2.2} className="text-s-ink" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-body text-[14px] font-semibold text-s-ink">{tp('payAtSalonTitle')}</span>
-                <span className="mt-0.5 block font-body text-[12.5px] text-s-ink-2">
+                <span className="block font-body text-[14px] font-[600] leading-5 text-s-ink">{tp('payAtSalonTitle')}</span>
+                <span className="mt-0.5 block font-body text-[14px] font-[400] leading-5 text-s-ink-2">
                   {tp('payAtSalonSub', { amount: formatPrice(totalPrice, localeCode) })}
                 </span>
               </span>
@@ -657,30 +685,30 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
           <>
             <div className="rounded-[12px] border border-s-border overflow-hidden">
               <div className="flex items-center justify-between bg-s-bg-sunken px-4 py-3.5">
-                <span className="font-heading font-semibold text-[13.5px] text-s-ink leading-tight">
+                <span className="font-heading text-[13px] font-[600] leading-[18px] text-s-ink">
                   {tp('depositNow')}
-                  <span className="block font-body font-medium text-[12px] text-s-ink/70 mt-0.5">{tp('percentOnline', { percent: depositPct })}</span>
+                  <span className="block font-body text-[14px] font-[500] leading-5 text-s-ink/70 mt-0.5">{tp('percentOnline', { percent: depositPct })}</span>
                 </span>
-                <span className="font-heading font-bold text-[22px] text-s-ink tabular-nums">{formatPrice(depositAmount, localeCode)}</span>
+                <span className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink tabular-nums">{formatPrice(depositAmount, localeCode)}</span>
               </div>
-              <div className="flex items-center justify-between px-4 py-3 text-[13px] border-t border-s-border">
+              <div className="flex items-center justify-between px-4 py-3 text-[14px] font-[400] leading-5 border-t border-s-border">
                 <span className="text-s-ink-2">{tp('restAtSalon')}</span>
                 <span className="font-heading font-semibold tabular-nums">{formatPrice(remainingAtSalon, localeCode)}</span>
               </div>
-              <div className="flex items-center justify-between px-4 py-3 text-[13px] border-t border-s-border">
+              <div className="flex items-center justify-between px-4 py-3 text-[14px] font-[400] leading-5 border-t border-s-border">
                 <span className="text-s-ink font-medium">{tp('grandTotal')}</span>
                 <span className="font-heading font-semibold tabular-nums">{formatPrice(totalPrice, localeCode)}</span>
               </div>
             </div>
-            <p className="flex items-center gap-1.5 text-[12px] text-s-success mt-2">
+            <p className="flex items-center gap-1.5 text-[14px] font-[400] leading-5 text-s-success mt-2">
               <ShieldCheck size={14} strokeWidth={1.6} aria-hidden /> {tp('secureWithDeposit', { percent: depositPct })}
             </p>
           </>
         ) : (
           <div className="rounded-[12px] border border-s-border px-4 py-4 text-center">
-            <p className="font-body text-[12px] text-s-ink-2">{tp('payOnlineNow')}</p>
-            <p className="font-heading font-bold text-[28px] text-s-ink tabular-nums mt-1">{formatPrice(totalPrice, localeCode)}</p>
-            <p className="font-body text-[12px] text-s-ink/40 mt-0.5">{tp('fullPrepayment')}</p>
+            <p className="font-body text-[14px] font-[400] leading-5 text-s-ink-2">{tp('payOnlineNow')}</p>
+            <p className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink tabular-nums mt-1">{formatPrice(totalPrice, localeCode)}</p>
+            <p className="font-body text-[14px] font-[400] leading-5 text-s-ink/40 mt-0.5">{tp('fullPrepayment')}</p>
           </div>
         )}
       </div>
@@ -698,7 +726,7 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
           is never offered where it can never work. */}
       {paymentMethod === 'online' && salonHasRedeemableVoucher && (
         <div className="rounded-input border border-s-border bg-s-bg-surface p-4">
-          <p className="mb-2 text-[13px] font-semibold text-s-ink">{tp('voucherLabel')}</p>
+          <p className="mb-2 text-[13px] font-[600] leading-[18px] text-s-ink">{tp('voucherLabel')}</p>
           <div className="flex gap-2">
             <input
               type="text"
@@ -717,13 +745,13 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
                 setPayIntentSummary(null);
               }}
               disabled={!voucherCodeInput.trim()}
-              className="h-11 shrink-0 rounded-full border border-s-border bg-transparent px-5 font-body text-[13.5px] font-semibold text-s-ink-2 transition-colors duration-150 hover:bg-s-bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-11 shrink-0 rounded-full border border-s-border bg-transparent px-5 font-body text-[13px] font-[600] leading-[18px] text-s-ink-2 transition-colors duration-150 hover:bg-s-bg-sunken disabled:cursor-not-allowed disabled:opacity-50"
             >
               {tp('voucherApply')}
             </button>
           </div>
           {voucherError && (
-            <p className="mt-2 text-[12.5px] text-s-error">{voucherError}</p>
+            <p className="mt-2 text-[14px] font-[400] leading-5 text-s-error">{voucherError}</p>
           )}
         </div>
       )}
@@ -731,7 +759,7 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
       {/* Cancellation policy mini-banner (below Zahlung per owner, mockup 24c/24d) */}
       <div className="flex items-start gap-2 px-1">
         <ShieldCheck size={14} strokeWidth={1.6} className="mt-[2px] shrink-0 text-s-success" aria-hidden />
-        <p className="font-body text-[12.5px] leading-[1.5] text-s-ink-2">
+        <p className="font-body text-[14px] font-[400] leading-5 text-s-ink-2">
           {tp('cancellationPolicy', { hours: cancellationHours })}
         </p>
       </div>
@@ -745,7 +773,7 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
             type="button"
             onClick={handleConfirm}
             disabled={isSubmitting}
-            className="w-full inline-flex items-center justify-center gap-2 min-h-[52px] px-5 rounded-full bg-s-ink text-white font-body text-[15px] font-semibold transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.97] active:duration-[80ms] active:ease-glide disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full inline-flex items-center justify-center gap-2 min-h-[52px] px-5 rounded-full bg-s-ink text-white font-body text-[15px] font-[600] transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.97] active:duration-[80ms] active:ease-glide disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting && <Spinner size="sm" invert />}
             {paymentMode === 'at_salon'
@@ -764,21 +792,16 @@ export default function PayConfirmStep({ salon, staff, isLoggedIn, salonHasRedee
       {phase === 'pay' && clientSecret && confirmationPath && (
         <div className="rounded-input border border-s-border bg-s-bg-surface p-4">
           <BookingPaymentForm
+            key={paymentFormVersion}
             clientSecret={clientSecret}
             amount={payIntentSummary?.amount ?? chargeNow}
             locale={locale}
             localeCode={localeCode}
             returnUrl={`${typeof window !== 'undefined' ? window.location.origin : ''}/${locale}${confirmationPath}`}
-            onSucceeded={() => { resetForm(); router.replace(`/${locale}${confirmationPath}`); }}
+            onSucceeded={() => { onHoldChange?.(false); resetForm(); router.replace(`/${locale}${confirmationPath}`); }}
             onUseOtherMethod={() => {
-              // Drop back to the selector. The pending online booking is left for the
-              // abandon-sweep cron; a fresh selection creates its own booking. The prior
-              // pay-intent summary is stale once a new booking/PI gets created on retry.
-              setPhase('select');
-              setClientSecret(null);
-              setConfirmationPath(null);
-              setPayIntentSummary(null);
-              chargeRef.current = false;
+              // Reset card entry while retaining the same booking and PaymentIntent.
+              setPaymentFormVersion((version) => version + 1);
             }}
           />
         </div>

@@ -45,7 +45,7 @@ export async function POST(
   const { data: body, error: bodyError } = validateBody(feePayIntentSchema, rawBody);
   if (bodyError) return NextResponse.json({ message: bodyError.message, code: "VALIDATION_ERROR" }, { status: 400 });
 
-  const { bookingId, kind: tokenKind, valid } = verifyFeePayToken(body.token);
+  const { bookingId, kind: linkFeeKind, valid } = verifyFeePayToken(body.token);
   if (!valid) return NextResponse.json({ error: "Invalid or expired token" }, { status: 403 });
   if (bookingId !== id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return NextResponse.json({ error: "Token mismatch" }, { status: 403 });
 
@@ -70,10 +70,10 @@ export async function POST(
 
   // fee_charge_kind is the persisted source of truth (set by chargeFee at the failed
   // attempt); the token's kind is only a fallback for a legacy row without it.
-  if (booking.fee_charge_kind && booking.fee_charge_kind !== tokenKind) return NextResponse.json({ error: "Invalid or expired token" }, { status: 403 });
+  if (booking.fee_charge_kind && booking.fee_charge_kind !== linkFeeKind) return NextResponse.json({ error: "Invalid or expired token" }, { status: 403 });
   const kind: "no_show" | "cancellation" =
     (booking.fee_charge_kind as "no_show" | "cancellation" | null) ??
-    (tokenKind === "cancellation" ? "cancellation" : "no_show");
+    (linkFeeKind === "cancellation" ? "cancellation" : "no_show");
 
   const salon = booking.salons as {
     stripe_account_id: string | null;

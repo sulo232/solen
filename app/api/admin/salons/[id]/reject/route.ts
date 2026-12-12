@@ -5,6 +5,7 @@ import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/sup
 import { sendEmail, salonRejected } from "@/lib/email";
 import { applyRateLimit, adminLimiter } from "@/lib/ratelimit";
 import { logAuditEvent } from "@/lib/audit";
+import { cancelAndRefundSalonBookings, suspendIncompleteResponse } from "@/lib/bookings/suspend-salon";
 import { validateBody, adminSalonRejectSchema } from "@/lib/validations";
 
 export async function PATCH(
@@ -49,7 +50,11 @@ export async function PATCH(
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  await logAuditEvent(req, user.id, "salon.reject", "salon", id, { salon_name: salon.name, reason });
+  // The dashboard's "Freeze" button calls this route on LIVE salons, so it must take the salon's
+  // live bookings down with it exactly like /freeze; a pending applicant has none, so this is a no-op there.
+  const suspendResult = await cancelAndRefundSalonBookings(admin, id, reason, "reject");
+
+  await logAuditEvent(req, user.id, "salon.reject", "salon", id, { salon_name: salon.name, reason, ...suspendResult });
 
   // Send rejection notification to salon owner
   const { data: ownerAuth } = await admin.auth.admin.getUserById(salon.owner_id);
@@ -78,6 +83,9 @@ export async function PATCH(
       }
     });
   }
+
+  const incomplete = suspendIncompleteResponse(suspendResult);
+  if (incomplete) return incomplete;
 
   return NextResponse.json({ ok: true });
 }

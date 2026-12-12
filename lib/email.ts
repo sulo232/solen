@@ -22,8 +22,10 @@ export const EMAIL_FONT_STACK =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
 
 /** Escape the few chars that would break out of an HTML text context. */
-export function escapeHtml(s: string): string {
-  return s
+// Null-tolerant: DB values typed as string can still arrive null at runtime, and a throw here
+// would abort the caller (e.g. a webhook) instead of sending an email with a blank field.
+export function escapeHtml(s: string | null | undefined): string {
+  return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -234,13 +236,13 @@ export function bookingConfirmation(
     if (vars.net && vars.vat && vars.rate) {
       priceHtml =
         `<table style="margin-top:12px;border-collapse:collapse;font-size:14px">` +
-        `<tr><td style="padding:3px 24px 3px 0;color:${EMAIL_COLORS.ink2}">${PL.net}</td><td style="padding:3px 0;text-align:right">${vars.net}</td></tr>` +
-        `<tr><td style="padding:3px 24px 3px 0;color:${EMAIL_COLORS.ink2}">${PL.vat} ${vars.rate}%</td><td style="padding:3px 0;text-align:right">${vars.vat}</td></tr>` +
-        `<tr><td style="padding:6px 24px 0 0;font-weight:700">${PL.total}</td><td style="padding:6px 0 0;text-align:right;font-weight:700">${vars.total}</td></tr>` +
+        `<tr><td style="padding:3px 24px 3px 0;color:${EMAIL_COLORS.ink2}">${PL.net}</td><td style="padding:3px 0;text-align:right">${escapeHtml(vars.net)}</td></tr>` +
+        `<tr><td style="padding:3px 24px 3px 0;color:${EMAIL_COLORS.ink2}">${PL.vat} ${escapeHtml(vars.rate)}%</td><td style="padding:3px 0;text-align:right">${escapeHtml(vars.vat)}</td></tr>` +
+        `<tr><td style="padding:6px 24px 0 0;font-weight:700">${PL.total}</td><td style="padding:6px 0 0;text-align:right;font-weight:700">${escapeHtml(vars.total)}</td></tr>` +
         `</table>` +
         (vars.vatNumber ? `<p style="margin-top:6px;color:${EMAIL_COLORS.ink2};font-size:12px">${PL.nr} ${escapeHtml(vars.vatNumber)}</p>` : "");
     } else {
-      priceHtml = `<p style="margin-top:12px;font-size:14px"><strong>${PL.amount}: ${vars.total}</strong></p>`;
+      priceHtml = `<p style="margin-top:12px;font-size:14px"><strong>${PL.amount}: ${escapeHtml(vars.total)}</strong></p>`;
     }
   }
 
@@ -256,14 +258,14 @@ export function bookingConfirmation(
     ? `<p style="margin-top:12px;font-size:14px;color:${EMAIL_COLORS.ink2}">${CL.address}: ${escapeHtml(vars.address)}</p>`
     : "";
   const manageHtml = vars.manageUrl
-    ? `<p style="margin-top:12px"><a href="${vars.manageUrl}">${CL.manage} →</a></p>`
+    ? `<p style="margin-top:12px"><a href="${escapeHtml(vars.manageUrl)}">${CL.manage} →</a></p>`
     : "";
 
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Hallo,</p><p><strong>${escapeHtml(vars.service)}</strong> bei <strong>${escapeHtml(vars.salon)}</strong> am ${vars.date} um ${vars.time} Uhr ist bestätigt. Wir freuen uns auf Sie!</p>${priceHtml}${addressHtml}${manageHtml}<p>solen.ch</p>`,
-    en: `<p>Hello,</p><p><strong>${escapeHtml(vars.service)}</strong> at <strong>${escapeHtml(vars.salon)}</strong> on ${vars.date} at ${vars.time} is confirmed. See you there!</p>${priceHtml}${addressHtml}${manageHtml}<p>solen.ch</p>`,
-    fr: `<p>Bonjour,</p><p><strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> le ${vars.date} à ${vars.time} est confirmé. À bientôt!</p>${priceHtml}${addressHtml}${manageHtml}<p>solen.ch</p>`,
-    it: `<p>Ciao,</p><p><strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> il ${vars.date} alle ${vars.time} è confermato. A presto!</p>${priceHtml}${addressHtml}${manageHtml}<p>solen.ch</p>`,
+    de: `<p>Hallo,</p><p><strong>${escapeHtml(vars.service)}</strong> bei <strong>${escapeHtml(vars.salon)}</strong> am ${escapeHtml(vars.date)} um ${escapeHtml(vars.time)} Uhr ist bestätigt. Wir freuen uns auf Sie!</p>${priceHtml}${addressHtml}${manageHtml}<p>solen.ch</p>`,
+    en: `<p>Hello,</p><p><strong>${escapeHtml(vars.service)}</strong> at <strong>${escapeHtml(vars.salon)}</strong> on ${escapeHtml(vars.date)} at ${escapeHtml(vars.time)} is confirmed. See you there!</p>${priceHtml}${addressHtml}${manageHtml}<p>solen.ch</p>`,
+    fr: `<p>Bonjour,</p><p><strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> le ${escapeHtml(vars.date)} à ${escapeHtml(vars.time)} est confirmé. À bientôt!</p>${priceHtml}${addressHtml}${manageHtml}<p>solen.ch</p>`,
+    it: `<p>Ciao,</p><p><strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> il ${escapeHtml(vars.date)} alle ${escapeHtml(vars.time)} è confermato. A presto!</p>${priceHtml}${addressHtml}${manageHtml}<p>solen.ch</p>`,
   };
 
   // seo-comms-09: attach a .ics calendar file when the caller supplied raw ISO
@@ -297,10 +299,10 @@ export function bookingCancellation(
     it: `Prenotazione cancellata: ${vars.service} presso ${vars.salon}`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>${escapeHtml(vars.service)} bei ${escapeHtml(vars.salon)} am ${vars.date} wurde storniert.</p>`,
-    en: `<p>${escapeHtml(vars.service)} at ${escapeHtml(vars.salon)} on ${vars.date} has been cancelled.</p>`,
-    fr: `<p>${escapeHtml(vars.service)} chez ${escapeHtml(vars.salon)} le ${vars.date} a été annulé.</p>`,
-    it: `<p>${escapeHtml(vars.service)} presso ${escapeHtml(vars.salon)} il ${vars.date} è stata cancellata.</p>`,
+    de: `<p>${escapeHtml(vars.service)} bei ${escapeHtml(vars.salon)} am ${escapeHtml(vars.date)} wurde storniert.</p>`,
+    en: `<p>${escapeHtml(vars.service)} at ${escapeHtml(vars.salon)} on ${escapeHtml(vars.date)} has been cancelled.</p>`,
+    fr: `<p>${escapeHtml(vars.service)} chez ${escapeHtml(vars.salon)} le ${escapeHtml(vars.date)} a été annulé.</p>`,
+    it: `<p>${escapeHtml(vars.service)} presso ${escapeHtml(vars.salon)} il ${escapeHtml(vars.date)} è stata cancellata.</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -355,10 +357,10 @@ export function upchargeRequestEmail(
     it: "Un salone ha richiesto un supplemento",
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Der Salon hat für Buchung #${vars.bookingId} einen Aufpreis angefragt.</p><p>Sie müssen ausdrücklich zustimmen, bevor etwas berechnet wird. Wenn Sie nicht reagieren, passiert nichts.</p><p><a href="${vars.upchargeUrl}">Aufpreis prüfen und zustimmen oder ablehnen</a></p>`,
-    en: `<p>The salon has requested an additional charge for booking #${vars.bookingId}.</p><p>You must explicitly agree before anything is charged. If you don't respond, nothing happens.</p><p><a href="${vars.upchargeUrl}">Review the additional charge and approve or decline</a></p>`,
-    fr: `<p>Le salon a demandé un supplément pour la réservation #${vars.bookingId}.</p><p>Vous devez donner votre accord explicite avant que quoi que ce soit ne soit débité. Si vous ne répondez pas, rien ne se passe.</p><p><a href="${vars.upchargeUrl}">Vérifier le supplément et approuver ou refuser</a></p>`,
-    it: `<p>Il salone ha richiesto un supplemento per la prenotazione #${vars.bookingId}.</p><p>Devi acconsentire esplicitamente prima che venga addebitato qualcosa. Se non rispondi, non succede nulla.</p><p><a href="${vars.upchargeUrl}">Verifica il supplemento e approva o rifiuta</a></p>`,
+    de: `<p>Der Salon hat für Buchung #${escapeHtml(vars.bookingId)} einen Aufpreis angefragt.</p><p>Sie müssen ausdrücklich zustimmen, bevor etwas berechnet wird. Wenn Sie nicht reagieren, passiert nichts.</p><p><a href="${escapeHtml(vars.upchargeUrl)}">Aufpreis prüfen und zustimmen oder ablehnen</a></p>`,
+    en: `<p>The salon has requested an additional charge for booking #${escapeHtml(vars.bookingId)}.</p><p>You must explicitly agree before anything is charged. If you don't respond, nothing happens.</p><p><a href="${escapeHtml(vars.upchargeUrl)}">Review the additional charge and approve or decline</a></p>`,
+    fr: `<p>Le salon a demandé un supplément pour la réservation #${escapeHtml(vars.bookingId)}.</p><p>Vous devez donner votre accord explicite avant que quoi que ce soit ne soit débité. Si vous ne répondez pas, rien ne se passe.</p><p><a href="${escapeHtml(vars.upchargeUrl)}">Vérifier le supplément et approuver ou refuser</a></p>`,
+    it: `<p>Il salone ha richiesto un supplemento per la prenotazione #${escapeHtml(vars.bookingId)}.</p><p>Devi acconsentire esplicitamente prima che venga addebitato qualcosa. Se non rispondi, non succede nulla.</p><p><a href="${escapeHtml(vars.upchargeUrl)}">Verifica il supplemento e approva o rifiuta</a></p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -397,25 +399,25 @@ export function bookingReminder(
   };
   const manageLabel = manageLabels[locale];
   const manageHtml = vars.manageUrl
-    ? `<p style="margin-top:12px"><a href="${vars.manageUrl}">${manageLabel} →</a></p>`
+    ? `<p style="margin-top:12px"><a href="${escapeHtml(vars.manageUrl)}">${manageLabel} →</a></p>`
     : "";
 
   const lead: Record<EmailLocale, Record<"24h" | "1h", string>> = {
     de: {
-      "24h": `<strong>${escapeHtml(vars.service)}</strong> bei <strong>${escapeHtml(vars.salon)}</strong> am ${vars.date} um ${vars.time} Uhr ist morgen. Wir freuen uns auf Sie!`,
-      "1h": `<strong>${escapeHtml(vars.service)}</strong> bei <strong>${escapeHtml(vars.salon)}</strong> beginnt in 1 Stunde, um ${vars.time} Uhr.`,
+      "24h": `<strong>${escapeHtml(vars.service)}</strong> bei <strong>${escapeHtml(vars.salon)}</strong> am ${escapeHtml(vars.date)} um ${escapeHtml(vars.time)} Uhr ist morgen. Wir freuen uns auf Sie!`,
+      "1h": `<strong>${escapeHtml(vars.service)}</strong> bei <strong>${escapeHtml(vars.salon)}</strong> beginnt in 1 Stunde, um ${escapeHtml(vars.time)} Uhr.`,
     },
     en: {
-      "24h": `<strong>${escapeHtml(vars.service)}</strong> at <strong>${escapeHtml(vars.salon)}</strong> on ${vars.date} at ${vars.time} is tomorrow. See you there!`,
-      "1h": `<strong>${escapeHtml(vars.service)}</strong> at <strong>${escapeHtml(vars.salon)}</strong> starts in 1 hour, at ${vars.time}.`,
+      "24h": `<strong>${escapeHtml(vars.service)}</strong> at <strong>${escapeHtml(vars.salon)}</strong> on ${escapeHtml(vars.date)} at ${escapeHtml(vars.time)} is tomorrow. See you there!`,
+      "1h": `<strong>${escapeHtml(vars.service)}</strong> at <strong>${escapeHtml(vars.salon)}</strong> starts in 1 hour, at ${escapeHtml(vars.time)}.`,
     },
     fr: {
-      "24h": `<strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> le ${vars.date} à ${vars.time} est demain. À bientôt!`,
-      "1h": `<strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> commence dans 1 heure, à ${vars.time}.`,
+      "24h": `<strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> le ${escapeHtml(vars.date)} à ${escapeHtml(vars.time)} est demain. À bientôt!`,
+      "1h": `<strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> commence dans 1 heure, à ${escapeHtml(vars.time)}.`,
     },
     it: {
-      "24h": `<strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> il ${vars.date} alle ${vars.time} è domani. A presto!`,
-      "1h": `<strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> inizia tra 1 ora, alle ${vars.time}.`,
+      "24h": `<strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> il ${escapeHtml(vars.date)} alle ${escapeHtml(vars.time)} è domani. A presto!`,
+      "1h": `<strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> inizia tra 1 ora, alle ${escapeHtml(vars.time)}.`,
     },
   };
 
@@ -443,10 +445,10 @@ export function recurringConfirmation(
     it: `Prenotazione ricorrente impostata: ${vars.service} presso ${vars.salon}`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Ihre ${vars.frequency} Serienbuchung für <strong>${escapeHtml(vars.service)}</strong> bei <strong>${escapeHtml(vars.salon)}</strong> ist eingerichtet.</p>`,
-    en: `<p>Your ${vars.frequency} recurring booking for <strong>${escapeHtml(vars.service)}</strong> at <strong>${escapeHtml(vars.salon)}</strong> has been set up.</p>`,
-    fr: `<p>Votre abonnement ${vars.frequency} pour <strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> a été configuré.</p>`,
-    it: `<p>La Sua prenotazione ricorrente ${vars.frequency} per <strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> è stata impostata.</p>`,
+    de: `<p>Ihre ${escapeHtml(vars.frequency)} Serienbuchung für <strong>${escapeHtml(vars.service)}</strong> bei <strong>${escapeHtml(vars.salon)}</strong> ist eingerichtet.</p>`,
+    en: `<p>Your ${escapeHtml(vars.frequency)} recurring booking for <strong>${escapeHtml(vars.service)}</strong> at <strong>${escapeHtml(vars.salon)}</strong> has been set up.</p>`,
+    fr: `<p>Votre abonnement ${escapeHtml(vars.frequency)} pour <strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> a été configuré.</p>`,
+    it: `<p>La Sua prenotazione ricorrente ${escapeHtml(vars.frequency)} per <strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> è stata impostata.</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -463,10 +465,10 @@ export function recurringFailed(
     it: `Prenotazione ricorrente fallita: ${vars.service} il ${vars.date}`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Wir konnten <strong>${escapeHtml(vars.service)}</strong> bei ${escapeHtml(vars.salon)} für ${vars.date} nicht automatisch buchen. Der Zeitslot ist nicht verfügbar. Bitte buchen Sie manuell auf <a href="https://solen.ch">solen.ch</a>.</p>`,
-    en: `<p>We couldn't auto-book <strong>${escapeHtml(vars.service)}</strong> at ${escapeHtml(vars.salon)} for ${vars.date}. The time slot is not available. Please rebook manually at <a href="https://solen.ch">solen.ch</a>.</p>`,
-    fr: `<p>Nous n'avons pas pu réserver automatiquement <strong>${escapeHtml(vars.service)}</strong> chez ${escapeHtml(vars.salon)} pour le ${vars.date}. Le créneau n'est pas disponible. Veuillez réserver manuellement sur <a href="https://solen.ch">solen.ch</a>.</p>`,
-    it: `<p>Non è stato possibile prenotare automaticamente <strong>${escapeHtml(vars.service)}</strong> presso ${escapeHtml(vars.salon)} per il ${vars.date}. Lo slot non è disponibile. Si prega di prenotare manualmente su <a href="https://solen.ch">solen.ch</a>.</p>`,
+    de: `<p>Wir konnten <strong>${escapeHtml(vars.service)}</strong> bei ${escapeHtml(vars.salon)} für ${escapeHtml(vars.date)} nicht automatisch buchen. Der Zeitslot ist nicht verfügbar. Bitte buchen Sie manuell auf <a href="https://solen.ch">solen.ch</a>.</p>`,
+    en: `<p>We couldn't auto-book <strong>${escapeHtml(vars.service)}</strong> at ${escapeHtml(vars.salon)} for ${escapeHtml(vars.date)}. The time slot is not available. Please rebook manually at <a href="https://solen.ch">solen.ch</a>.</p>`,
+    fr: `<p>Nous n'avons pas pu réserver automatiquement <strong>${escapeHtml(vars.service)}</strong> chez ${escapeHtml(vars.salon)} pour le ${escapeHtml(vars.date)}. Le créneau n'est pas disponible. Veuillez réserver manuellement sur <a href="https://solen.ch">solen.ch</a>.</p>`,
+    it: `<p>Non è stato possibile prenotare automaticamente <strong>${escapeHtml(vars.service)}</strong> presso ${escapeHtml(vars.salon)} per il ${escapeHtml(vars.date)}. Lo slot non è disponibile. Si prega di prenotare manualmente su <a href="https://solen.ch">solen.ch</a>.</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -483,10 +485,10 @@ export function salonNewBooking(
     it: `Nuova prenotazione: ${vars.service} il ${vars.date}`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Hallo,</p><p>Sie haben eine neue Buchung erhalten:</p><ul><li><strong>Kunde:</strong> ${escapeHtml(vars.customerName)}</li><li><strong>Service:</strong> ${escapeHtml(vars.service)}</li><li><strong>Datum:</strong> ${vars.date} um ${vars.time} Uhr</li><li><strong>Preis:</strong> CHF ${vars.price.toFixed(2)}</li></ul><p>Bitte loggen Sie sich in Ihr Dashboard auf <a href="https://solen.ch">solen.ch</a> ein.</p>`,
-    en: `<p>Hello,</p><p>You have received a new booking:</p><ul><li><strong>Customer:</strong> ${escapeHtml(vars.customerName)}</li><li><strong>Service:</strong> ${escapeHtml(vars.service)}</li><li><strong>Date:</strong> ${vars.date} at ${vars.time}</li><li><strong>Price:</strong> CHF ${vars.price.toFixed(2)}</li></ul><p>Please log in to your dashboard at <a href="https://solen.ch">solen.ch</a>.</p>`,
-    fr: `<p>Bonjour,</p><p>Vous avez reçu une nouvelle réservation:</p><ul><li><strong>Client:</strong> ${escapeHtml(vars.customerName)}</li><li><strong>Service:</strong> ${escapeHtml(vars.service)}</li><li><strong>Date:</strong> ${vars.date} à ${vars.time}</li><li><strong>Prix:</strong> CHF ${vars.price.toFixed(2)}</li></ul><p>Connectez-vous à votre tableau de bord sur <a href="https://solen.ch">solen.ch</a>.</p>`,
-    it: `<p>Ciao,</p><p>Ha ricevuto una nuova prenotazione:</p><ul><li><strong>Cliente:</strong> ${escapeHtml(vars.customerName)}</li><li><strong>Servizio:</strong> ${escapeHtml(vars.service)}</li><li><strong>Data:</strong> ${vars.date} alle ${vars.time}</li><li><strong>Prezzo:</strong> CHF ${vars.price.toFixed(2)}</li></ul><p>Acceda alla Sua dashboard su <a href="https://solen.ch">solen.ch</a>.</p>`,
+    de: `<p>Hallo,</p><p>Sie haben eine neue Buchung erhalten:</p><ul><li><strong>Kunde:</strong> ${escapeHtml(vars.customerName)}</li><li><strong>Service:</strong> ${escapeHtml(vars.service)}</li><li><strong>Datum:</strong> ${escapeHtml(vars.date)} um ${escapeHtml(vars.time)} Uhr</li><li><strong>Preis:</strong> CHF ${vars.price.toFixed(2)}</li></ul><p>Bitte loggen Sie sich in Ihr Dashboard auf <a href="https://solen.ch">solen.ch</a> ein.</p>`,
+    en: `<p>Hello,</p><p>You have received a new booking:</p><ul><li><strong>Customer:</strong> ${escapeHtml(vars.customerName)}</li><li><strong>Service:</strong> ${escapeHtml(vars.service)}</li><li><strong>Date:</strong> ${escapeHtml(vars.date)} at ${escapeHtml(vars.time)}</li><li><strong>Price:</strong> CHF ${vars.price.toFixed(2)}</li></ul><p>Please log in to your dashboard at <a href="https://solen.ch">solen.ch</a>.</p>`,
+    fr: `<p>Bonjour,</p><p>Vous avez reçu une nouvelle réservation:</p><ul><li><strong>Client:</strong> ${escapeHtml(vars.customerName)}</li><li><strong>Service:</strong> ${escapeHtml(vars.service)}</li><li><strong>Date:</strong> ${escapeHtml(vars.date)} à ${escapeHtml(vars.time)}</li><li><strong>Prix:</strong> CHF ${vars.price.toFixed(2)}</li></ul><p>Connectez-vous à votre tableau de bord sur <a href="https://solen.ch">solen.ch</a>.</p>`,
+    it: `<p>Ciao,</p><p>Ha ricevuto una nuova prenotazione:</p><ul><li><strong>Cliente:</strong> ${escapeHtml(vars.customerName)}</li><li><strong>Servizio:</strong> ${escapeHtml(vars.service)}</li><li><strong>Data:</strong> ${escapeHtml(vars.date)} alle ${escapeHtml(vars.time)}</li><li><strong>Prezzo:</strong> CHF ${vars.price.toFixed(2)}</li></ul><p>Acceda alla Sua dashboard su <a href="https://solen.ch">solen.ch</a>.</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -503,10 +505,10 @@ export function salonVerificationRequest(
     it: `Il Suo salone è ancora attivo? Confermi`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Hallo,</p><p>Ist <strong>${escapeHtml(vars.salon)}</strong> noch aktiv auf solen.ch? Bitte klicken Sie auf den Link, um zu bestätigen:</p><p><a href="${vars.confirmUrl}">Salon bestätigen</a></p>`,
-    en: `<p>Hello,</p><p>Is <strong>${escapeHtml(vars.salon)}</strong> still active on solen.ch? Please click the link to confirm:</p><p><a href="${vars.confirmUrl}">Confirm salon</a></p>`,
-    fr: `<p>Bonjour,</p><p><strong>${escapeHtml(vars.salon)}</strong> est-il toujours actif sur solen.ch? Veuillez cliquer sur le lien pour confirmer:</p><p><a href="${vars.confirmUrl}">Confirmer le salon</a></p>`,
-    it: `<p>Ciao,</p><p><strong>${escapeHtml(vars.salon)}</strong> è ancora attivo su solen.ch? Clicchi il link per confermare:</p><p><a href="${vars.confirmUrl}">Conferma salone</a></p>`,
+    de: `<p>Hallo,</p><p>Ist <strong>${escapeHtml(vars.salon)}</strong> noch aktiv auf solen.ch? Bitte klicken Sie auf den Link, um zu bestätigen:</p><p><a href="${escapeHtml(vars.confirmUrl)}">Salon bestätigen</a></p>`,
+    en: `<p>Hello,</p><p>Is <strong>${escapeHtml(vars.salon)}</strong> still active on solen.ch? Please click the link to confirm:</p><p><a href="${escapeHtml(vars.confirmUrl)}">Confirm salon</a></p>`,
+    fr: `<p>Bonjour,</p><p><strong>${escapeHtml(vars.salon)}</strong> est-il toujours actif sur solen.ch? Veuillez cliquer sur le lien pour confirmer:</p><p><a href="${escapeHtml(vars.confirmUrl)}">Confirmer le salon</a></p>`,
+    it: `<p>Ciao,</p><p><strong>${escapeHtml(vars.salon)}</strong> è ancora attivo su solen.ch? Clicchi il link per confermare:</p><p><a href="${escapeHtml(vars.confirmUrl)}">Conferma salone</a></p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -523,10 +525,10 @@ export function salonVerificationWarning(
     it: `Avviso ${vars.warningNum}/3: Confermi il Suo salone`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Warnung ${vars.warningNum} von 3: <strong>${escapeHtml(vars.salon)}</strong> wurde noch nicht bestätigt. Bitte bestätigen Sie jetzt, sonst wird Ihr Salon eingefroren: <a href="${vars.confirmUrl}">Jetzt bestätigen</a></p>`,
-    en: `<p>Warning ${vars.warningNum} of 3: <strong>${escapeHtml(vars.salon)}</strong> has not been confirmed. Please confirm now or your salon will be frozen: <a href="${vars.confirmUrl}">Confirm now</a></p>`,
-    fr: `<p>Avertissement ${vars.warningNum} sur 3: <strong>${escapeHtml(vars.salon)}</strong> n'a pas été confirmé. Veuillez confirmer maintenant ou votre salon sera suspendu: <a href="${vars.confirmUrl}">Confirmer maintenant</a></p>`,
-    it: `<p>Avviso ${vars.warningNum} di 3: <strong>${escapeHtml(vars.salon)}</strong> non è stato confermato. Confermi ora o il Suo salone verrà sospeso: <a href="${vars.confirmUrl}">Conferma ora</a></p>`,
+    de: `<p>Warnung ${escapeHtml(String(vars.warningNum))} von 3: <strong>${escapeHtml(vars.salon)}</strong> wurde noch nicht bestätigt. Bitte bestätigen Sie jetzt, sonst wird Ihr Salon eingefroren: <a href="${escapeHtml(vars.confirmUrl)}">Jetzt bestätigen</a></p>`,
+    en: `<p>Warning ${escapeHtml(String(vars.warningNum))} of 3: <strong>${escapeHtml(vars.salon)}</strong> has not been confirmed. Please confirm now or your salon will be frozen: <a href="${escapeHtml(vars.confirmUrl)}">Confirm now</a></p>`,
+    fr: `<p>Avertissement ${escapeHtml(String(vars.warningNum))} sur 3: <strong>${escapeHtml(vars.salon)}</strong> n'a pas été confirmé. Veuillez confirmer maintenant ou votre salon sera suspendu: <a href="${escapeHtml(vars.confirmUrl)}">Confirmer maintenant</a></p>`,
+    it: `<p>Avviso ${escapeHtml(String(vars.warningNum))} di 3: <strong>${escapeHtml(vars.salon)}</strong> non è stato confermato. Confermi ora o il Suo salone verrà sospeso: <a href="${escapeHtml(vars.confirmUrl)}">Conferma ora</a></p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -563,10 +565,10 @@ export function customerBookingSuspended(
     it: `La Sua prenotazione presso ${vars.salon} è stata cancellata`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Ihre Buchung für <strong>${escapeHtml(vars.service)}</strong> bei <strong>${escapeHtml(vars.salon)}</strong> am ${vars.date} wurde storniert, da der Salon nicht mehr aktiv ist. Es tut uns leid für die Unannehmlichkeiten.</p>`,
-    en: `<p>Your booking for <strong>${escapeHtml(vars.service)}</strong> at <strong>${escapeHtml(vars.salon)}</strong> on ${vars.date} has been cancelled because the salon is no longer active. We apologise for the inconvenience.</p>`,
-    fr: `<p>Votre réservation pour <strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> le ${vars.date} a été annulée car le salon n'est plus actif. Nous nous excusons pour la gêne occasionnée.</p>`,
-    it: `<p>La Sua prenotazione per <strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> il ${vars.date} è stata cancellata perché il salone non è più attivo. Ci scusiamo per l'inconveniente.</p>`,
+    de: `<p>Ihre Buchung für <strong>${escapeHtml(vars.service)}</strong> bei <strong>${escapeHtml(vars.salon)}</strong> am ${escapeHtml(vars.date)} wurde storniert, da der Salon nicht mehr aktiv ist. Es tut uns leid für die Unannehmlichkeiten.</p>`,
+    en: `<p>Your booking for <strong>${escapeHtml(vars.service)}</strong> at <strong>${escapeHtml(vars.salon)}</strong> on ${escapeHtml(vars.date)} has been cancelled because the salon is no longer active. We apologise for the inconvenience.</p>`,
+    fr: `<p>Votre réservation pour <strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> le ${escapeHtml(vars.date)} a été annulée car le salon n'est plus actif. Nous nous excusons pour la gêne occasionnée.</p>`,
+    it: `<p>La Sua prenotazione per <strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> il ${escapeHtml(vars.date)} è stata cancellata perché il salone non è più attivo. Ci scusiamo per l'inconveniente.</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -653,7 +655,7 @@ export async function salonOutreachInvitation(
       <p>Guten Tag,</p>
       <p>Ihr Salon <strong>${escapeHtml(vars.salonName)}</strong> ist ab sofort auf <a href="https://solen.ch">solen.ch</a> gelistet — dem führenden Beauty-Buchungsportal der Region Basel.</p>
       <p>Kunden können Ihren Salon bereits finden und Ihre Kontaktdaten einsehen. Wenn Sie Online-Buchungen aktivieren möchten, können Sie Ihren Salon kostenlos beanspruchen:</p>
-      <p><a href="${vars.claimUrl}" style="display:inline-block;padding:12px 24px;background:${EMAIL_COLORS.ink};color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Salon jetzt beanspruchen →</a></p>
+      <p><a href="${escapeHtml(vars.claimUrl)}" style="display:inline-block;padding:12px 24px;background:${EMAIL_COLORS.ink};color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Salon jetzt beanspruchen →</a></p>
       <p>Vorteile:</p>
       <ul>
         <li>Online-Buchungen 24/7 entgegennehmen</li>
@@ -664,7 +666,7 @@ export async function salonOutreachInvitation(
       <p style="font-size:11px;color:${EMAIL_COLORS.ink2};margin-top:32px">
         solen.ch · Booking platform Basel ·
         <a href="https://solen.ch/unsubscribe?email=${encodeURIComponent(to)}&t=${unsubToken}" style="color:${EMAIL_COLORS.ink2}">Abmelden</a>
-        · Diese E-Mail wurde an ${to} gesendet, da Ihr Salon öffentlich gelistet ist (nDSG Art. 31).
+        · Diese E-Mail wurde an ${escapeHtml(to)} gesendet, da Ihr Salon öffentlich gelistet ist (nDSG Art. 31).
       </p>
     `,
   };
@@ -686,10 +688,10 @@ export function newMessageNotification(
     it: `Nuovo messaggio da ${name}`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p><strong>${nameHtml}</strong> hat Ihnen eine Nachricht auf solen.ch gesendet.</p>${previewLine}<p><a href="${link}">Nachricht lesen →</a></p>`,
-    en: `<p><strong>${nameHtml}</strong> sent you a message on solen.ch.</p>${previewLine}<p><a href="${link}">Read message →</a></p>`,
-    fr: `<p><strong>${nameHtml}</strong> vous a envoyé un message sur solen.ch.</p>${previewLine}<p><a href="${link}">Lire le message →</a></p>`,
-    it: `<p><strong>${nameHtml}</strong> Le ha inviato un messaggio su solen.ch.</p>${previewLine}<p><a href="${link}">Leggi messaggio →</a></p>`,
+    de: `<p><strong>${nameHtml}</strong> hat Ihnen eine Nachricht auf solen.ch gesendet.</p>${previewLine}<p><a href="${escapeHtml(link)}">Nachricht lesen →</a></p>`,
+    en: `<p><strong>${nameHtml}</strong> sent you a message on solen.ch.</p>${previewLine}<p><a href="${escapeHtml(link)}">Read message →</a></p>`,
+    fr: `<p><strong>${nameHtml}</strong> vous a envoyé un message sur solen.ch.</p>${previewLine}<p><a href="${escapeHtml(link)}">Lire le message →</a></p>`,
+    it: `<p><strong>${nameHtml}</strong> Le ha inviato un messaggio su solen.ch.</p>${previewLine}<p><a href="${escapeHtml(link)}">Leggi messaggio →</a></p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -710,10 +712,10 @@ export function rebookingNudge(
     it: `È ora di un nuovo appuntamento da ${vars.salon}?`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Dein letzter <strong>${escapeHtml(vars.service)}</strong>-Termin bei <strong>${escapeHtml(vars.salon)}</strong> war vor ${vars.daysSince} Tagen.</p><p><a href="https://solen.ch">Neuen Termin buchen →</a></p>`,
-    en: `<p>Your last <strong>${escapeHtml(vars.service)}</strong> appointment at <strong>${escapeHtml(vars.salon)}</strong> was ${vars.daysSince} days ago.</p><p><a href="https://solen.ch">Book a new appointment →</a></p>`,
-    fr: `<p>Votre dernier rendez-vous <strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> remonte à ${vars.daysSince} jours.</p><p><a href="https://solen.ch">Réserver un nouveau rendez-vous →</a></p>`,
-    it: `<p>Il tuo ultimo appuntamento <strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> risale a ${vars.daysSince} giorni fa.</p><p><a href="https://solen.ch">Prenota un nuovo appuntamento →</a></p>`,
+    de: `<p>Dein letzter <strong>${escapeHtml(vars.service)}</strong>-Termin bei <strong>${escapeHtml(vars.salon)}</strong> war vor ${escapeHtml(String(vars.daysSince))} Tagen.</p><p><a href="https://solen.ch">Neuen Termin buchen →</a></p>`,
+    en: `<p>Your last <strong>${escapeHtml(vars.service)}</strong> appointment at <strong>${escapeHtml(vars.salon)}</strong> was ${escapeHtml(String(vars.daysSince))} days ago.</p><p><a href="https://solen.ch">Book a new appointment →</a></p>`,
+    fr: `<p>Votre dernier rendez-vous <strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> remonte à ${escapeHtml(String(vars.daysSince))} jours.</p><p><a href="https://solen.ch">Réserver un nouveau rendez-vous →</a></p>`,
+    it: `<p>Il tuo ultimo appuntamento <strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong> risale a ${escapeHtml(String(vars.daysSince))} giorni fa.</p><p><a href="https://solen.ch">Prenota un nuovo appuntamento →</a></p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -734,10 +736,10 @@ export function reviewPrompt(
     it: `Com'è stata la Sua visita da ${vars.salon}?`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Vielen Dank für Ihren <strong>${escapeHtml(vars.service)}</strong>-Termin bei <strong>${escapeHtml(vars.salon)}</strong>!</p><p>Helfen Sie anderen Kunden und teilen Sie Ihre Erfahrung.</p><p><a href="${vars.reviewUrl}">Bewertung schreiben →</a></p>`,
-    en: `<p>Thanks for your <strong>${escapeHtml(vars.service)}</strong> appointment at <strong>${escapeHtml(vars.salon)}</strong>!</p><p>Help other customers by sharing your experience.</p><p><a href="${vars.reviewUrl}">Write a review →</a></p>`,
-    fr: `<p>Merci pour votre rendez-vous <strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> !</p><p>Aidez les autres clients en partageant votre expérience.</p><p><a href="${vars.reviewUrl}">Écrire un avis →</a></p>`,
-    it: `<p>Grazie per il Suo appuntamento <strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong>!</p><p>Aiuti gli altri clienti condividendo la Sua esperienza.</p><p><a href="${vars.reviewUrl}">Scrivi una recensione →</a></p>`,
+    de: `<p>Vielen Dank für Ihren <strong>${escapeHtml(vars.service)}</strong>-Termin bei <strong>${escapeHtml(vars.salon)}</strong>!</p><p>Helfen Sie anderen Kunden und teilen Sie Ihre Erfahrung.</p><p><a href="${escapeHtml(vars.reviewUrl)}">Bewertung schreiben →</a></p>`,
+    en: `<p>Thanks for your <strong>${escapeHtml(vars.service)}</strong> appointment at <strong>${escapeHtml(vars.salon)}</strong>!</p><p>Help other customers by sharing your experience.</p><p><a href="${escapeHtml(vars.reviewUrl)}">Write a review →</a></p>`,
+    fr: `<p>Merci pour votre rendez-vous <strong>${escapeHtml(vars.service)}</strong> chez <strong>${escapeHtml(vars.salon)}</strong> !</p><p>Aidez les autres clients en partageant votre expérience.</p><p><a href="${escapeHtml(vars.reviewUrl)}">Écrire un avis →</a></p>`,
+    it: `<p>Grazie per il Suo appuntamento <strong>${escapeHtml(vars.service)}</strong> presso <strong>${escapeHtml(vars.salon)}</strong>!</p><p>Aiuti gli altri clienti condividendo la Sua esperienza.</p><p><a href="${escapeHtml(vars.reviewUrl)}">Scrivi una recensione →</a></p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -798,10 +800,10 @@ export function walkInPaymentEmail(
     it: `Pagamento per ${vars.serviceName} presso ${vars.salonName}`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Hallo ${escapeHtml(vars.customerName)},</p><p>Bitte bezahlen Sie <strong>${vars.amount}</strong> für <strong>${escapeHtml(vars.serviceName)}</strong> bei <strong>${escapeHtml(vars.salonName)}</strong>:</p><p><a href="${vars.paymentUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Jetzt bezahlen →</a></p><p>solen.ch</p>`,
-    en: `<p>Hello ${escapeHtml(vars.customerName)},</p><p>Please pay <strong>${vars.amount}</strong> for <strong>${escapeHtml(vars.serviceName)}</strong> at <strong>${escapeHtml(vars.salonName)}</strong>:</p><p><a href="${vars.paymentUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Pay now →</a></p><p>solen.ch</p>`,
-    fr: `<p>Bonjour ${escapeHtml(vars.customerName)},</p><p>Veuillez payer <strong>${vars.amount}</strong> pour <strong>${escapeHtml(vars.serviceName)}</strong> chez <strong>${escapeHtml(vars.salonName)}</strong> :</p><p><a href="${vars.paymentUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Payer maintenant →</a></p><p>solen.ch</p>`,
-    it: `<p>Ciao ${escapeHtml(vars.customerName)},</p><p>Si prega di pagare <strong>${vars.amount}</strong> per <strong>${escapeHtml(vars.serviceName)}</strong> presso <strong>${escapeHtml(vars.salonName)}</strong>:</p><p><a href="${vars.paymentUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Paga ora →</a></p><p>solen.ch</p>`,
+    de: `<p>Hallo ${escapeHtml(vars.customerName)},</p><p>Bitte bezahlen Sie <strong>${escapeHtml(vars.amount)}</strong> für <strong>${escapeHtml(vars.serviceName)}</strong> bei <strong>${escapeHtml(vars.salonName)}</strong>:</p><p><a href="${escapeHtml(vars.paymentUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Jetzt bezahlen →</a></p><p>solen.ch</p>`,
+    en: `<p>Hello ${escapeHtml(vars.customerName)},</p><p>Please pay <strong>${escapeHtml(vars.amount)}</strong> for <strong>${escapeHtml(vars.serviceName)}</strong> at <strong>${escapeHtml(vars.salonName)}</strong>:</p><p><a href="${escapeHtml(vars.paymentUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Pay now →</a></p><p>solen.ch</p>`,
+    fr: `<p>Bonjour ${escapeHtml(vars.customerName)},</p><p>Veuillez payer <strong>${escapeHtml(vars.amount)}</strong> pour <strong>${escapeHtml(vars.serviceName)}</strong> chez <strong>${escapeHtml(vars.salonName)}</strong> :</p><p><a href="${escapeHtml(vars.paymentUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Payer maintenant →</a></p><p>solen.ch</p>`,
+    it: `<p>Ciao ${escapeHtml(vars.customerName)},</p><p>Si prega di pagare <strong>${escapeHtml(vars.amount)}</strong> per <strong>${escapeHtml(vars.serviceName)}</strong> presso <strong>${escapeHtml(vars.salonName)}</strong>:</p><p><a href="${escapeHtml(vars.paymentUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Paga ora →</a></p><p>solen.ch</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -816,7 +818,7 @@ export function tipPromptEmail(
   locale: EmailLocale = "de"
 ): EmailPayload {
   const photoHtml = vars.stylistPhoto
-    ? `<img src="${vars.stylistPhoto}" alt="${escapeHtml(vars.stylistName)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;margin:12px auto;display:block" />`
+    ? `<img src="${escapeHtml(vars.stylistPhoto)}" alt="${escapeHtml(vars.stylistName)}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;margin:12px auto;display:block" />`
     : "";
   const subjects: Record<EmailLocale, string> = {
     de: `Trinkgeld für ${vars.stylistName}?`,
@@ -825,10 +827,10 @@ export function tipPromptEmail(
     it: `Mancia per ${vars.stylistName}?`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Hallo ${escapeHtml(vars.customerName)},</p><p>Waren Sie zufrieden mit Ihrem Termin? Hinterlassen Sie ein Trinkgeld für <strong>${escapeHtml(vars.stylistName)}</strong>!</p>${photoHtml}<p><a href="${vars.tipUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Trinkgeld geben →</a></p>`,
-    en: `<p>Hello ${escapeHtml(vars.customerName)},</p><p>Happy with your appointment? Leave a tip for <strong>${escapeHtml(vars.stylistName)}</strong>!</p>${photoHtml}<p><a href="${vars.tipUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Leave a tip →</a></p>`,
-    fr: `<p>Bonjour ${escapeHtml(vars.customerName)},</p><p>Satisfait(e) de votre rendez-vous ? Laissez un pourboire à <strong>${escapeHtml(vars.stylistName)}</strong> !</p>${photoHtml}<p><a href="${vars.tipUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Laisser un pourboire →</a></p>`,
-    it: `<p>Ciao ${escapeHtml(vars.customerName)},</p><p>Soddisfatto del Suo appuntamento? Lasci una mancia a <strong>${escapeHtml(vars.stylistName)}</strong>!</p>${photoHtml}<p><a href="${vars.tipUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Lascia una mancia →</a></p>`,
+    de: `<p>Hallo ${escapeHtml(vars.customerName)},</p><p>Waren Sie zufrieden mit Ihrem Termin? Hinterlassen Sie ein Trinkgeld für <strong>${escapeHtml(vars.stylistName)}</strong>!</p>${photoHtml}<p><a href="${escapeHtml(vars.tipUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Trinkgeld geben →</a></p>`,
+    en: `<p>Hello ${escapeHtml(vars.customerName)},</p><p>Happy with your appointment? Leave a tip for <strong>${escapeHtml(vars.stylistName)}</strong>!</p>${photoHtml}<p><a href="${escapeHtml(vars.tipUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Leave a tip →</a></p>`,
+    fr: `<p>Bonjour ${escapeHtml(vars.customerName)},</p><p>Satisfait(e) de votre rendez-vous ? Laissez un pourboire à <strong>${escapeHtml(vars.stylistName)}</strong> !</p>${photoHtml}<p><a href="${escapeHtml(vars.tipUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Laisser un pourboire →</a></p>`,
+    it: `<p>Ciao ${escapeHtml(vars.customerName)},</p><p>Soddisfatto del Suo appuntamento? Lasci una mancia a <strong>${escapeHtml(vars.stylistName)}</strong>!</p>${photoHtml}<p><a href="${escapeHtml(vars.tipUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Lascia una mancia →</a></p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -874,10 +876,10 @@ export function giftCardDeliveryEmail(
     it: `${vars.senderName} Le ha inviato una carta regalo!`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Hallo ${escapeHtml(vars.recipientName)},</p><p><strong>${escapeHtml(vars.senderName)}</strong> hat Ihnen eine Geschenkkarte im Wert von <strong>${vars.amount}</strong> auf solen.ch geschenkt!</p>${msgHtml}<p style="text-align:center;margin:20px 0"><span style="font-family:${EMAIL_FONT_STACK};font-weight:700;font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:3px;background:${EMAIL_COLORS.bgSunken};padding:12px 20px;border-radius:8px;border:2px dashed #0A0A0A;display:inline-block">${vars.code}</span></p><p>Verwenden Sie diesen Code bei Ihrer nächsten Buchung auf <a href="https://solen.ch">solen.ch</a>.</p>`,
-    en: `<p>Hello ${escapeHtml(vars.recipientName)},</p><p><strong>${escapeHtml(vars.senderName)}</strong> sent you a gift card worth <strong>${vars.amount}</strong> on solen.ch!</p>${msgHtml}<p style="text-align:center;margin:20px 0"><span style="font-family:${EMAIL_FONT_STACK};font-weight:700;font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:3px;background:${EMAIL_COLORS.bgSunken};padding:12px 20px;border-radius:8px;border:2px dashed #0A0A0A;display:inline-block">${vars.code}</span></p><p>Use this code on your next booking at <a href="https://solen.ch">solen.ch</a>.</p>`,
-    fr: `<p>Bonjour ${escapeHtml(vars.recipientName)},</p><p><strong>${escapeHtml(vars.senderName)}</strong> vous a offert une carte cadeau d'une valeur de <strong>${vars.amount}</strong> sur solen.ch !</p>${msgHtml}<p style="text-align:center;margin:20px 0"><span style="font-family:${EMAIL_FONT_STACK};font-weight:700;font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:3px;background:${EMAIL_COLORS.bgSunken};padding:12px 20px;border-radius:8px;border:2px dashed #0A0A0A;display:inline-block">${vars.code}</span></p><p>Utilisez ce code lors de votre prochaine réservation sur <a href="https://solen.ch">solen.ch</a>.</p>`,
-    it: `<p>Buongiorno ${escapeHtml(vars.recipientName)},</p><p><strong>${escapeHtml(vars.senderName)}</strong> Le ha regalato una carta regalo del valore di <strong>${vars.amount}</strong> su solen.ch!</p>${msgHtml}<p style="text-align:center;margin:20px 0"><span style="font-family:${EMAIL_FONT_STACK};font-weight:700;font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:3px;background:${EMAIL_COLORS.bgSunken};padding:12px 20px;border-radius:8px;border:2px dashed #0A0A0A;display:inline-block">${vars.code}</span></p><p>Usi questo codice per la Sua prossima prenotazione su <a href="https://solen.ch">solen.ch</a>.</p>`,
+    de: `<p>Hallo ${escapeHtml(vars.recipientName)},</p><p><strong>${escapeHtml(vars.senderName)}</strong> hat Ihnen eine Geschenkkarte im Wert von <strong>${escapeHtml(vars.amount)}</strong> auf solen.ch geschenkt!</p>${msgHtml}<p style="text-align:center;margin:20px 0"><span style="font-family:${EMAIL_FONT_STACK};font-weight:700;font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:3px;background:${EMAIL_COLORS.bgSunken};padding:12px 20px;border-radius:8px;border:2px dashed #0A0A0A;display:inline-block">${escapeHtml(vars.code)}</span></p><p>Verwenden Sie diesen Code bei Ihrer nächsten Buchung auf <a href="https://solen.ch">solen.ch</a>.</p>`,
+    en: `<p>Hello ${escapeHtml(vars.recipientName)},</p><p><strong>${escapeHtml(vars.senderName)}</strong> sent you a gift card worth <strong>${escapeHtml(vars.amount)}</strong> on solen.ch!</p>${msgHtml}<p style="text-align:center;margin:20px 0"><span style="font-family:${EMAIL_FONT_STACK};font-weight:700;font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:3px;background:${EMAIL_COLORS.bgSunken};padding:12px 20px;border-radius:8px;border:2px dashed #0A0A0A;display:inline-block">${escapeHtml(vars.code)}</span></p><p>Use this code on your next booking at <a href="https://solen.ch">solen.ch</a>.</p>`,
+    fr: `<p>Bonjour ${escapeHtml(vars.recipientName)},</p><p><strong>${escapeHtml(vars.senderName)}</strong> vous a offert une carte cadeau d'une valeur de <strong>${escapeHtml(vars.amount)}</strong> sur solen.ch !</p>${msgHtml}<p style="text-align:center;margin:20px 0"><span style="font-family:${EMAIL_FONT_STACK};font-weight:700;font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:3px;background:${EMAIL_COLORS.bgSunken};padding:12px 20px;border-radius:8px;border:2px dashed #0A0A0A;display:inline-block">${escapeHtml(vars.code)}</span></p><p>Utilisez ce code lors de votre prochaine réservation sur <a href="https://solen.ch">solen.ch</a>.</p>`,
+    it: `<p>Buongiorno ${escapeHtml(vars.recipientName)},</p><p><strong>${escapeHtml(vars.senderName)}</strong> Le ha regalato una carta regalo del valore di <strong>${escapeHtml(vars.amount)}</strong> su solen.ch!</p>${msgHtml}<p style="text-align:center;margin:20px 0"><span style="font-family:${EMAIL_FONT_STACK};font-weight:700;font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:3px;background:${EMAIL_COLORS.bgSunken};padding:12px 20px;border-radius:8px;border:2px dashed #0A0A0A;display:inline-block">${escapeHtml(vars.code)}</span></p><p>Usi questo codice per la Sua prossima prenotazione su <a href="https://solen.ch">solen.ch</a>.</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -898,10 +900,10 @@ export function nailInfillReminderEmail(
     it: `È ora del ritocco presso ${vars.salonName}!`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Hallo ${escapeHtml(vars.customerName)},</p><p>Ihr letzter <strong>${escapeHtml(vars.serviceName)}</strong>-Termin bei <strong>${escapeHtml(vars.salonName)}</strong> war am ${vars.lastVisitDate}. Es ist Zeit für eine Auffüllung!</p><p><a href="${vars.bookingUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Jetzt Termin buchen →</a></p><p>solen.ch</p>`,
-    en: `<p>Hello ${escapeHtml(vars.customerName)},</p><p>Your last <strong>${escapeHtml(vars.serviceName)}</strong> appointment at <strong>${escapeHtml(vars.salonName)}</strong> was on ${vars.lastVisitDate}. Time for an infill!</p><p><a href="${vars.bookingUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Book now →</a></p><p>solen.ch</p>`,
-    fr: `<p>Bonjour ${escapeHtml(vars.customerName)},</p><p>Votre dernier rendez-vous <strong>${escapeHtml(vars.serviceName)}</strong> chez <strong>${escapeHtml(vars.salonName)}</strong> était le ${vars.lastVisitDate}. C'est l'heure du remplissage !</p><p><a href="${vars.bookingUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Réserver maintenant →</a></p><p>solen.ch</p>`,
-    it: `<p>Ciao ${escapeHtml(vars.customerName)},</p><p>Il Suo ultimo appuntamento <strong>${escapeHtml(vars.serviceName)}</strong> presso <strong>${escapeHtml(vars.salonName)}</strong> era il ${vars.lastVisitDate}. È ora del ritocco!</p><p><a href="${vars.bookingUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Prenota ora →</a></p><p>solen.ch</p>`,
+    de: `<p>Hallo ${escapeHtml(vars.customerName)},</p><p>Ihr letzter <strong>${escapeHtml(vars.serviceName)}</strong>-Termin bei <strong>${escapeHtml(vars.salonName)}</strong> war am ${escapeHtml(vars.lastVisitDate)}. Es ist Zeit für eine Auffüllung!</p><p><a href="${escapeHtml(vars.bookingUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Jetzt Termin buchen →</a></p><p>solen.ch</p>`,
+    en: `<p>Hello ${escapeHtml(vars.customerName)},</p><p>Your last <strong>${escapeHtml(vars.serviceName)}</strong> appointment at <strong>${escapeHtml(vars.salonName)}</strong> was on ${escapeHtml(vars.lastVisitDate)}. Time for an infill!</p><p><a href="${escapeHtml(vars.bookingUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Book now →</a></p><p>solen.ch</p>`,
+    fr: `<p>Bonjour ${escapeHtml(vars.customerName)},</p><p>Votre dernier rendez-vous <strong>${escapeHtml(vars.serviceName)}</strong> chez <strong>${escapeHtml(vars.salonName)}</strong> était le ${escapeHtml(vars.lastVisitDate)}. C'est l'heure du remplissage !</p><p><a href="${escapeHtml(vars.bookingUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Réserver maintenant →</a></p><p>solen.ch</p>`,
+    it: `<p>Ciao ${escapeHtml(vars.customerName)},</p><p>Il Suo ultimo appuntamento <strong>${escapeHtml(vars.serviceName)}</strong> presso <strong>${escapeHtml(vars.salonName)}</strong> era il ${escapeHtml(vars.lastVisitDate)}. È ora del ritocco!</p><p><a href="${escapeHtml(vars.bookingUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Prenota ora →</a></p><p>solen.ch</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -922,10 +924,10 @@ export function nailAllergyAlertEmail(
     it: `Avviso allergia: ${vars.customerName} ha prenotato un appuntamento`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Hallo <strong>${escapeHtml(vars.salonName)}</strong>,</p><p><strong>${escapeHtml(vars.customerName)}</strong> hat einen Termin am ${vars.bookingDate} gebucht und hat folgende Allergien vermerkt:</p><p style="background:${EMAIL_COLORS.warningBg};padding:12px;border-radius:8px;border-left:4px solid ${EMAIL_COLORS.warningText}"><strong>${escapeHtml(vars.allergies)}</strong></p><p>Bitte stellen Sie sicher, dass die verwendeten Produkte kompatibel sind.</p><p>solen.ch</p>`,
-    en: `<p>Hello <strong>${escapeHtml(vars.salonName)}</strong>,</p><p><strong>${escapeHtml(vars.customerName)}</strong> has booked an appointment on ${vars.bookingDate} and has the following allergies on file:</p><p style="background:${EMAIL_COLORS.warningBg};padding:12px;border-radius:8px;border-left:4px solid ${EMAIL_COLORS.warningText}"><strong>${escapeHtml(vars.allergies)}</strong></p><p>Please ensure compatible products are used.</p><p>solen.ch</p>`,
-    fr: `<p>Bonjour <strong>${escapeHtml(vars.salonName)}</strong>,</p><p><strong>${escapeHtml(vars.customerName)}</strong> a réservé un rendez-vous le ${vars.bookingDate} et a les allergies suivantes :</p><p style="background:${EMAIL_COLORS.warningBg};padding:12px;border-radius:8px;border-left:4px solid ${EMAIL_COLORS.warningText}"><strong>${escapeHtml(vars.allergies)}</strong></p><p>Veuillez utiliser des produits compatibles.</p><p>solen.ch</p>`,
-    it: `<p>Ciao <strong>${escapeHtml(vars.salonName)}</strong>,</p><p><strong>${escapeHtml(vars.customerName)}</strong> ha prenotato un appuntamento il ${vars.bookingDate} e ha le seguenti allergie registrate:</p><p style="background:${EMAIL_COLORS.warningBg};padding:12px;border-radius:8px;border-left:4px solid ${EMAIL_COLORS.warningText}"><strong>${escapeHtml(vars.allergies)}</strong></p><p>Si prega di utilizzare prodotti compatibili.</p><p>solen.ch</p>`,
+    de: `<p>Hallo <strong>${escapeHtml(vars.salonName)}</strong>,</p><p><strong>${escapeHtml(vars.customerName)}</strong> hat einen Termin am ${escapeHtml(vars.bookingDate)} gebucht und hat folgende Allergien vermerkt:</p><p style="background:${EMAIL_COLORS.warningBg};padding:12px;border-radius:8px;border-left:4px solid ${EMAIL_COLORS.warningText}"><strong>${escapeHtml(vars.allergies)}</strong></p><p>Bitte stellen Sie sicher, dass die verwendeten Produkte kompatibel sind.</p><p>solen.ch</p>`,
+    en: `<p>Hello <strong>${escapeHtml(vars.salonName)}</strong>,</p><p><strong>${escapeHtml(vars.customerName)}</strong> has booked an appointment on ${escapeHtml(vars.bookingDate)} and has the following allergies on file:</p><p style="background:${EMAIL_COLORS.warningBg};padding:12px;border-radius:8px;border-left:4px solid ${EMAIL_COLORS.warningText}"><strong>${escapeHtml(vars.allergies)}</strong></p><p>Please ensure compatible products are used.</p><p>solen.ch</p>`,
+    fr: `<p>Bonjour <strong>${escapeHtml(vars.salonName)}</strong>,</p><p><strong>${escapeHtml(vars.customerName)}</strong> a réservé un rendez-vous le ${escapeHtml(vars.bookingDate)} et a les allergies suivantes :</p><p style="background:${EMAIL_COLORS.warningBg};padding:12px;border-radius:8px;border-left:4px solid ${EMAIL_COLORS.warningText}"><strong>${escapeHtml(vars.allergies)}</strong></p><p>Veuillez utiliser des produits compatibles.</p><p>solen.ch</p>`,
+    it: `<p>Ciao <strong>${escapeHtml(vars.salonName)}</strong>,</p><p><strong>${escapeHtml(vars.customerName)}</strong> ha prenotato un appuntamento il ${escapeHtml(vars.bookingDate)} e ha le seguenti allergie registrate:</p><p style="background:${EMAIL_COLORS.warningBg};padding:12px;border-radius:8px;border-left:4px solid ${EMAIL_COLORS.warningText}"><strong>${escapeHtml(vars.allergies)}</strong></p><p>Si prega di utilizzare prodotti compatibili.</p><p>solen.ch</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -946,10 +948,10 @@ export function barberSmartReminderEmail(
     it: `È ora di un nuovo taglio da ${vars.salonName}!`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Hey ${escapeHtml(vars.customerName)},</p><p>Ihr letzter Schnitt bei <strong>${escapeHtml(vars.salonName)}</strong> war vor ${vars.daysSince} Tagen. Bereit für ein frisches Styling?</p><p><a href="${vars.bookingUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Jetzt Termin buchen →</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;margin-top:24px">Ihr Solen Team</p>`,
-    en: `<p>Hey ${escapeHtml(vars.customerName)},</p><p>Your last cut at <strong>${escapeHtml(vars.salonName)}</strong> was ${vars.daysSince} days ago. Ready for a fresh look?</p><p><a href="${vars.bookingUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Book now →</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;margin-top:24px">Your Solen Team</p>`,
-    fr: `<p>Bonjour ${escapeHtml(vars.customerName)},</p><p>Votre dernière coupe chez <strong>${escapeHtml(vars.salonName)}</strong> remonte à ${vars.daysSince} jours. Souhaitez-vous un nouveau look ?</p><p><a href="${vars.bookingUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Réserver maintenant →</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;margin-top:24px">Votre équipe Solen</p>`,
-    it: `<p>Ciao ${escapeHtml(vars.customerName)},</p><p>Il Suo ultimo taglio da <strong>${escapeHtml(vars.salonName)}</strong> risale a ${vars.daysSince} giorni fa. Pronto per un nuovo look?</p><p><a href="${vars.bookingUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Prenota ora →</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;margin-top:24px">Il team Solen</p>`,
+    de: `<p>Hey ${escapeHtml(vars.customerName)},</p><p>Ihr letzter Schnitt bei <strong>${escapeHtml(vars.salonName)}</strong> war vor ${escapeHtml(String(vars.daysSince))} Tagen. Bereit für ein frisches Styling?</p><p><a href="${escapeHtml(vars.bookingUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Jetzt Termin buchen →</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;margin-top:24px">Ihr Solen Team</p>`,
+    en: `<p>Hey ${escapeHtml(vars.customerName)},</p><p>Your last cut at <strong>${escapeHtml(vars.salonName)}</strong> was ${escapeHtml(String(vars.daysSince))} days ago. Ready for a fresh look?</p><p><a href="${escapeHtml(vars.bookingUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Book now →</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;margin-top:24px">Your Solen Team</p>`,
+    fr: `<p>Bonjour ${escapeHtml(vars.customerName)},</p><p>Votre dernière coupe chez <strong>${escapeHtml(vars.salonName)}</strong> remonte à ${escapeHtml(String(vars.daysSince))} jours. Souhaitez-vous un nouveau look ?</p><p><a href="${escapeHtml(vars.bookingUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Réserver maintenant →</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;margin-top:24px">Votre équipe Solen</p>`,
+    it: `<p>Ciao ${escapeHtml(vars.customerName)},</p><p>Il Suo ultimo taglio da <strong>${escapeHtml(vars.salonName)}</strong> risale a ${escapeHtml(String(vars.daysSince))} giorni fa. Pronto per un nuovo look?</p><p><a href="${escapeHtml(vars.bookingUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Prenota ora →</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;margin-top:24px">Il team Solen</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -1036,10 +1038,10 @@ export function tosUpdateNotification(
     it: `Importante: Aggiornamento dei nostri Termini di Servizio e Informativa sulla Privacy`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Guten Tag,</p><p>Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung aktualisiert. Die Änderungen treten am <strong>${vars.effectiveDate}</strong> in Kraft.</p><p><a href="${vars.termsUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Neue AGB lesen →</a></p><p>Bitte loggen Sie sich ein, um die neuen Bedingungen zu akzeptieren.</p><p>Mit freundlichen Grüssen,<br>Das solen.ch Team</p>`,
-    en: `<p>Hello,</p><p>We have updated our Terms of Service and Privacy Policy. The changes take effect on <strong>${vars.effectiveDate}</strong>.</p><p><a href="${vars.termsUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Read new Terms →</a></p><p>Please log in to accept the new terms.</p><p>Best regards,<br>The solen.ch Team</p>`,
-    fr: `<p>Bonjour,</p><p>Nous avons mis à jour nos Conditions Générales et notre Politique de Confidentialité. Les modifications entrent en vigueur le <strong>${vars.effectiveDate}</strong>.</p><p><a href="${vars.termsUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Lire les nouvelles conditions →</a></p><p>Veuillez vous connecter pour accepter les nouvelles conditions.</p><p>Cordialement,<br>L'équipe solen.ch</p>`,
-    it: `<p>Buongiorno,</p><p>Abbiamo aggiornato i nostri Termini di Servizio e l'Informativa sulla Privacy. Le modifiche entrano in vigore il <strong>${vars.effectiveDate}</strong>.</p><p><a href="${vars.termsUrl}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Leggi i nuovi Termini →</a></p><p>Accedi per accettare i nuovi termini.</p><p>Cordiali saluti,<br>Il team solen.ch</p>`,
+    de: `<p>Guten Tag,</p><p>Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung aktualisiert. Die Änderungen treten am <strong>${escapeHtml(vars.effectiveDate)}</strong> in Kraft.</p><p><a href="${escapeHtml(vars.termsUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Neue AGB lesen →</a></p><p>Bitte loggen Sie sich ein, um die neuen Bedingungen zu akzeptieren.</p><p>Mit freundlichen Grüssen,<br>Das solen.ch Team</p>`,
+    en: `<p>Hello,</p><p>We have updated our Terms of Service and Privacy Policy. The changes take effect on <strong>${escapeHtml(vars.effectiveDate)}</strong>.</p><p><a href="${escapeHtml(vars.termsUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Read new Terms →</a></p><p>Please log in to accept the new terms.</p><p>Best regards,<br>The solen.ch Team</p>`,
+    fr: `<p>Bonjour,</p><p>Nous avons mis à jour nos Conditions Générales et notre Politique de Confidentialité. Les modifications entrent en vigueur le <strong>${escapeHtml(vars.effectiveDate)}</strong>.</p><p><a href="${escapeHtml(vars.termsUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Lire les nouvelles conditions →</a></p><p>Veuillez vous connecter pour accepter les nouvelles conditions.</p><p>Cordialement,<br>L'équipe solen.ch</p>`,
+    it: `<p>Buongiorno,</p><p>Abbiamo aggiornato i nostri Termini di Servizio e l'Informativa sulla Privacy. Le modifiche entrano in vigore il <strong>${escapeHtml(vars.effectiveDate)}</strong>.</p><p><a href="${escapeHtml(vars.termsUrl)}" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Leggi i nuovi Termini →</a></p><p>Accedi per accettare i nuovi termini.</p><p>Cordiali saluti,<br>Il team solen.ch</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -1109,10 +1111,10 @@ export function reviewRepliedEmail(
     it: "Vai al profilo del salone",
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<h3>Antwort auf Ihre Bewertung</h3><p>Der Salon <strong>${escapeHtml(vars.salon)}</strong> hat auf Ihre Bewertung geantwortet:</p><blockquote style="border-left: 4px solid ${EMAIL_COLORS.ink}; padding-left: 12px; margin-left: 0; color: ${EMAIL_COLORS.ink2};">${escapeHtml(vars.replyText)}</blockquote><p><a href="https://solen.ch/de/salon/${vars.salonSlug}" style="display:inline-block;padding:10px 20px;background:${EMAIL_COLORS.ink};color:#fff;text-decoration:none;border-radius:8px;margin-top:20px;">${ctas.de}</a></p>`,
-    en: `<h3>Reply to your review</h3><p>The salon <strong>${escapeHtml(vars.salon)}</strong> replied to your review:</p><blockquote style="border-left: 4px solid ${EMAIL_COLORS.ink}; padding-left: 12px; margin-left: 0; color: ${EMAIL_COLORS.ink2};">${escapeHtml(vars.replyText)}</blockquote><p><a href="https://solen.ch/en/salon/${vars.salonSlug}" style="display:inline-block;padding:10px 20px;background:${EMAIL_COLORS.ink};color:#fff;text-decoration:none;border-radius:8px;margin-top:20px;">${ctas.en}</a></p>`,
-    fr: `<h3>Réponse à votre avis</h3><p>Le salon <strong>${escapeHtml(vars.salon)}</strong> a répondu à votre avis :</p><blockquote style="border-left: 4px solid ${EMAIL_COLORS.ink}; padding-left: 12px; margin-left: 0; color: ${EMAIL_COLORS.ink2};">${escapeHtml(vars.replyText)}</blockquote><p><a href="https://solen.ch/fr/salon/${vars.salonSlug}" style="display:inline-block;padding:10px 20px;background:${EMAIL_COLORS.ink};color:#fff;text-decoration:none;border-radius:8px;margin-top:20px;">${ctas.fr}</a></p>`,
-    it: `<h3>Risposta alla Sua recensione</h3><p>Il salone <strong>${escapeHtml(vars.salon)}</strong> ha risposto alla Sua recensione:</p><blockquote style="border-left: 4px solid ${EMAIL_COLORS.ink}; padding-left: 12px; margin-left: 0; color: ${EMAIL_COLORS.ink2};">${escapeHtml(vars.replyText)}</blockquote><p><a href="https://solen.ch/it/salon/${vars.salonSlug}" style="display:inline-block;padding:10px 20px;background:${EMAIL_COLORS.ink};color:#fff;text-decoration:none;border-radius:8px;margin-top:20px;">${ctas.it}</a></p>`,
+    de: `<h3>Antwort auf Ihre Bewertung</h3><p>Der Salon <strong>${escapeHtml(vars.salon)}</strong> hat auf Ihre Bewertung geantwortet:</p><blockquote style="border-left: 4px solid ${EMAIL_COLORS.ink}; padding-left: 12px; margin-left: 0; color: ${EMAIL_COLORS.ink2};">${escapeHtml(vars.replyText)}</blockquote><p><a href="https://solen.ch/de/salon/${escapeHtml(vars.salonSlug)}" style="display:inline-block;padding:10px 20px;background:${EMAIL_COLORS.ink};color:#fff;text-decoration:none;border-radius:8px;margin-top:20px;">${ctas.de}</a></p>`,
+    en: `<h3>Reply to your review</h3><p>The salon <strong>${escapeHtml(vars.salon)}</strong> replied to your review:</p><blockquote style="border-left: 4px solid ${EMAIL_COLORS.ink}; padding-left: 12px; margin-left: 0; color: ${EMAIL_COLORS.ink2};">${escapeHtml(vars.replyText)}</blockquote><p><a href="https://solen.ch/en/salon/${escapeHtml(vars.salonSlug)}" style="display:inline-block;padding:10px 20px;background:${EMAIL_COLORS.ink};color:#fff;text-decoration:none;border-radius:8px;margin-top:20px;">${ctas.en}</a></p>`,
+    fr: `<h3>Réponse à votre avis</h3><p>Le salon <strong>${escapeHtml(vars.salon)}</strong> a répondu à votre avis :</p><blockquote style="border-left: 4px solid ${EMAIL_COLORS.ink}; padding-left: 12px; margin-left: 0; color: ${EMAIL_COLORS.ink2};">${escapeHtml(vars.replyText)}</blockquote><p><a href="https://solen.ch/fr/salon/${escapeHtml(vars.salonSlug)}" style="display:inline-block;padding:10px 20px;background:${EMAIL_COLORS.ink};color:#fff;text-decoration:none;border-radius:8px;margin-top:20px;">${ctas.fr}</a></p>`,
+    it: `<h3>Risposta alla Sua recensione</h3><p>Il salone <strong>${escapeHtml(vars.salon)}</strong> ha risposto alla Sua recensione:</p><blockquote style="border-left: 4px solid ${EMAIL_COLORS.ink}; padding-left: 12px; margin-left: 0; color: ${EMAIL_COLORS.ink2};">${escapeHtml(vars.replyText)}</blockquote><p><a href="https://solen.ch/it/salon/${escapeHtml(vars.salonSlug)}" style="display:inline-block;padding:10px 20px;background:${EMAIL_COLORS.ink};color:#fff;text-decoration:none;border-radius:8px;margin-top:20px;">${ctas.it}</a></p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -1136,10 +1138,10 @@ export function directoryClaimCode(
     it: `Il Suo codice di verifica solen.ch: ${vars.code}`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Guten Tag,</p><p>Sie haben beantragt, den Salon <strong>${escapeHtml(vars.salonName)}</strong> auf solen.ch zu beanspruchen.</p><p>Ihr Bestätigungscode lautet: <strong style="font-size:24px;letter-spacing:4px">${vars.code}</strong></p><p>Der Code ist 15 Minuten gültig.</p><p>Falls Sie diese Anfrage nicht gestellt haben, können Sie diese E-Mail ignorieren.</p><p>Das solen.ch Team</p>`,
-    en: `<p>Hello,</p><p>You requested to claim the salon <strong>${escapeHtml(vars.salonName)}</strong> on solen.ch.</p><p>Your verification code is: <strong style="font-size:24px;letter-spacing:4px">${vars.code}</strong></p><p>The code is valid for 15 minutes.</p><p>If you did not request this, you can ignore this email.</p><p>The solen.ch team</p>`,
-    fr: `<p>Bonjour,</p><p>Vous avez demandé à revendiquer le salon <strong>${escapeHtml(vars.salonName)}</strong> sur solen.ch.</p><p>Votre code de vérification est : <strong style="font-size:24px;letter-spacing:4px">${vars.code}</strong></p><p>Le code est valable 15 minutes.</p><p>Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.</p><p>L'équipe solen.ch</p>`,
-    it: `<p>Buongiorno,</p><p>Ha richiesto di rivendicare il salone <strong>${escapeHtml(vars.salonName)}</strong> su solen.ch.</p><p>Il Suo codice di verifica è: <strong style="font-size:24px;letter-spacing:4px">${vars.code}</strong></p><p>Il codice è valido per 15 minuti.</p><p>Se non ha richiesto Lei questa operazione, può ignorare questa email.</p><p>Il team solen.ch</p>`,
+    de: `<p>Guten Tag,</p><p>Sie haben beantragt, den Salon <strong>${escapeHtml(vars.salonName)}</strong> auf solen.ch zu beanspruchen.</p><p>Ihr Bestätigungscode lautet: <strong style="font-size:24px;letter-spacing:4px">${escapeHtml(vars.code)}</strong></p><p>Der Code ist 15 Minuten gültig.</p><p>Falls Sie diese Anfrage nicht gestellt haben, können Sie diese E-Mail ignorieren.</p><p>Das solen.ch Team</p>`,
+    en: `<p>Hello,</p><p>You requested to claim the salon <strong>${escapeHtml(vars.salonName)}</strong> on solen.ch.</p><p>Your verification code is: <strong style="font-size:24px;letter-spacing:4px">${escapeHtml(vars.code)}</strong></p><p>The code is valid for 15 minutes.</p><p>If you did not request this, you can ignore this email.</p><p>The solen.ch team</p>`,
+    fr: `<p>Bonjour,</p><p>Vous avez demandé à revendiquer le salon <strong>${escapeHtml(vars.salonName)}</strong> sur solen.ch.</p><p>Votre code de vérification est : <strong style="font-size:24px;letter-spacing:4px">${escapeHtml(vars.code)}</strong></p><p>Le code est valable 15 minutes.</p><p>Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer cet e-mail.</p><p>L'équipe solen.ch</p>`,
+    it: `<p>Buongiorno,</p><p>Ha richiesto di rivendicare il salone <strong>${escapeHtml(vars.salonName)}</strong> su solen.ch.</p><p>Il Suo codice di verifica è: <strong style="font-size:24px;letter-spacing:4px">${escapeHtml(vars.code)}</strong></p><p>Il codice è valido per 15 minuti.</p><p>Se non ha richiesto Lei questa operazione, può ignorare questa email.</p><p>Il team solen.ch</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -1186,10 +1188,10 @@ export function staffInviteEmail(
     it: "Questo link è valido per 7 giorni.",
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>${greeting.de}</p><p>${invite.de}</p><p><a href="${vars.inviteUrl}" style="display:inline-block;padding:12px 24px;background:${EMAIL_COLORS.ink};color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">${ctas.de}</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;">${expiry.de}</p>`,
-    en: `<p>${greeting.en}</p><p>${invite.en}</p><p><a href="${vars.inviteUrl}" style="display:inline-block;padding:12px 24px;background:${EMAIL_COLORS.ink};color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">${ctas.en}</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;">${expiry.en}</p>`,
-    fr: `<p>${greeting.fr}</p><p>${invite.fr}</p><p><a href="${vars.inviteUrl}" style="display:inline-block;padding:12px 24px;background:${EMAIL_COLORS.ink};color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">${ctas.fr}</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;">${expiry.fr}</p>`,
-    it: `<p>${greeting.it}</p><p>${invite.it}</p><p><a href="${vars.inviteUrl}" style="display:inline-block;padding:12px 24px;background:${EMAIL_COLORS.ink};color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">${ctas.it}</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;">${expiry.it}</p>`,
+    de: `<p>${greeting.de}</p><p>${invite.de}</p><p><a href="${escapeHtml(vars.inviteUrl)}" style="display:inline-block;padding:12px 24px;background:${EMAIL_COLORS.ink};color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">${ctas.de}</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;">${expiry.de}</p>`,
+    en: `<p>${greeting.en}</p><p>${invite.en}</p><p><a href="${escapeHtml(vars.inviteUrl)}" style="display:inline-block;padding:12px 24px;background:${EMAIL_COLORS.ink};color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">${ctas.en}</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;">${expiry.en}</p>`,
+    fr: `<p>${greeting.fr}</p><p>${invite.fr}</p><p><a href="${escapeHtml(vars.inviteUrl)}" style="display:inline-block;padding:12px 24px;background:${EMAIL_COLORS.ink};color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">${ctas.fr}</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;">${expiry.fr}</p>`,
+    it: `<p>${greeting.it}</p><p>${invite.it}</p><p><a href="${escapeHtml(vars.inviteUrl)}" style="display:inline-block;padding:12px 24px;background:${EMAIL_COLORS.ink};color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">${ctas.it}</a></p><p style="color:${EMAIL_COLORS.ink2};font-size:12px;">${expiry.it}</p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -1246,10 +1248,10 @@ export function salonVoucherDeliveryEmail(
   const cta: Record<EmailLocale, string> = { de: "Jetzt einlösen →", en: "Redeem now →", fr: "Utiliser maintenant →", it: "Riscatta ora →" };
   const validUntil: Record<EmailLocale, string> = { de: "Gültig bis", en: "Valid until", fr: "Valable jusqu'au", it: "Valido fino al" };
   const bodies: Record<EmailLocale, string> = {
-    de: `<div style="font-family:sans-serif;max-width:400px;margin:0 auto;text-align:center"><h2 style="color:#0A0A0A">${heading.de}</h2><p>Hallo ${escapeHtml(vars.recipientName ?? "")},</p><p>Sie haben einen Gutschein für <strong>${escapeHtml(vars.salonName)}</strong> erhalten!</p><div style="background:#F4F4F5;border-radius:12px;padding:20px;margin:16px 0"><p style="font-size:24px;font-weight:bold;color:#0A0A0A;margin:0">CHF ${vars.amountChf}</p><p style="font-size:14px;color:${EMAIL_COLORS.ink2};margin:4px 0 0">${codeLabel.de}: <strong>${vars.code}</strong></p></div>${msgHtml}<p><a href="https://www.solen.ch" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none">${cta.de}</a></p><p style="font-size:11px;color:${EMAIL_COLORS.ink2}">${validUntil.de} ${vars.expiresDate}</p></div>`,
-    en: `<div style="font-family:sans-serif;max-width:400px;margin:0 auto;text-align:center"><h2 style="color:#0A0A0A">${heading.en}</h2><p>Hello ${escapeHtml(vars.recipientName ?? "")},</p><p>You received a voucher for <strong>${escapeHtml(vars.salonName)}</strong>!</p><div style="background:#F4F4F5;border-radius:12px;padding:20px;margin:16px 0"><p style="font-size:24px;font-weight:bold;color:#0A0A0A;margin:0">CHF ${vars.amountChf}</p><p style="font-size:14px;color:${EMAIL_COLORS.ink2};margin:4px 0 0">${codeLabel.en}: <strong>${vars.code}</strong></p></div>${msgHtml}<p><a href="https://www.solen.ch" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none">${cta.en}</a></p><p style="font-size:11px;color:${EMAIL_COLORS.ink2}">${validUntil.en} ${vars.expiresDate}</p></div>`,
-    fr: `<div style="font-family:sans-serif;max-width:400px;margin:0 auto;text-align:center"><h2 style="color:#0A0A0A">${heading.fr}</h2><p>Bonjour ${escapeHtml(vars.recipientName ?? "")},</p><p>Vous avez reçu un bon pour <strong>${escapeHtml(vars.salonName)}</strong> !</p><div style="background:#F4F4F5;border-radius:12px;padding:20px;margin:16px 0"><p style="font-size:24px;font-weight:bold;color:#0A0A0A;margin:0">CHF ${vars.amountChf}</p><p style="font-size:14px;color:${EMAIL_COLORS.ink2};margin:4px 0 0">${codeLabel.fr}: <strong>${vars.code}</strong></p></div>${msgHtml}<p><a href="https://www.solen.ch" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none">${cta.fr}</a></p><p style="font-size:11px;color:${EMAIL_COLORS.ink2}">${validUntil.fr} ${vars.expiresDate}</p></div>`,
-    it: `<div style="font-family:sans-serif;max-width:400px;margin:0 auto;text-align:center"><h2 style="color:#0A0A0A">${heading.it}</h2><p>Buongiorno ${escapeHtml(vars.recipientName ?? "")},</p><p>Ha ricevuto un buono per <strong>${escapeHtml(vars.salonName)}</strong>!</p><div style="background:#F4F4F5;border-radius:12px;padding:20px;margin:16px 0"><p style="font-size:24px;font-weight:bold;color:#0A0A0A;margin:0">CHF ${vars.amountChf}</p><p style="font-size:14px;color:${EMAIL_COLORS.ink2};margin:4px 0 0">${codeLabel.it}: <strong>${vars.code}</strong></p></div>${msgHtml}<p><a href="https://www.solen.ch" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none">${cta.it}</a></p><p style="font-size:11px;color:${EMAIL_COLORS.ink2}">${validUntil.it} ${vars.expiresDate}</p></div>`,
+    de: `<div style="font-family:sans-serif;max-width:400px;margin:0 auto;text-align:center"><h2 style="color:#0A0A0A">${heading.de}</h2><p>Hallo ${escapeHtml(vars.recipientName ?? "")},</p><p>Sie haben einen Gutschein für <strong>${escapeHtml(vars.salonName)}</strong> erhalten!</p><div style="background:#F4F4F5;border-radius:12px;padding:20px;margin:16px 0"><p style="font-size:24px;font-weight:bold;color:#0A0A0A;margin:0">CHF ${escapeHtml(vars.amountChf)}</p><p style="font-size:14px;color:${EMAIL_COLORS.ink2};margin:4px 0 0">${codeLabel.de}: <strong>${escapeHtml(vars.code)}</strong></p></div>${msgHtml}<p><a href="https://www.solen.ch" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none">${cta.de}</a></p><p style="font-size:11px;color:${EMAIL_COLORS.ink2}">${validUntil.de} ${escapeHtml(vars.expiresDate)}</p></div>`,
+    en: `<div style="font-family:sans-serif;max-width:400px;margin:0 auto;text-align:center"><h2 style="color:#0A0A0A">${heading.en}</h2><p>Hello ${escapeHtml(vars.recipientName ?? "")},</p><p>You received a voucher for <strong>${escapeHtml(vars.salonName)}</strong>!</p><div style="background:#F4F4F5;border-radius:12px;padding:20px;margin:16px 0"><p style="font-size:24px;font-weight:bold;color:#0A0A0A;margin:0">CHF ${escapeHtml(vars.amountChf)}</p><p style="font-size:14px;color:${EMAIL_COLORS.ink2};margin:4px 0 0">${codeLabel.en}: <strong>${escapeHtml(vars.code)}</strong></p></div>${msgHtml}<p><a href="https://www.solen.ch" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none">${cta.en}</a></p><p style="font-size:11px;color:${EMAIL_COLORS.ink2}">${validUntil.en} ${escapeHtml(vars.expiresDate)}</p></div>`,
+    fr: `<div style="font-family:sans-serif;max-width:400px;margin:0 auto;text-align:center"><h2 style="color:#0A0A0A">${heading.fr}</h2><p>Bonjour ${escapeHtml(vars.recipientName ?? "")},</p><p>Vous avez reçu un bon pour <strong>${escapeHtml(vars.salonName)}</strong> !</p><div style="background:#F4F4F5;border-radius:12px;padding:20px;margin:16px 0"><p style="font-size:24px;font-weight:bold;color:#0A0A0A;margin:0">CHF ${escapeHtml(vars.amountChf)}</p><p style="font-size:14px;color:${EMAIL_COLORS.ink2};margin:4px 0 0">${codeLabel.fr}: <strong>${escapeHtml(vars.code)}</strong></p></div>${msgHtml}<p><a href="https://www.solen.ch" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none">${cta.fr}</a></p><p style="font-size:11px;color:${EMAIL_COLORS.ink2}">${validUntil.fr} ${escapeHtml(vars.expiresDate)}</p></div>`,
+    it: `<div style="font-family:sans-serif;max-width:400px;margin:0 auto;text-align:center"><h2 style="color:#0A0A0A">${heading.it}</h2><p>Buongiorno ${escapeHtml(vars.recipientName ?? "")},</p><p>Ha ricevuto un buono per <strong>${escapeHtml(vars.salonName)}</strong>!</p><div style="background:#F4F4F5;border-radius:12px;padding:20px;margin:16px 0"><p style="font-size:24px;font-weight:bold;color:#0A0A0A;margin:0">CHF ${escapeHtml(vars.amountChf)}</p><p style="font-size:14px;color:${EMAIL_COLORS.ink2};margin:4px 0 0">${codeLabel.it}: <strong>${escapeHtml(vars.code)}</strong></p></div>${msgHtml}<p><a href="https://www.solen.ch" style="display:inline-block;padding:12px 24px;background:#0A0A0A;color:#fff;border-radius:8px;text-decoration:none">${cta.it}</a></p><p style="font-size:11px;color:${EMAIL_COLORS.ink2}">${validUntil.it} ${escapeHtml(vars.expiresDate)}</p></div>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }
@@ -1266,10 +1268,10 @@ export function waitlistSlotFreed(
     it: `Si è liberato uno slot presso ${vars.salon}!`,
   };
   const bodies: Record<EmailLocale, string> = {
-    de: `<p>Ein Termin für <strong>${escapeHtml(vars.service)}</strong> am <strong>${vars.date}</strong> ist jetzt verfügbar.</p><p><a href="https://solen.ch">Jetzt buchen →</a></p>`,
-    en: `<p>A slot for <strong>${escapeHtml(vars.service)}</strong> on <strong>${vars.date}</strong> is now available.</p><p><a href="https://solen.ch">Book now →</a></p>`,
-    fr: `<p>Un créneau pour <strong>${escapeHtml(vars.service)}</strong> le <strong>${vars.date}</strong> est maintenant disponible.</p><p><a href="https://solen.ch">Réserver maintenant →</a></p>`,
-    it: `<p>Uno slot per <strong>${escapeHtml(vars.service)}</strong> il <strong>${vars.date}</strong> è ora disponibile.</p><p><a href="https://solen.ch">Prenota ora →</a></p>`,
+    de: `<p>Ein Termin für <strong>${escapeHtml(vars.service)}</strong> am <strong>${escapeHtml(vars.date)}</strong> ist jetzt verfügbar.</p><p><a href="https://solen.ch">Jetzt buchen →</a></p>`,
+    en: `<p>A slot for <strong>${escapeHtml(vars.service)}</strong> on <strong>${escapeHtml(vars.date)}</strong> is now available.</p><p><a href="https://solen.ch">Book now →</a></p>`,
+    fr: `<p>Un créneau pour <strong>${escapeHtml(vars.service)}</strong> le <strong>${escapeHtml(vars.date)}</strong> est maintenant disponible.</p><p><a href="https://solen.ch">Réserver maintenant →</a></p>`,
+    it: `<p>Uno slot per <strong>${escapeHtml(vars.service)}</strong> il <strong>${escapeHtml(vars.date)}</strong> è ora disponibile.</p><p><a href="https://solen.ch">Prenota ora →</a></p>`,
   };
   return { to, subject: subjects[locale], html: bodies[locale] };
 }

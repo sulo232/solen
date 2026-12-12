@@ -28,30 +28,21 @@ export async function GET(req: NextRequest) {
   // excluded nothing anyway.)
   const fortyEightHoursAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
 
-  // Find bookings to auto-complete
-  let query = admin
+  // Find bookings to auto-complete, only in salons with auto_complete_enabled (embedded filter,
+  // not an all-salons id list that outgrows the URL).
+  const { data: bookings, error: readError } = await admin
     .from("bookings")
-    .select("id, salon_id")
+    .select("id, salon_id, salons!inner(auto_complete_enabled)")
+    .eq("salons.auto_complete_enabled", true)
     .eq("status", "confirmed")
     .neq("payment_status", "pending")
     .neq("paid_via", "walk_in")
-    .lt("ends_at", fortyEightHoursAgo);
-
-  // Filter to salons with auto_complete_enabled
-  // We need a subquery approach — fetch eligible salons first
-  const { data: autoSalons } = await admin
-    .from("salons")
-    .select("id")
-    .eq("auto_complete_enabled", true);
-
-  const autoSalonIds = (autoSalons ?? []).map((s) => s.id);
-  if (autoSalonIds.length === 0) {
-    return { completed: 0, processed: 0, reason: "no_auto_complete_salons" };
+    .lt("ends_at", fortyEightHoursAgo)
+    .limit(100);
+  if (readError) {
+    console.error("[cron/auto-complete] booking read failed:", readError.message);
+    return { completed: 0, processed: 0, errors: [`booking read failed: ${readError.message}`] };
   }
-
-  query = query.in("salon_id", autoSalonIds);
-
-  const { data: bookings } = await query.limit(100);
 
   let completed = 0;
   const errors: string[] = [];

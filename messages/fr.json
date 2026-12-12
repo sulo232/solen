@@ -139,6 +139,8 @@
     "coiffeur": "Coiffeur",
     "nails": "Ongles",
     "spa": "Spa",
+    "physio": "Physiothérapie",
+    "fitness": "Fitness",
     "makeup": "Maquillage",
     "waxing": "Épilation",
     "account": "Profil",
@@ -329,6 +331,7 @@
       "fromYourPocket": "Directement depuis votre poche.",
       "walkInSub": "Sans rendez-vous. Voyez l'attente et prenez votre place.",
       "allWalkIns": "Tous les sans-rendez-vous",
+      "allSalons": "Tous les salons",
       "untilFree": "avant libre",
       "queueEmpty": "Personne n'attend",
       "queueAhead": "{n} devant vous",
@@ -471,6 +474,9 @@
     }
   },
   "breadcrumb": {
+    "massage": "Massage",
+    "wellness": "Bien-être",
+    "kosmetik": "Beauté",
     "landmark": "Fil d'Ariane",
     "back": "Retour",
     "coiffeur": "Coiffeur",
@@ -790,6 +796,11 @@
     "waxing": "Épilation",
     "previous": "Précédent",
     "percentOffAria": "{percent}% de réduction",
+    "badgeTopRated": "Très bien noté",
+    "badgeWalkIn": "Sans rendez-vous",
+    "badgeNew": "Nouveau",
+    "badgePopular": "Populaire",
+    "badgeFavorite": "Coup de cœur Solen",
     "bookWithAria": "{name}, réserver un rendez-vous",
     "previousMonthAria": "Mois précédent",
     "unavailable": "Indisponible",
@@ -1152,7 +1163,7 @@
       "subtitle": "Sélectionnez un ou plusieurs services. Les frais sont calculés automatiquement.",
       "minutes": "min",
       "selected": "sélectionnés",
-      "items": "{count, plural, one {# article} other {# articles}}",
+      "items": "{count, plural, one {# prestation} other {# prestations}}",
       "menOnly": "Hommes uniquement",
       "womenOnly": "Femmes uniquement",
       "continue": "Continuer",
@@ -1197,7 +1208,8 @@
       "selectTime": "Veuillez sélectionner une heure",
       "selectDateFirst": "Veuillez d'abord sélectionner une date",
       "errorFetchingSlots": "Erreur lors du chargement des créneaux horaires",
-      "noSlotsAvailable": "Aucun créneau horaire disponible"
+      "noSlotsAvailable": "Aucun créneau horaire disponible",
+      "timesAppearHere": "Les créneaux disponibles apparaissent ici."
     },
     "confirmation": {
       "title": "Examen et confirmation",
@@ -1254,6 +1266,11 @@
       "error": "Inscription impossible. Veuillez réessayer."
     },
     "hairThicknessLabel": "Épaisseur",
+    "hairOptionVeryLong": "Très longs",
+    "hairOptionThin": "Fins",
+    "hairOptionThick": "Épais",
+    "hairOptionNoBeard": "Sans barbe",
+    "hairOptionFullBeard": "Fournie",
     "hairBeardLabel": "Barbe",
     "hairNoteLabel": "Note",
     "hairNotePlaceholder": "Facultatif",
@@ -1763,6 +1780,26 @@
       "verification": "Vérification",
       "backToSite": "Retour au site",
       "closeMenu": "Fermer le menu",
+      "openMenu": "Ouvrir le menu",
+      "openSearch": "Ouvrir la recherche (Ctrl+K)",
+      "navigationLabel": "Navigation du tableau de bord",
+      "switchSalon": "Changer de salon",
+      "yourSalon": "Votre salon",
+      "yourSalons": "Vos salons {count}",
+      "searchSalon": "Rechercher un salon…",
+      "queue": "File d’attente",
+      "catalog": "Catalogue",
+      "bundles": "Combos",
+      "sales": "Ventes",
+      "businessReports": "Rapports",
+      "refunds": "Remboursements",
+      "upcharge": "Suppléments",
+      "cases": "Dossiers",
+      "products": "Produits",
+      "groupOperations": "Activité",
+      "groupSalesClients": "Ventes et clients",
+      "groupBusiness": "Entreprise",
+      "groupBilling": "Facturation",
       "myCalendar": "Mon calendrier",
       "myBreaks": "Mes pauses",
       "myPortfolio": "Mon portfolio",
@@ -1784,7 +1821,7 @@
       "discovery": "Découverte",
       "homepage": "Page d'accueil",
       "cities": "Villes",
-      "featureFlags": "Feature Flags",
+      "featureFlags": "Fonctionnalités",
       "sandbox": "Sandbox",
       "previewBanner": "Mode aperçu actif — affichage du tableau de bord en tant que :",
       "previewExit": "Quitter",
@@ -2462,7 +2499,7 @@
       "docTypeOther": "Autre"
     },
     "queueDisplayPage": {
-      "backToDashboard": "Dashboard",
+      "backToDashboard": "Retour au tableau de bord",
       "title": "File d'attente en direct",
       "liveBadge": "En direct",
       "noSalonFound": "Aucun salon trouvé"
@@ -2731,7 +2768,7 @@
       "errorMessage": "Échec de l'enregistrement. Veuillez réessayer."
     },
     "featureFlagsAdminPage": {
-      "title": "Feature Flags",
+      "title": "Gestion des fonctionnalités",
       "subtitle": "Activer ou désactiver les interrupteurs globaux. Chaque interrupteur agit immédiatement sur la plateforme.",
       "notWiredHint": "pas encore relié à une fonctionnalité",
       "errorMessage": "Échec de l'enregistrement. Veuillez réessayer."
@@ -2782,12 +2819,12 @@
       "emptyState": "Aucun contenu dans cette catégorie."
     },
     "discoveryAdminPage": {
-      "title": "Discovery Content Studio",
+      "title": "Studio de contenu Discovery",
       "subtitle": "Importer, vérifier et gérer le contenu Discovery",
       "tabStockImport": "Import stock",
       "tabTikTokImport": "Import TikTok",
       "tabManualUpload": "Upload manuel",
-      "tabStaging": "Staging",
+      "tabStaging": "En attente",
       "tabPublished": "Publié",
       "tabFlagged": "Signalé",
       "searchPhotosPlaceholder": "Rechercher des photos (p. ex. cheveux bouclés femmes)",
@@ -2907,7 +2944,7 @@
       "sectionPartnerCta": "Bannière CTA partenaire"
     },
     "nailClientsPage": {
-      "eyebrow": "Nails",
+      "eyebrow": "Ongles",
       "title": "Clients ongles"
     },
     "homePage": {
@@ -3274,7 +3311,7 @@
     "client_id_label": "ID client",
     "client_id_placeholder": "Entrez l'UUID du client",
     "select": "Sélectionner",
-    "face_chart_title": "Face Chart",
+    "face_chart_title": "Fiche maquillage",
     "face_chart_new": "Nouveau chart",
     "face_chart_empty": "Aucun face chart pour ce client",
     "foundation": "Fond de teint",
@@ -4400,11 +4437,11 @@
     "infill_booked": "Réservés",
     "infill_conversion": "Conversion",
     "pageTitle": "Gestion Ongles",
-    "tabAI": "AI Art",
+    "tabAI": "Art IA",
     "tabGallery": "Galerie AI",
     "tabPrices": "Tarifs",
     "tabStations": "Stations",
-    "tabRetail": "Retail",
+    "tabRetail": "Vente",
     "tabSales": "Ventes",
     "tabReminders": "Rappels",
     "retail_total_revenue": "Chiffre d'affaires",
@@ -4615,7 +4652,7 @@
     "feat_reviews_desc": "Collectez les avis clients et répondez directement.",
     "feat_lastminute_title": "Offres dernière minute",
     "feat_lastminute_desc": "Remplissez les créneaux vides avec des remises — plus de revenus.",
-    "feat_analytics_title": "Analytics",
+    "feat_analytics_title": "Statistiques",
     "feat_analytics_desc": "Revenus, heures de pointe et services populaires en un coup d'œil.",
     "feat_reminders_title": "Rappels",
     "feat_reminders_desc": "Rappels SMS & e-mail automatiques pour réduire les absences.",
@@ -4967,7 +5004,7 @@
       "instant": "Reservation directe",
       "top": "Top",
       "topRated": "Mieux notes",
-      "categoriesLabel": "Categories",
+      "categoriesLabel": "Catégories",
       "editSearch": "Modifier la recherche",
       "openMap": "Ouvrir la carte",
       "searchPlaceholder": "Rechercher",
@@ -5253,7 +5290,7 @@
       "browseAll": "Tout explorer"
     },
     "chat": {
-      "tab": "Chat",
+      "tab": "Discussion",
       "photosTab": "Photos",
       "messagesLabel": "Messages",
       "noMessages": "Pas encore de messages",
@@ -5434,8 +5471,8 @@
     "lineup": "Lineup",
     "beard_style": "Style de barbe",
     "beard_full_shape": "Full Shape",
-    "beard_trim": "Trim",
-    "beard_sculpt": "Sculpt",
+    "beard_trim": "Barbe taillée",
+    "beard_sculpt": "Barbe sculptée",
     "beard_shave": "Rasage",
     "beard_goatee": "Bouc",
     "beard_stubble": "Barbe de 3 jours",
@@ -5849,7 +5886,7 @@
     "closedToday": "Fermé aujourd'hui",
     "closedOpensAt": "Fermé Ouvre à {time}",
     "closedOpensOnDay": "Fermé Ouvre {day} à {time}",
-    "openUntil": "Ouvert jusqu'à {time}",
+    "openUntil": "Ouvert {time}",
     "hoursRange": "{open} à {close}",
     "todayPrefix": "Aujourd'hui",
     "remaining": "restant",
@@ -5887,6 +5924,7 @@
     "sortNewest": "Plus récents",
     "filterBy": "Filtrer par",
     "filterAllCount": "Tous {count}",
+    "realPhotoCount": "Affiche {count} vraies photos.",
     "allCategories": "Tous",
     "reviewsCount": "{count} avis",
     "reviewsCountPlural": "{count, plural, one {# avis} other {# avis}}",
@@ -5972,7 +6010,8 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
     "reviewTextsComing": "Les avis rédigés arrivent bientôt.",
-    "alreadyReviewed": "Vous avez déjà évalué ce salon."
+    "alreadyReviewed": "Vous avez déjà évalué ce salon.",
+    "anyStylist": "Indifférent"
   },
   "comingSoon": {
     "title": "Bientôt disponible",
@@ -6207,7 +6246,6 @@
     "genericError": "Une erreur s'est produite. Réessayez."
   },
   "refundFlow": {
-    "_todo_translate": false,
     "back": "Retour",
     "close": "Fermer",
     "loading": "Chargement…",

@@ -70,10 +70,10 @@ export default function PWAInstallPrompt() {
               <Download className="w-5 h-5 text-s-accent" />
             </div>
             <div>
-              <p className="font-heading text-sm text-s-ink">
+              <p className="font-heading text-[14px] font-[400] leading-5 text-s-ink">
                 {t("title")}
               </p>
-              <p className="text-xs text-s-ink-2 mt-0.5">
+              <p className="text-[14px] font-[400] leading-5 text-s-ink-2 mt-0.5">
                 {t("subtitle")}
               </p>
             </div>
@@ -84,14 +84,14 @@ export default function PWAInstallPrompt() {
         </div>
 
         {isIOS ? (
-          <div className="mt-3 flex items-center gap-2 text-xs text-s-ink-2 bg-s-bg-surface rounded-input p-2.5">
+          <div className="mt-3 flex items-center gap-2 text-[14px] font-[400] leading-5 text-s-ink-2 bg-s-bg-surface rounded-input p-2.5">
             <Share className="w-4 h-4 shrink-0 text-s-accent" />
             <span>{t("iosInstructions")}</span>
           </div>
         ) : (
           <button
             onClick={handleInstall}
-            className="mt-3 w-full py-2 bg-s-ink text-white text-sm font-medium rounded-pill hover:brightness-[1.06] active:scale-[0.97] transition-[transform,filter] duration-150"
+            className="mt-3 w-full py-2 bg-s-ink text-white text-[14px] font-[500] leading-5 rounded-pill hover:brightness-[1.06] active:scale-[0.97] transition-[transform,filter] duration-150"
           >
             {t("installButton")}
           </button>

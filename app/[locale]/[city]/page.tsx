@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getActiveCityBySlug, getCityName, getActiveCities, type CitySlug } from "@/lib/cities";
+import { getActiveCityBySlug, getCityName, type CitySlug } from "@/lib/cities";
 import { buildAlternates, generateBreadcrumbSchema, safeJsonLd } from "@/lib/seo";
 import CityPage from "@/components-legacy/CityPage";
 
@@ -14,8 +14,7 @@ interface Props {
 // time , without it, a city that was active at build time keeps serving cached static HTML
 // even after being disabled, and a city disabled at build time never got a static page to
 // dynamically-render in the first place. `dynamicParams = true` additionally lets a city
-// enabled AFTER build resolve without a rebuild (generateStaticParams only pre-renders the
-// active set AT BUILD TIME as a warm-cache convenience, not the gate).
+// enabled AFTER build resolve without a rebuild.
 export const dynamic = "force-dynamic";
 export const dynamicParams = true;
 
@@ -37,13 +36,6 @@ export default async function CityRoute({ params }: Props) {
       <CityPage city={city as CitySlug} locale={locale} cityName={cityName} />
     </>
   );
-}
-
-export async function generateStaticParams() {
-  // Pre-render the currently-active set for build-time SSG; NOT the gate (see
-  // dynamicParams above) , a city enabled after this build still resolves live.
-  const active = await getActiveCities();
-  return active.map((c) => ({ city: c.slug }));
 }
 
 export async function generateMetadata({ params }: Props) {

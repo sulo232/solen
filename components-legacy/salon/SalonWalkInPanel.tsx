@@ -182,7 +182,7 @@ export default function SalonWalkInPanel({
           card); the sticky bar on scroll mirrors it 1:1. Reverses the earlier tall status card. */}
       <div className="space-y-7">
         {/* (a) Compact live-status bar */}
-        <div className="flex items-center gap-3 rounded-[20px] border border-s-border bg-white shadow-whisper px-5 py-3.5">
+        <div className="flex items-center gap-3 rounded-[20px] border border-s-border bg-white px-5 py-3.5">
           <span className="inline-flex shrink-0 items-center gap-2">
             {isOpen ? (
               <span className="relative flex h-2 w-2">
@@ -198,17 +198,17 @@ export default function SalonWalkInPanel({
             ) : (
               <span className="h-2 w-2 rounded-full" style={{ background: dotColor }} />
             )}
-            <span className="font-display text-[14px] font-semibold tracking-[-.01em]" style={{ color: dotColor }}>{statusLabel}</span>
+            <span className="font-display text-[14px] font-[600] leading-5" style={{ color: dotColor }}>{statusLabel}</span>
           </span>
           {isOpen && hasQueue && (
-            <span className="min-w-0 font-display text-[15px] font-semibold tabular-nums tracking-[-.01em] text-s-ink">{l.from} {low} {l.min}</span>
+            <span className="min-w-0 font-display text-[14px] font-[600] leading-5 tabular-nums text-s-ink">{l.from} {low} {l.min}</span>
           )}
           {isOpen && !hasQueue && (
-            <span className="min-w-0 truncate font-body text-[13px] text-s-ink-2">{l.emptyBig}</span>
+            <span className="min-w-0 truncate font-body text-[14px] font-[400] leading-5 text-s-ink-2">{l.emptyBig}</span>
           )}
           <div className="ml-auto flex shrink-0 items-center gap-2">
             {isOpen && hasQueue && (
-              <span className="font-body text-[12px] tabular-nums text-s-ink-2">{ahead} {l.ahead}</span>
+              <span className="font-body text-[14px] font-[400] leading-5 tabular-nums text-s-ink-2">{ahead} {l.ahead}</span>
             )}
             <button
               type="button"
@@ -244,8 +244,8 @@ export default function SalonWalkInPanel({
                   </div>
                   <SelectedCheckBadge selected={barberId === null} />
                 </div>
-                <div className={`mt-3 font-body text-[14px] leading-tight text-s-ink md:text-[15px] ${barberId === null ? "font-semibold" : "font-medium"}`}>{l.anyone}</div>
-                <div className="mt-1 font-body text-[12px] leading-snug text-s-ink-2 md:text-[13px]">{l.noPref}</div>
+                <div className={`mt-3 font-body text-[14px] font-[600] leading-5 text-s-ink ${barberId === null ? "" : ""}`}>{l.anyone}</div>
+                <div className="mt-1 font-body text-[14px] font-[400] leading-5 text-s-ink-2">{l.noPref}</div>
               </button>
               {staff.map((b) => {
                 const active = barberId === b.id;
@@ -265,8 +265,8 @@ export default function SalonWalkInPanel({
                       <Avatar src={b.avatar_url} name={b.name} size={88} badge={showRating ? { rating: displayRating as number } : undefined} />
                       <SelectedCheckBadge selected={active} />
                     </div>
-                    <div className={`mt-3 font-body text-[14px] leading-tight text-s-ink md:text-[15px] ${active ? "font-semibold" : "font-medium"}`}>{b.name.split(" ")[0]}</div>
-                    {langs && <div className="mt-1 font-body text-[12px] leading-snug text-s-ink-2 md:text-[13px]">{langs}</div>}
+                    <div className={`mt-3 font-body text-[14px] font-[600] leading-5 text-s-ink ${active ? "" : ""}`}>{b.name.split(" ")[0]}</div>
+                    {langs && <div className="mt-1 font-body text-[14px] font-[400] leading-5 text-s-ink-2">{langs}</div>}
                   </button>
                 );
               })}
@@ -284,17 +284,17 @@ export default function SalonWalkInPanel({
                   key={c}
                   type="button"
                   onClick={() => { setActiveCat(c); setShowAllServices(false); }}
-                  className={`shrink-0 rounded-full border px-4 py-1.5 text-[13px] font-semibold capitalize transition-colors ${
-                    activeCat === c ? "border-transparent bg-s-bg-sunken text-s-ink" : "border-s-border text-s-ink-2 hover:text-s-ink"
-                  }`}
+                  className={`shrink-0 rounded-full border px-4 py-1.5 text-[13px] font-[600] leading-[18px] capitalize transition-colors ${
+ activeCat === c ? "border-transparent bg-s-bg-sunken text-s-ink" : "border-s-border text-s-ink-2 hover:text-s-ink"
+ }`}
                 >
                   {c === "alle" ? (ALL_LABEL[locale] ?? ALL_LABEL.de) : c}
                 </button>
               ))}
             </div>
           )}
-          <div className="mt-4 overflow-hidden rounded-[24px] border border-s-border bg-white shadow-whisper pb-2 pt-[18px]">
-            <p className="px-5 text-[13px] font-semibold text-s-ink">{l.pick}</p>
+          <div className="mt-4 overflow-hidden rounded-[24px] border border-s-border bg-white pb-2 pt-[18px]">
+            <p className="px-5 text-[13px] font-[600] leading-[18px] text-s-ink">{l.pick}</p>
             <ul className="mt-3">
               {previewServices.map((s) => (
                 <WalkInServiceRow key={s.id} service={s} name={svcName(s)} isOpen={isOpen} joinHref={joinHref(s.id)} waitLabel={rowWaitLabel} l={l} locale={locale} />
@@ -305,7 +305,7 @@ export default function SalonWalkInPanel({
             <button
               type="button"
               onClick={() => setShowAllServices((v) => !v)}
-              className="mt-3 w-full rounded-full border border-s-border py-3 font-heading text-[14px] font-semibold text-s-ink transition-colors hover:border-s-ink/25"
+              className="mt-3 w-full rounded-full border border-s-border py-3 font-heading text-[14px] font-[600] leading-5 text-s-ink transition-colors hover:border-s-ink/25"
             >
               {showAllServices ? (SHOW_LESS[locale] ?? SHOW_LESS.de) : `${SEE_ALL[locale] ?? SEE_ALL.de} (${activeServices.length})`}
             </button>
@@ -323,14 +323,14 @@ export default function SalonWalkInPanel({
         >
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.4)]" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-4">
-              <h3 className="font-display text-[17px] font-bold tracking-[-.01em] text-s-ink">{l.howTitle}</h3>
+              <h3 className="font-display text-[16px] font-[500] leading-[22px] text-s-ink">{l.howTitle}</h3>
               <button type="button" onClick={() => setInfoOpen(false)} aria-label={l.close} className="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-s-ink-2 transition active:scale-[0.94] active:duration-[80ms] active:ease-glide">
                 <X size={20} strokeWidth={2.2} />
               </button>
             </div>
             <ul className="mt-4 space-y-3.5">
               {l.bullets.map((b, i) => (
-                <li key={i} className="flex items-start gap-3 font-body text-[13.5px] leading-relaxed text-s-ink-2">
+                <li key={i} className="flex items-start gap-3 font-body text-[14px] font-[400] leading-5 text-s-ink-2">
                   <Check size={15} strokeWidth={1.9} className="mt-[3px] shrink-0 text-s-open" aria-hidden />
                   <span>{b}</span>
                 </li>
@@ -369,12 +369,12 @@ function WalkInServiceRow({
     <li className="border-t border-s-border px-5 py-[18px] first:border-t-0">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1">
-          <div className="font-body text-[15px] font-semibold text-s-ink">{name}</div>
-          <div className="font-body mt-0.5 text-[13px] text-s-ink-2">
+          <div className="font-body text-[14px] font-[600] leading-5 text-s-ink">{name}</div>
+          <div className="font-body mt-0.5 text-[14px] font-[400] leading-5 text-s-ink-2">
             {service.duration_minutes ? `${service.duration_minutes} ${l.min}, ` : ""}{l.from} {Number(service.price).toFixed(0)} CHF
           </div>
           {waitLabel && (
-            <div className="mt-1.5 inline-flex items-center rounded-full bg-s-bg-sunken px-2 py-0.5 text-[11.5px] font-medium text-s-ink-2">
+            <div className="mt-1.5 inline-flex items-center rounded-full bg-s-bg-sunken px-2 py-0.5 text-[13px] font-[600] leading-[18px] text-s-ink-2">
               <span className="tabular-nums">{waitLabel}</span>
             </div>
           )}
@@ -382,14 +382,14 @@ function WalkInServiceRow({
         {isOpen ? (
           <Link
             href={joinHref}
-            className="font-body shrink-0 rounded-full bg-s-bg-sunken px-5 py-2 text-[13px] font-semibold text-s-ink transition-colors hover:bg-s-border"
+            className="font-body shrink-0 rounded-full bg-s-bg-sunken px-5 py-2 text-[13px] font-[600] leading-[18px] text-s-ink transition-colors hover:bg-s-border"
           >
             {l.join}
           </Link>
         ) : (
           <span
             aria-disabled="true"
-            className="font-body shrink-0 cursor-not-allowed rounded-full bg-s-bg-sunken px-5 py-2 text-[13px] font-semibold text-s-ink-2 opacity-70"
+            className="font-body shrink-0 cursor-not-allowed rounded-full bg-s-bg-sunken px-5 py-2 text-[13px] font-[600] leading-[18px] text-s-ink-2 opacity-70"
           >
             {CLOSED_PILL[locale] ?? CLOSED_PILL.de}
           </span>

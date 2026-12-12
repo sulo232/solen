@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser, createAdminSupabaseClient } from "@/lib/supabase";
-import { claimSlot } from "@/lib/bookings/claim-slot";
 import { resolveBookingActor } from "@/lib/bookings/authorize";
 import { validateBody, bookingRescheduleSchema } from "@/lib/validations";
 import { applyRateLimit, bookingLimiter, getClientIp } from "@/lib/ratelimit";
 import { sendEmail, bookingReschedule, type EmailLocale } from "@/lib/email";
 import { localizedField } from "@/lib/i18n/localized-field";
 import { locales, defaultLocale } from "@/lib/locale-constants";
+import { loadBookingWindow } from "@/lib/slots/booking-window";
+import { zurichCalendarRange, zurichYmd } from "@/lib/time/zurich";
 import type { Database } from "@/lib/database.types";
 
 // Reschedule is allowed up to this many hours before the appointment (platform rule).
@@ -85,123 +86,97 @@ export async function POST(
   // availability_slots!inner join is no longer needed to derive the salon.
   const salonId = booking.salon_id;
 
+  // The booked interval, not today's service catalog, is the immutable duration.
+  const oldStart = Date.parse(booking.starts_at);
+  const oldEnd = Date.parse(booking.ends_at);
+  const newStart = Date.parse(new_starts_at);
+  const newEnd = Date.parse(new_ends_at);
+  const durationMs = oldEnd - oldStart;
+  if (!Number.isFinite(oldStart) || !Number.isFinite(oldEnd) || !Number.isFinite(newStart) || !Number.isFinite(newEnd) || durationMs <= 0 || newStart <= Date.now() || newEnd - newStart !== durationMs) {
+    return NextResponse.json({ error: "Invalid appointment interval", code: "INVALID_INTERVAL" }, { status: 400 });
+  }
+  if (!salonId || !booking.service_id || !booking.staff_member_id || !booking.slot_id) {
+    return NextResponse.json({ error: "Booking cannot be rescheduled", code: "INVALID_BOOKING" }, { status: 400 });
+  }
+  let extras: unknown;
+  try {
+    extras = typeof booking.extras_addons === "string" ? JSON.parse(booking.extras_addons) : booking.extras_addons ?? [];
+  } catch {
+    return NextResponse.json({ error: "Booking services unavailable", code: "INVALID_BOOKING" }, { status: 400 });
+  }
+  if (!Array.isArray(extras) || extras.some((extra) => !extra || typeof extra.id !== "string" || !extra.id)) {
+    return NextResponse.json({ error: "Booking services unavailable", code: "INVALID_BOOKING" }, { status: 400 });
+  }
+  // A primary option adjustment uses the primary service ID as its extra row.
+  const serviceIds = [...new Set<string>([booking.service_id, ...extras.map((extra) => extra.id)])];
+
   // Find an available new slot (fail-fast; the CAS claim below is the real guard). Filtered by
   // the booking's own service_id/staff_member_id (audit finding #18: an unfiltered query could
   // match a slot for a DIFFERENT service/staff at the salon) and .limit(1).maybeSingle() instead
   // of .single() (busy salons routinely have >1 matching slot in the window, which made .single()
   // error and spuriously 409 the reschedule).
-  let newSlotQuery = supabase
+  const newSlotQuery = supabase
     .from("availability_slots")
-    .select("id")
+    .select("id, salon_id, service_id, staff_member_id, starts_at, ends_at, price_override, status")
     .eq("salon_id", salonId)
     .eq("service_id", booking.service_id)
+    .eq("staff_member_id", booking.staff_member_id)
     .eq("status", "available")
-    .gte("starts_at", new_starts_at)
-    .lte("ends_at", new_ends_at);
-  if (booking.staff_member_id) {
-    newSlotQuery = newSlotQuery.eq("staff_member_id", booking.staff_member_id);
-  }
+    .eq("starts_at", new_starts_at);
   const { data: newSlot, error: slotError } = await newSlotQuery.limit(1).maybeSingle();
 
-  if (slotError || !newSlot) {
+  if (slotError) {
+    console.error("[Reschedule] Slot lookup failed:", slotError);
+    return NextResponse.json({ error: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
+  }
+  if (!newSlot || newSlot.salon_id !== salonId || newSlot.service_id !== booking.service_id || newSlot.staff_member_id !== booking.staff_member_id || newSlot.status !== "available" || Date.parse(newSlot.starts_at) !== newStart || !Number.isFinite(Date.parse(newSlot.ends_at)) || newSlot.price_override === undefined) {
     return NextResponse.json(
       { error: "New time slot is not available", code: "SLOT_TAKEN" },
       { status: 409 }
     );
   }
 
-  // Ordering matters: CLAIM the new slot FIRST, move the booking, then FREE the old slot LAST.
-  // Claim-before-free means the old slot is never released until the new one is secured, so
-  // there is no window where the old slot is bookable while the reschedule is half-done, and
-  // no rollback ever has to race to re-book the old slot. (Council 2026-07-07; supersedes the
-  // earlier free-then-claim order whose rollbacks re-claimed the old slot without a CAS guard.)
-
-  // Step 1: CAS-claim the new slot (admin: availability_slots UPDATE is owner-only under RLS).
-  const { claimed, error: claimError } = await claimSlot(admin, newSlot.id, {
-    booking_id: bookingId,
-    booked_by: userId ?? booking.user_id,
-  });
-
-  if (claimError) {
-    console.error("[Reschedule] Claim new slot error:", claimError);
-    return NextResponse.json({ error: "Failed to claim new slot", code: "CLAIM_FAILED" }, { status: 500 });
-  }
-  if (!claimed) {
-    // A concurrent request claimed the new slot first. Nothing has changed yet (old slot still
-    // held by this booking, booking row untouched), so just return 409.
-    return NextResponse.json(
-      { error: "Slot no longer available", code: "SLOT_TAKEN" },
-      { status: 409 }
-    );
-  }
-
-  // Step 2: Move the booking onto the new slot. ADMIN client, not the session client: the SP-1
-  // guest RLS rewrite (supabase/migrations/20260601_sp1_bookings_guest_rls.sql) scopes
-  // `bookings_update_own` to `user_id IS NOT NULL AND auth.uid() = user_id` (or the salon
-  // owner), so a guest row (user_id IS NULL) is EXCLUDED from that policy on purpose (the
-  // migration's own comment: "guest-initiated mutations ... go through SP-2/SP-3 service-role
-  // routes after resolveBookingActor() verifies the token"). The session client has no
-  // auth.uid() at all for a token-verified guest, so this write would silently match 0 rows
-  // under RLS and this handler would return a false 409 for every guest reschedule.
-  // resolveBookingActor already proved entitlement above (customer OR token-verified guest),
-  // so the write is safe on admin here. If this fails, release the new slot we just claimed,
-  // the OLD slot was never freed, so the booking still validly holds it and no double-booking
-  // is possible.
-  // CAS: re-assert the slot_id/status we read for THIS booking at the top of the handler.
-  // Without this, a concurrent second reschedule (which claims a DIFFERENT new slot via its
-  // own claimSlot CAS) or a concurrent cancel can both "win" here, last-write-wins clobbers
-  // the booking row, and the losing request's newly-claimed slot is left orphaned 'booked'
-  // with nothing pointing at it. .maybeSingle() (not .single()) so a lost race (0 rows) comes
-  // back as data=null instead of a PGRST116 error, distinguishable from a real DB error below.
-  const { data: updatedBooking, error: updateError } = await admin
-    .from("bookings")
-    .update({
-      slot_id: newSlot.id,
-      starts_at: new_starts_at,
-      ends_at: new_ends_at,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", bookingId)
-    .eq("slot_id", booking.slot_id) // CAS
-    .eq("status", booking.status) // CAS
-    .select()
-    .maybeSingle();
-
-  if (updateError || !updatedBooking) {
-    // Either a real DB error, or the CAS lost (booking was concurrently rescheduled/cancelled
-    // between our read and this write). Either way, release the slot THIS request just
-    // claimed so it is never left orphaned as 'booked' with no booking pointing at it.
-    await admin
-      .from("availability_slots")
-      .update({ status: "available", booking_id: null, booked_by: null })
-      .eq("id", newSlot.id);
-    if (updateError) {
-      console.error("[Reschedule] Update error:", updateError);
-      return NextResponse.json(
-        { error: "Failed to reschedule booking", code: "DB_ERROR" },
-        { status: 500 }
-      );
+  try {
+    const range = zurichCalendarRange(zurichYmd(new Date(newStart)), zurichYmd(new Date(newStart)));
+    if (!range) throw new Error("Invalid appointment day");
+    const fits = await loadBookingWindow(admin, { salonId, serviceIds, staffId: booking.staff_member_id, from: range.start, to: range.end });
+    if (!fits(booking.staff_member_id, newSlot.starts_at, durationMs / 60_000)) {
+      return NextResponse.json({ error: "New time slot is not available", code: "SLOT_TAKEN" }, { status: 409 });
     }
-    console.error("[Reschedule] CAS lost: booking changed concurrently", { bookingId });
-    return NextResponse.json(
-      { error: "Booking changed concurrently, please retry", code: "CONFLICT" },
-      { status: 409 }
-    );
+  } catch (error) {
+    console.error("[Reschedule] Availability lookup failed:", error);
+    return NextResponse.json({ error: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
   }
 
-  // Step 3: Free the OLD slot LAST (admin). The booking already points at the new slot, so if
-  // this fails the worst case is a stale 'booked' hold on the old slot, never a double-booking.
-  const { error: freeError } = await admin
-    .from("availability_slots")
-    .update({ status: "available", booking_id: null, booked_by: null })
-    .eq("id", booking.slot_id);
-  if (freeError) {
-    console.error("[Reschedule] Failed to free old slot (stale hold, no double-booking):", freeError);
+  // The service-role RPC locks and moves both slots and the booking atomically.
+  let movedId: unknown;
+  let moveError: { code?: string } | null;
+  try {
+    const result = await admin.rpc("reschedule_booking", {
+      p_booking_id: bookingId, p_user_id: booking.user_id ?? null,
+      p_updated_at: booking.updated_at ?? null, p_old_slot_id: booking.slot_id,
+      p_new_slot_id: newSlot.id, p_starts_at: new_starts_at, p_ends_at: new_ends_at,
+      p_offered_end: newSlot.ends_at, p_price_override: newSlot.price_override,
+    });
+    movedId = result.data;
+    moveError = result.error;
+  } catch (error) {
+    console.error("[Reschedule] Atomic move request failed:", error);
+    return NextResponse.json({ error: "Reschedule unavailable", code: "DB_ERROR" }, { status: 503 });
+  }
+  if (moveError) {
+    console.error("[Reschedule] Atomic move failed:", moveError);
+    if (moveError.code === "P0002" || moveError.code === "23P01") {
+      return NextResponse.json({ error: "Slot no longer available", code: "SLOT_TAKEN" }, { status: 409 });
+    }
+    return NextResponse.json({ error: "Reschedule unavailable", code: "DB_ERROR" }, { status: 503 });
+  }
+  if (movedId !== bookingId) {
+    console.error("[Reschedule] Atomic move returned an unexpected booking ID");
+    return NextResponse.json({ error: "Reschedule unavailable", code: "DB_ERROR" }, { status: 503 });
   }
 
-  // Step 4: tell the booking's customer about the move. Reached only after the CAS update
-  // committed, so a lost race or failed write never sends. A retry of an applied reschedule is
-  // refused at the slot lookup/claim above (409) before reaching here, so it cannot send twice.
+  // Notify only after the RPC confirms the committed move.
   // Classification: booking lifecycle notice (same class as the confirmation and cancellation
   // emails), so it honors the opt-out profiles.notification_email ("Confirmations, reminders,
   // cancellations"), exactly as app/api/bookings/route.ts and lib/notifications.ts do. A guest
@@ -213,7 +188,7 @@ export async function POST(
   // Success - return updated booking
   return NextResponse.json({
     success: true,
-    booking: updatedBooking,
+    booking: { id: bookingId, slot_id: newSlot.id, starts_at: new_starts_at, ends_at: new_ends_at },
   });
 }
 

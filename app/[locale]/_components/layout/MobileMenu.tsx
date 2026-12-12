@@ -302,15 +302,15 @@ export default function MobileMenu({ open, onClose, locale, loggedIn = false }: 
                     <LayoutDashboard size={17} strokeWidth={1.9} aria-hidden />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-body text-[15px] font-bold text-s-ink">Dashboard</span>
-                    <span className="mt-0.5 block font-body text-[12px] font-medium text-s-ink-2">Salon verwalten</span>
+                    <span className="block font-body text-[16px] font-[500] leading-[22px] text-s-ink">Dashboard</span>
+                    <span className="mt-0.5 block font-body text-[14px] font-normal leading-5 text-s-ink-2">Salon verwalten</span>
                   </span>
                 </span>
                 <ChevronRight size={18} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
               </Link>
             )}
 
-            <p className="mb-2 ml-1 font-body text-[12px] font-semibold uppercase tracking-[0.05em] text-s-ink-2">
+            <p className="mb-2 ml-1 font-body text-[14px] font-[500] leading-5 text-s-ink-2">
               {t("quickAccess")}
             </p>
             <div className="grid grid-cols-2 gap-2.5">
@@ -365,7 +365,7 @@ export default function MobileMenu({ open, onClose, locale, loggedIn = false }: 
                   NEXT_LOCALE cookie + swaps the path segment). Was a fake MenuRow that just
                   linked to its own homepage and never changed language (audit #13). */}
               <div className="flex w-full items-center justify-between gap-3 px-4 py-3.5">
-                <span className="flex items-center gap-3 text-[15px] font-medium text-s-ink">
+                <span className="flex items-center gap-3 text-[16px] font-medium leading-[22px] text-s-ink">
                   <Globe size={20} strokeWidth={2.2} aria-hidden />
                   {t("language")}
                 </span>
@@ -392,7 +392,7 @@ export default function MobileMenu({ open, onClose, locale, loggedIn = false }: 
                   className={cn(
                     "shrink-0 whitespace-nowrap rounded-full bg-s-bg-surface",
                     "border border-s-border",
-                    "px-4 py-2.5 font-body text-[13px] font-semibold text-s-ink",
+                    "px-4 py-2.5 font-body text-[14px] font-medium leading-5 text-s-ink",
                     "transition-colors duration-150 ease-glide",
                     "active:bg-s-bg-sunken",
                   )}
@@ -421,10 +421,10 @@ export default function MobileMenu({ open, onClose, locale, loggedIn = false }: 
               )}
             >
               <span className="min-w-0 flex-1">
-                <span className="block font-body text-[15px] font-bold text-s-ink">
+                <span className="block font-body text-[16px] font-[500] leading-[22px] text-s-ink">
                   Werden Sie Solen-Partner
                 </span>
-                <span className="mt-0.5 block font-body text-[12px] font-medium text-s-ink-2">
+                <span className="mt-0.5 block font-body text-[14px] font-normal leading-5 text-s-ink-2">
                   In 60 Sekunden eintragen, kostenlos starten
                 </span>
               </span>
@@ -510,7 +510,7 @@ function QuickTile({
       )}
     >
       <span className="text-s-ink">{icon}</span>
-      <span className="font-body text-[13.5px] font-semibold leading-tight text-s-ink">
+      <span className="font-body text-[14px] font-medium leading-5 text-s-ink">
         {label}
       </span>
     </Link>

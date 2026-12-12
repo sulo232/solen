@@ -2,11 +2,11 @@
 
 import * as React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { motion } from 'motion/react'; // mockup-ok: applying owner-approved Direction B (/dev/stylist-directions) + ENTER RECIPE
-import { ArrowRight, ShoppingCart, Users, Check, Star } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react'; // mockup-ok: applying owner-approved Direction B (/dev/stylist-directions) + ENTER RECIPE
+import { ShoppingCart, Users, Check, Star } from 'lucide-react';
 import { useBooking } from '@/lib/booking-context';
 import { formatCurrency } from '@/lib/format-currency';
-import { Avatar, useStaggerVariants, butterPress } from '@/app/[locale]/_components/primitives';
+import { Avatar, useStaggerVariants, butterPress, GLIDE_EASE } from '@/app/[locale]/_components/primitives';
 import StaffProfileSheet from './StaffProfileSheet';
 import type { StaffMember } from '@/lib/types';
 
@@ -95,13 +95,13 @@ export default function StaffStep({
   // (rounded-card + border, flat, gap-separated), matching the SalonResultCard entity-card
   // grammar; NOT rows in a shared group card. Selected = the locked bg-s-bg-sunken gray fill.
   const rowCls = (active: boolean) =>
-    `flex w-full cursor-pointer items-center gap-3.5 rounded-card border border-s-border p-4 text-left ${butterPress('row')} ${
+    `relative flex w-full cursor-pointer items-center gap-4 rounded-card border border-s-border p-4 text-left motion-reduce:!transform-none motion-reduce:!transition-none focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-s-ink ${butterPress('row')} !transition-[background-color,transform] !duration-[200ms,150ms] ${
       active ? 'bg-s-bg-sunken' : 'bg-white'
     }`;
 
   return (
     <div className="pb-32">
-      <motion.ul variants={rowsContainer} initial="hidden" animate="visible" className="flex flex-col gap-2.5 pt-1"> {/* mockup-ok: owner 2026-07-19 , stylists are INDIVIDUAL entities, each its OWN card (SalonResultCard entity-card grammar), gap-separated; NOT a group card (group cards are for category members like services) */}
+      <motion.ul variants={rowsContainer} initial="hidden" animate="visible" className="flex flex-col gap-3 pt-4"> {/* mockup-ok: owner 2026-07-19 , stylists are INDIVIDUAL entities, each its OWN card (SalonResultCard entity-card grammar), gap-separated; NOT a group card (group cards are for category members like services) */}
         {/* Egal (no preference), pinned first */}
         <motion.li variants={rowItem}>
           <button
@@ -114,12 +114,12 @@ export default function StaffStep({
               <Users size={22} strokeWidth={2.2} className="text-s-ink" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
-              <span className={`block text-[15px] font-heading ${selected === 'any' ? 'font-semibold' : 'font-medium'} text-s-ink`}>
+              <span className="block font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
                 {t('any')}
               </span>
-              <span className="mt-0.5 block text-[13px] text-s-ink-2">{t('maxAvailability')}</span>
+              <span className="mt-1 block text-[14px] font-[400] leading-5 text-s-ink-2">{t('maxAvailability')}</span>
             </span>
-            {selected === 'any' ? <CheckBadge /> : <span className="h-6 w-6 shrink-0" aria-hidden />}
+            <CheckBadge shown={selected === 'any'} />
           </button>
         </motion.li>
 
@@ -133,55 +133,40 @@ export default function StaffStep({
               : null;
           return (
             <motion.li key={st.id} variants={rowItem}> {/* mockup-ok: pre-existing ENTER RECIPE stagger item */}
-              {/* B19: row is now a div (not a button) so the "Profil ansehen" link
-                  below can be a REAL nested <button> (button-in-button is invalid
-                  HTML); role/tabIndex/onKeyDown restore the same button semantics. */}
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => pick(st.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    pick(st.id);
-                  }
-                }}
-                aria-pressed={active}
-                className={rowCls(active)}
-              >
-                <span className="shrink-0">
+              {/* mockup-ok: 2026-12-12. Two sibling buttons give profile and
+                  selection independent keyboard and touch activation. */}
+              <div className={rowCls(active)}>
+                <span className="shrink-0" aria-hidden>
                   <Avatar src={st.avatar_url} name={st.name} size={56} />
                 </span>
-                <span className="min-w-0 flex-1">
-                  <span className={`block truncate text-[15px] font-heading ${active ? 'font-semibold' : 'font-medium'} text-s-ink`}>
-                    {st.name}
-                  </span>
-                  {languages && (
-                    <span className="mt-0.5 block truncate text-[13px] text-s-ink-2">{languages}</span>
-                  )}
-                  {rating != null && reviewCount > 0 && (
-                    <span className="mt-1 inline-flex items-center gap-1 text-[12px] text-s-ink-2">
-                      <Star size={11} strokeWidth={0} className="fill-s-star" aria-hidden />
-                      {rating.toFixed(1)} ({reviewCount})
-                    </span>
-                  )}
-                  {/* mockup-ok: B19 (owner asked twice), text-s-accent is the LOCKED
-                      design-contract treatment for a small clickable text link, not new
-                      design. Secondary, clearly-secondary; stopPropagation so it never
-                      triggers the row's own selection tap. Opens a READ-ONLY sheet, see
-                      StaffProfileSheet.tsx for the selection-only guarantee. */}
+                <div className="min-w-0 flex-1">
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setViewStaffId(st.id);
-                    }}
-                    className="mt-1 block text-[12px] font-medium text-s-accent hover:underline"
+                    onClick={() => pick(st.id)}
+                    aria-pressed={active}
+                    className="block w-full text-left after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-[3px] focus-visible:after:outline-s-ink"
+                  >
+                    <span className="block truncate font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{st.name}</span>
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2.5 text-[14px] font-[400] leading-5 text-s-ink-2">
+                      {languages && <span className="truncate">{languages}</span>}
+                      {rating != null && reviewCount > 0 && (
+                        <span className="inline-flex items-center gap-1">
+                          <Star size={11} strokeWidth={0} className="fill-s-star" aria-hidden />
+                          {rating.toFixed(1)} ({reviewCount})
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`${t('viewProfile')} · ${st.name}`}
+                    onClick={() => setViewStaffId(st.id)}
+                    className="relative -mb-2.5 block min-h-11 text-left text-[14px] font-[500] leading-5 text-s-ink underline decoration-s-border underline-offset-[3px] focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-s-ink"
                   >
                     {t('viewProfile')}
                   </button>
-                </span>
-                {active ? <CheckBadge /> : <span className="h-6 w-6 shrink-0" aria-hidden />}
+                </div>
+                <CheckBadge shown={active} />
               </div>
             </motion.li>
           );
@@ -192,25 +177,21 @@ export default function StaffStep({
       <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-s-border bg-white">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3">
           <div>
-            <p className="font-body text-xl font-bold leading-none tabular-nums text-s-ink">
+            <p className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] tabular-nums text-s-ink">
               {formatCurrency(formData.totalPrice, locale)}
             </p>
-            <p className="mt-1.5 flex items-center gap-1.5 text-xs text-s-ink-2">
+            <p className="mt-1.5 flex items-center gap-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">
               <ShoppingCart size={13} aria-hidden />
-              {formData.services.length} {tSel('items')} {formData.totalDuration} {tSel('minutes')}
+              {tSel('items', { count: formData.services.length })} · {formData.totalDuration} {tSel('minutes')}
             </p>
           </div>
           <button
             onClick={() => goToStep('datetime')}
             disabled={!selected}
-            className={`group flex items-center gap-2 rounded-btn bg-s-ink px-6 py-3 font-heading text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 ${butterPress('cta')}`}
+            className={`group flex items-center gap-2 rounded-btn bg-s-ink px-6 py-3 font-heading text-[15px] font-[600] text-white disabled:cursor-not-allowed disabled:opacity-50 ${butterPress('cta')}`}
           >
             {tSel('continue')}
-            {/* Continue arrow: chevron by default, shaft draws into a full arrow on hover/press. mockup-ok: owner-approved liftup-booking-services-tiered arrow, unifying it across booking steps (2026-07-19) */}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="butt" strokeLinejoin="miter" aria-hidden>
-              <path d="M4 12h13" className="[stroke-dasharray:14] [stroke-dashoffset:14] transition-[stroke-dashoffset] duration-300 ease-glide group-hover:[stroke-dashoffset:0] group-active:[stroke-dashoffset:0]" /> {/* mockup-ok: liftup-booking-services-tiered */}
-              <path d="M13 6l6 6-6 6" className="transition-transform duration-300 ease-glide group-hover:translate-x-0.5 group-active:translate-x-0.5" /> {/* mockup-ok: liftup-booking-services-tiered */}
-            </svg>
+            {/* No arrow (owner 2026-10-07: "continue and then an arrow on the side for no reason"). */}
           </button>
         </div>
       </div>
@@ -227,10 +208,26 @@ export default function StaffStep({
 }
 
 /** Quiet, static selected-row check. No spring/pop, present or absent only (B4). */
-function CheckBadge() {
+// Owner 2026-10-07: selecting "jumps" (reference spec
+// _design-system/references/x--nitishkmrk-splitting-actions.md). The badge used to mount and
+// unmount in one frame; it now stays in the slot and blurs in and out over 200ms on the glide ease.
+function CheckBadge({ shown }: { shown: boolean }) {
+  const reduce = useReducedMotion();
   return (
-    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-s-ink text-white">
+    <motion.span // mockup-ok: owner 2026-10-07 reference port (blur cross-fade)
+      className="pointer-events-none grid h-6 w-6 shrink-0 place-items-center rounded-full bg-s-ink text-white"
+      aria-hidden={!shown}
+      initial={false}
+      animate={
+        shown
+          ? { opacity: 1, scale: 1, filter: 'blur(0px)' }
+          : reduce
+            ? { opacity: 0 }
+            : { opacity: 0, scale: 0.6, filter: 'blur(6px)' }
+      }
+      transition={reduce ? { duration: 0 } : { duration: 0.2, ease: GLIDE_EASE }}
+    >
       <Check size={13} strokeWidth={2.75} aria-hidden />
-    </span>
+    </motion.span>
   );
 }

@@ -30,7 +30,7 @@ export function SalonOtherLocations({
   return (
     <section>
       {/* V3-D202 (A17): font-body → font-display + Scale B. */}
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         Andere Standorte
       </h2>
 
@@ -78,18 +78,18 @@ function SiblingCard({
         ) : null}
       </div>
       <div className="p-4">
-        <div className="text-[14px] font-medium text-s-ink md:text-[15px]">{sibling.name}</div>
-        <div className="mt-1 text-[12px] text-s-ink-2">
+        <div className="text-[14px] font-medium text-s-ink">{sibling.name}</div>
+        <div className="mt-1 text-[14px] leading-5 text-s-ink-2">
           {sibling.average_rating != null ? (
             <RatingStars value={sibling.average_rating} count={sibling.review_count} size="sm" />
           ) : (
             "—"
           )}
         </div>
-        <div className="mt-1.5 text-[12px] text-s-ink-2">{sibling.address}</div>
+        <div className="mt-1.5 text-[14px] leading-5 text-s-ink-2">{sibling.address}</div>
         {category && (
           /* V3-D335 (T3): tracking 0.04em → 0.08em (canonical Tag/Status per §2.5). */
-          <div className="mt-1.5 text-[12px] uppercase tracking-[0.08em] text-s-ink-2">
+          <div className="mt-1.5 text-[14px] leading-5 text-s-ink-2">
             {capitalize(category)}
           </div>
         )}

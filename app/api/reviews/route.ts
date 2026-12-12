@@ -57,17 +57,22 @@ export async function POST(request: NextRequest) {
   //   salon_id   , a rating with no appointment. The salon must exist, so a rating cannot be filed
   //                against a made-up id.
   let resolvedSalonId: string;
+  // The stylist a review rates. With a booking it comes from the booking itself, never from the
+  // request body: the client did not always send it, so 215 of 237 booked reviews landed without
+  // a stylist and every per-stylist rating on the salon page stayed empty (2026-10-07).
+  let resolvedStaffId: string | null = staff_member_id ?? null;
 
   if (booking_id) {
     const { data: booking } = await supabase
       .from("bookings")
-      .select("user_id, salon_id")
+      .select("user_id, salon_id, staff_member_id")
       .eq("id", booking_id)
       .single();
 
     if (!booking) return NextResponse.json({ message: "Booking not found", code: "NOT_FOUND" }, { status: 404 });
     if (booking.user_id !== user.id) return NextResponse.json({ message: "Unauthorized", code: "UNAUTHORIZED" }, { status: 403 });
     resolvedSalonId = booking.salon_id;
+    resolvedStaffId = booking.staff_member_id ?? null;
 
     // One review per booking (also enforced by the reviews_booking_id_key unique index).
     const { data: existing } = await supabase.from("reviews").select("id").eq("booking_id", booking_id).maybeSingle();
@@ -100,6 +105,36 @@ export async function POST(request: NextRequest) {
     if (existingOpen) return NextResponse.json({ message: "Already reviewed", code: "REVIEW_EXISTS" }, { status: 409 });
   }
 
+  // Per-salon review switch (owner decision 2026-07-27): false blocks NEW reviews only; existing
+  // ones stay visible. Same check as the review_photos_enabled sibling on the photos route.
+  const { data: reviewTarget } = await supabase
+    .from("salons").select("reviews_enabled").eq("id", resolvedSalonId).maybeSingle();
+  if (reviewTarget?.reviews_enabled === false) {
+    return NextResponse.json({ message: "This salon does not accept new reviews.", code: "REVIEWS_DISABLED" }, { status: 403 });
+  }
+
+  // A review may name a stylist of the reviewed salon and no other, otherwise it would count toward
+  // another salon's stylist rating. A missing stylist row fails the same check. A stylist from the
+  // request body is refused; one taken from the booking is dropped (as walkin/review does) so the
+  // customer's review still lands, just without a stylist.
+  if (resolvedStaffId) {
+    const { data: stylist } = await createAdminSupabaseClient()
+      .from("staff_members")
+      .select("id")
+      .eq("id", resolvedStaffId)
+      .eq("salon_id", resolvedSalonId)
+      .maybeSingle();
+    if (!stylist) {
+      if (!booking_id) {
+        return NextResponse.json(
+          { message: "Stylist does not work at this salon", code: "STYLIST_NOT_IN_SALON" },
+          { status: 400 },
+        );
+      }
+      resolvedStaffId = null;
+    }
+  }
+
   // Auto-moderation check
   const modResult = await checkReview({
     comment: comment ?? "",
@@ -122,7 +157,7 @@ export async function POST(request: NextRequest) {
       booking_id: booking_id ?? null,
       rating,
       comment: comment ?? null,
-      staff_member_id: staff_member_id ?? null,
+      staff_member_id: resolvedStaffId,
       is_flagged: modResult.flagged,
       is_hidden: modResult.hidden,
       flag_reason: modResult.reason,

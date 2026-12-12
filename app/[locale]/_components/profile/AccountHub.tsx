@@ -135,18 +135,18 @@ export default function AccountHub({
   const stampsSub = stamps ? t("stampsRowActive", { remaining: stamps.needed - stamps.collected }) : t("stampsRowEmptySub");
 
   return (
-    <div className="mx-auto max-w-[560px] px-5 pb-16">
+    <div className="mx-auto max-w-[560px] px-4 pb-16">
       {/* Header: eyebrow + avatar + name. Name is the screen's one >=28px display anchor
           (FLOORS LAW 6); see the header comment for why 28px, not the mockup's measured 24px. */}
       <div className="pt-[18px]">
-        <p className="mb-3.5 text-[12px] font-semibold text-s-ink-2">{t("hubSectionAccount")}</p>
+        <p className="mb-3.5 text-[14px] font-normal leading-5 text-s-ink-2">{t("hubSectionAccount")}</p>
         <div className="flex items-center gap-3.5">
           <Avatar src={avatarUrl} name={displayName} size={60} />
           <div className="min-w-0 flex-1">
             {/* mockup-ok: name row unchanged, 28px anchor preserved verbatim from the
                 approved hub (FLOORS LAW 6). Only the wrapper is new, so the link can sit
                 under the name. */}
-            <h1 className="truncate font-heading text-[28px] font-semibold tracking-[-0.02em] text-s-ink">
+            <h1 className="truncate font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
               {displayName}
             </h1>
             {/* E4 (2026-08-05): the hub had NO route to the editor at all , the box was
@@ -159,7 +159,7 @@ export default function AccountHub({
               // mockup-ok: `-my-1 py-1` grows the hit box from a measured 17px to 25px to
               // clear WCAG 2.5.8 Target Size (24px AA, precedence tier 2) while the negative
               // margin keeps the rendered layout byte-identical. No visual change.
-              className="-my-1 inline-block py-1 text-[14px] font-medium text-s-accent underline-offset-2 hover:underline"
+              className="-my-1 inline-block py-1 text-[14px] font-[500] leading-5 text-s-accent underline-offset-2 hover:underline"
             >
               {t("editProfile")}
             </Link>
@@ -214,7 +214,7 @@ export default function AccountHub({
           icon={Stamp}
           label={t("tileStamps")}
           sub={stampsSub}
-          end={stamps ? <span className="text-[13px] font-medium tabular-nums text-s-ink">{stamps.collected}/{stamps.needed}</span> : undefined}
+          end={stamps ? <span className="text-[14px] font-[500] leading-5 tabular-nums text-s-ink">{stamps.collected}/{stamps.needed}</span> : undefined}
         />
       </RowCard>
 
@@ -233,7 +233,7 @@ export default function AccountHub({
       <form action="/api/auth/logout" method="post" className="mt-[30px] text-center">
         <button
           type="submit"
-          className="inline-flex items-center gap-[7px] text-[15.5px] font-medium text-s-error transition-opacity active:opacity-60" /* mockup-ok: consolidated to the row-label size (was 15px) to hold the 4-size type budget */
+          className="inline-flex items-center gap-[7px] text-[15px] font-[600] text-s-error transition-opacity active:opacity-60" /* mockup-ok: consolidated to the row-label size (was 15px) to hold the 4-size type budget */
         >
           <LogOut size={17} strokeWidth={1.9} aria-hidden />
           {t("signOut")}
@@ -244,7 +244,7 @@ export default function AccountHub({
 }
 
 function GroupLabel({ children }: { children: React.ReactNode }) {
-  return <p className="mb-2 mt-[26px] px-1 text-[12px] font-semibold text-s-ink-2">{children}</p>;
+  return <p className="mb-2 mt-[26px] text-[14px] font-normal leading-5 text-s-ink-2">{children}</p>;
 }
 
 function RowCard({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -274,7 +274,7 @@ function Row({
   end?: React.ReactNode;
 }) {
   return (
-    <Link href={href} className="flex items-center gap-[14px] px-4 py-[15px] transition-transform duration-150 active:scale-[0.99]">
+    <Link href={href} className="flex items-center gap-[14px] py-[15px] transition-transform duration-150 active:scale-[0.99]">
       {/* 2026-08-03, owner: "the icon sh remove" and "that weird gray and gray thingy". Measured on
           IMG_6900: Airbnb's rows carry a BARE glyph, ink bbox 21-23pt, sitting on white with no
           tile behind it. A 38x38 `bg-s-bg-sunken` square behind every icon is also the dead-grey
@@ -288,8 +288,8 @@ function Row({
         <Icon size={22} strokeWidth={2.2} className={iconClassName} aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-heading text-[15.5px] font-medium tracking-[-0.01em] text-s-ink">{label}</span>
-        {sub ? <span className="mt-0.5 block truncate text-[13px] text-s-ink-2">{sub}</span> : null}
+        <span className="block text-[16px] font-[500] leading-[22px] text-s-ink">{label}</span>
+        {sub ? <span className="mt-0.5 block truncate text-[14px] font-normal leading-5 text-s-ink-2">{sub}</span> : null}
       </span>
       {end}
       <ChevronRight size={18} strokeWidth={1.9} className="shrink-0 text-s-ink" aria-hidden />

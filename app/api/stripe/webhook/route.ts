@@ -168,7 +168,7 @@ export async function POST(req: NextRequest) {
           // not resurrect a booking that was already cancelled/completed/no_show after this PI was
           // created, only advance a booking still in a pre-payment/payable state (the same set
           // booking-pay-intent's own payability check gates on, app/api/stripe/booking-pay-intent/route.ts).
-          const { data: confirmedRows } = await admin.from("bookings").update({
+          const { data: confirmedRows, error: confirmError } = await admin.from("bookings").update({
             status: "confirmed",
             payment_status: "paid",
             paid_amount: paidAmount,                           // Rappen
@@ -181,6 +181,9 @@ export async function POST(req: NextRequest) {
           }).eq("payment_intent_id", pi.id)
             .in("status", ["pending", "pending_approval", "confirmed"])
             .select("id, user_id, referral_code, promo_code");
+          // A swallowed write error returned 200 and kept the claim: customer charged, booking
+          // stays pending, Stripe never retries. Throw so the catch releases the claim (500 -> retry).
+          if (confirmError) throw confirmError;
           // Confirm the held slot ONLY if the booking update above actually advanced a still-live
           // booking, AND only the slot still held by THIS booking (.eq("booking_id", bookingId)):
           // a late event must never re-book a slot that was freed or reassigned after cancel.
@@ -239,10 +242,14 @@ export async function POST(req: NextRequest) {
             .eq("payment_status", "card_saved");
           if (preChargeError) throw preChargeError;
         } else {
-          // Other intent types retain the existing deposit-hold treatment.
-          await admin.from("bookings").update({
+          // Other intent types retain the existing deposit-hold treatment. ADVANCE-ONLY (same
+          // pre-payment set as payment_failed / setup_intent.succeeded): a late event must not
+          // move paid (release-payments CAS), refunded or disputed back to deposit_held.
+          const { error: depositHeldError } = await admin.from("bookings").update({
             payment_status: "deposit_held",
-          }).eq("payment_intent_id", pi.id);
+          }).eq("payment_intent_id", pi.id)
+            .in("payment_status", ["pending", "none", "card_saved"]);
+          if (depositHeldError) throw depositHeldError;
         }
 
         // Record commission payout for Stripe-processed bookings
@@ -508,6 +515,7 @@ export async function POST(req: NextRequest) {
           salonId: obj.metadata.salon_id,
           serviceId: obj.metadata?.service_id || null,
           preferredBarberId: obj.metadata?.preferred_barber_id || null,
+          issueToken: false, // result is discarded; do not rotate the token the customer already holds
         });
         console.log(`[stripe/webhook]:${rid} walk-in backstop ensured ticket`, result.ticket_number, "for PI", obj.id);
       }
@@ -883,13 +891,14 @@ export async function POST(req: NextRequest) {
         // setup_intent.succeeded must not downgrade a booking already advanced to
         // a money-bearing state by an earlier-but-later-delivered payment event —
         // only apply card_saved from a lower/none state.
-        await admin.from("bookings").update({
+        const { error: cardSavedError } = await admin.from("bookings").update({
           payment_status: "card_saved",
           stripe_setup_intent_id: si.id,
           stripe_customer_id: si.customer,
           stripe_payment_method_id: si.payment_method,
         }).eq("id", bookingId)
           .in("payment_status", ["pending", "none", "card_saved"]);
+        if (cardSavedError) throw cardSavedError;
       }
       break;
     }
@@ -897,9 +906,10 @@ export async function POST(req: NextRequest) {
     case "account.application.deauthorized": {
       const account = event.data.object as any;
       console.warn(`[stripe/webhook]:${rid} Account deauthorized:`, account.id);
-      await admin.from("salons").update({
+      const { error: deauthError } = await admin.from("salons").update({
         accepts_online_payment: false,
       }).eq("stripe_account_id", account.id);
+      if (deauthError) throw deauthError;
       if (env.ADMIN_EMAIL) {
         await sendEmail({
           to: env.ADMIN_EMAIL,
@@ -915,17 +925,19 @@ export async function POST(req: NextRequest) {
     case "account.updated": {
       const account = event.data.object;
       if (account.charges_enabled) {
-        await admin.from("salons").update({
+        const { error: enableError } = await admin.from("salons").update({
           accepts_online_payment: true,
         }).eq("stripe_account_id", account.id);
+        if (enableError) throw enableError;
       } else {
         // Stripe RESTRICTED the account (charges_enabled flipped false, e.g. an
         // overdue verification requirement). Without this branch, a salon stayed
         // routed for online payment forever once turned on, so a since-restricted
         // account would keep receiving bookings that Stripe then declines to charge.
-        await admin.from("salons").update({
+        const { error: restrictError } = await admin.from("salons").update({
           accepts_online_payment: false,
         }).eq("stripe_account_id", account.id);
+        if (restrictError) throw restrictError;
       }
       break;
     }

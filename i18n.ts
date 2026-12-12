@@ -1,5 +1,11 @@
 import { getRequestConfig } from "next-intl/server";
 
+declare module "next-intl" {
+  interface AppConfig {
+    Messages: Messages;
+  }
+}
+
 // seo-comms-12 (2026-07-27): locales/Locale/defaultLocale now live in
 // lib/locale-constants.ts (a next-intl/server-free module) so a client component can
 // import them without pulling next-intl/server into the client bundle. Re-exported here

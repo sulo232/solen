@@ -86,38 +86,3 @@ export function formatDuration(minutes: number): string {
   if (m === 0) return `${h}h`;
   return `${h}h ${m}min`;
 }
-
-/**
- * Check if a date string is within N hours from now.
- */
-export function isWithinHours(dateStr: string, hours: number): boolean {
-  const date = new Date(dateStr);
-  const cutoff = new Date(Date.now() + hours * 60 * 60 * 1000);
-  return date <= cutoff && date > new Date();
-}
-
-/**
- * Advance a date by recurring frequency.
- */
-export function advanceByFrequency(
-  date: Date,
-  frequency: "weekly" | "biweekly" | "monthly" | "custom",
-  customDays?: number
-): Date {
-  const next = new Date(date);
-  switch (frequency) {
-    case "weekly":
-      next.setDate(next.getDate() + 7);
-      break;
-    case "biweekly":
-      next.setDate(next.getDate() + 14);
-      break;
-    case "monthly":
-      next.setMonth(next.getMonth() + 1);
-      break;
-    case "custom":
-      next.setDate(next.getDate() + (customDays ?? 7));
-      break;
-  }
-  return next;
-}

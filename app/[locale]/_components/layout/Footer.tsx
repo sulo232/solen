@@ -99,15 +99,19 @@ export default function Footer({ locale }: { locale: string }) {
     // blur wrapper over an already-white page washed the newsletter-strip/body seam into a milky
     // grey band. FLOORS LAW 4 wants exactly ONE boundary treatment; the strip below now carries
     // ONLY its sunken bg (no border-b), so the sunken-tray/white-body handoff is the single edge.
-    <footer className="relative z-[1] bg-white"> {/* mockup-ok: owner-measured fix, literal instruction, tokens only */}
+    //
+    // 2026-10-07, owner on the footer: "I just do not like the gray thingy. Like I don't like the
+    // gray thingy at all." The sunken newsletter band is white now; the ONE boundary moves to a
+    // hairline on the footer's top edge, so the page still ends somewhere visible.
+    <footer className="relative z-[1] bg-white border-t border-s-border"> {/* mockup-ok: owner literal instruction 2026-10-07, tokens only */}
       {/* ───────────── Newsletter band ───────────── */}
-      <div className="bg-s-bg-sunken"> {/* mockup-ok: drop redundant border-b, sunken bg is the ONE boundary */}
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-4 px-5 py-7 md:flex-row md:items-center md:justify-between md:px-8">
+      <div className="bg-white">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-4 px-4 py-7 md:flex-row md:items-center md:justify-between md:px-8">
           <div>
-            <h3 className="font-display text-[17px] font-semibold tracking-tight text-s-ink">
+            <h3 className="font-display text-[16px] font-medium leading-[22px] text-s-ink">
               {tFooter("newsletterTitle")}
             </h3>
-            <p className="mt-0.5 font-body text-[13px] text-s-ink-2">
+            <p className="mt-0.5 font-body text-[14px] leading-5 text-s-ink-2">
               {tFooter("newsletterSub")}
             </p>
           </div>
@@ -116,7 +120,7 @@ export default function Footer({ locale }: { locale: string }) {
       </div>
 
       {/* ───────────── Body: brand + 4 link sections ───────────── */}
-      <div className="bg-white px-5 py-10 md:px-8 md:py-14">
+      <div className="bg-white px-4 py-10 md:px-8 md:py-14">
         <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-x-6 gap-y-9 md:grid-cols-[1.5fr_1fr_1fr_1fr_1fr] md:gap-10">
           {/* Brand column (full width on mobile) */}
           <div className="col-span-2 md:col-span-1">
@@ -127,7 +131,7 @@ export default function Footer({ locale }: { locale: string }) {
             >
               Solen
             </Link>
-            <p className="mt-3 max-w-[280px] font-body text-[13px] leading-relaxed text-s-ink-2">
+            <p className="mt-3 max-w-[280px] font-body text-[14px] leading-5 text-s-ink-2">
               {tFooter("tagline")}
             </p>
             <div className="mt-5 flex gap-2">
@@ -165,7 +169,7 @@ export default function Footer({ locale }: { locale: string }) {
                   <li key={item.href}>
                     <Link
                       href={`${p}${item.href}`}
-                      className="font-body text-[13px] text-s-ink-2 transition-colors duration-150 hover:text-s-ink"
+                      className="font-body text-[14px] leading-5 text-s-ink-2 transition-colors duration-150 hover:text-s-ink"
                     >
                       {tFooter(item.labelKey)}
                     </Link>
@@ -177,7 +181,7 @@ export default function Footer({ locale }: { locale: string }) {
         </div>
 
         {/* ───────────── Legal bar + language row ───────────── */}
-        <div className="mx-auto mt-12 flex max-w-[1280px] flex-col gap-3 border-t border-s-border pt-6 font-body text-[12px] font-bold text-s-ink-2 md:flex-row md:items-center md:justify-between md:gap-8">
+        <div className="mx-auto mt-12 flex max-w-[1280px] flex-col gap-3 border-t border-s-border pt-6 font-body text-[14px] font-normal leading-5 text-s-ink-2 md:flex-row md:items-center md:justify-between md:gap-8">
           <span className="inline-flex items-center gap-1.5">
             © {new Date().getFullYear()} Solen.ch Schweiz <SwissFlag />
           </span>
@@ -264,7 +268,7 @@ function NewsletterForm() {
         <ChevronRight size={18} strokeWidth={1.9} aria-hidden />
       </button>
       {status === "error" && (
-        <p className="mt-1.5 font-body text-[12px] text-s-error" role="alert">
+        <p className="mt-1.5 font-body text-[14px] leading-5 text-s-error" role="alert">
           {t("newsletterError")}
         </p>
       )}

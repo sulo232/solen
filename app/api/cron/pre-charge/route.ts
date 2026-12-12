@@ -10,7 +10,7 @@ import { alertAdmin } from "@/lib/alert-admin";
 import { getServerEnv } from "@/lib/env";
 import { verifyCronSecret } from "@/lib/cron-auth";
 import { DEFAULT_COMMISSION_RATE_PERCENT } from "@/lib/constants/billing";
-import { withCronRun } from "@/lib/cron-run";
+import { withCronRun, ALL_DECLINED_SYMPTOM_FLOOR } from "@/lib/cron-run";
 import { resolveSwissLocale } from "@/lib/format";
 import { resolvePromoDiscount } from "@/lib/promo/resolve-promo-discount";
 import { localizedField } from "@/lib/i18n/localized-field";
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
   const now = new Date().toISOString();
 
   // Find bookings with saved cards approaching in 5 days
-  const { data: bookings } = await admin
+  const { data: bookings, error: bookingsError } = await admin
     .from("bookings")
     // promo_code is fetched for the overcharge fix below. Without it here the fix would read
     // undefined on every row and silently never discount anything, which is the exact
@@ -48,9 +48,14 @@ export async function GET(req: NextRequest) {
     .limit(50);
 
   let charged = 0;
+  // Customer-side (card decline or off-session SCA): data, not a cron failure; the
+  // customer is emailed and the booking stays card_saved for the next run.
   let declined = 0;
+  // System-side (non-decline Stripe error, unexpected throw): reddens the run.
+  let failed = 0;
   let pending = 0;
   const errors: string[] = [];
+  if (bookingsError) errors.push(`bookings read failed: ${bookingsError.message}`);
 
   for (const booking of bookings ?? []) {
     // The query above already filters .not("stripe_customer_id"/"stripe_payment_method_id",
@@ -156,10 +161,9 @@ export async function GET(req: NextRequest) {
         // Decline / restricted account / SCA authentication_required. chargeOffSession
         // never throws; route the non-success path through the same decline handling
         // (notify customer) as a thrown Stripe error below.
-        throw new Error(
-          result.status === "requires_action"
-            ? "authentication_required (off-session SCA)"
-            : result.error,
+        throw Object.assign(
+          new Error(result.status === "requires_action" ? "authentication_required (off-session SCA)" : result.error),
+          { customerSide: result.status === "requires_action" || result.declined },
         );
       }
 
@@ -215,9 +219,15 @@ export async function GET(req: NextRequest) {
 
       charged++;
     } catch (err: any) {
+      if (err?.customerSide !== true) {
+        // Our own machinery failed, not the customer's card: no "card declined" email.
+        console.error(`[pre-charge] charge failed (system-side) for booking ${booking.id}:`, err?.message);
+        failed++;
+        errors.push(`booking ${booking.id}: pre-charge failed: ${err?.message}`);
+        continue;
+      }
       console.error(`[pre-charge] Card declined for booking ${booking.id}:`, err.message);
       declined++;
-      errors.push(`booking ${booking.id}: pre-charge failed: ${err.message}`);
 
       // Notify customer about card decline
       const { data: userAuth } = booking.user_id
@@ -246,6 +256,12 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return { charged, declined, pending, processed: charged + declined + pending, errors };
+  // Every attempt declining with nothing else going on is a broken Stripe config,
+  // not N bad cards (same symptom check as cron/no-show).
+  if (charged === 0 && pending === 0 && failed === 0 && declined >= ALL_DECLINED_SYMPTOM_FLOOR) {
+    errors.push(`every one of ${declined} pre-charge attempts this run declined (0 charged): likely a broken Stripe/account config`);
+  }
+
+  return { charged, declined, failed, pending, processed: charged + declined + failed + pending, errors };
   });
 }

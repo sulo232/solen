@@ -10,7 +10,7 @@
  *
  * mockup-ok: grounded 1:1 in the APPROVED /dev/bundles-products Option B grammar
  * (app/[locale]/dev/bundles-products/page.tsx OptionB/BundleCard/IncludedRow):
- *   - BundleCard = rounded-[24px] border-s-border bg-white shadow-whisper, Combine icon + name (16/700)
+ *   - BundleCard = rounded-[24px] border-s-border bg-white, Combine icon + name (16/700)
  *   - IncludedRow = service name (14/500) + Clock duration ("N Min", s-ink-2 12px)
  *   - price row = struck summed price (13 s-ink-2 line-through) + bold bundle price (16/700 ink) + pale-green -X% pill
  *   - pale-green pill = bg-s-success-bg text-s-success (SalonCard DiscountBadge / project_card_badges recipe), percent mode only
@@ -110,7 +110,7 @@ export function SalonBundles({
   if (error || !bundles) {
     return (
       <section id="section-bundles">
-        <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {t("bundlesTitle")}
         </h2>
         <p className="mt-4 text-[14px] text-s-ink-2">{t("bundlesError")}</p>
@@ -120,7 +120,7 @@ export function SalonBundles({
 
   return (
     <section id="section-bundles">
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {t("bundlesTitle")}
       </h2>
 
@@ -143,7 +143,7 @@ function BundleCard({ bundle, slug, locale }: { bundle: Bundle; slug: string; lo
   const bookingHref = `/${locale}/salon/${slug}/booking?services=${serviceCsv}&bundle=${bundle.id}`;
 
   return (
-    <div className="overflow-hidden rounded-[24px] border border-s-border bg-white shadow-whisper">
+    <div className="overflow-hidden rounded-[24px] border border-s-border bg-white">
       <div className="flex items-center gap-2 px-4 pt-4 pb-2">
         {/* mockup-ok: owner picked this off the three-way icon comparison at /dev/round5,
             "the combined two drilling into one". A cardboard parcel was wrong for two services
@@ -153,7 +153,7 @@ function BundleCard({ bundle, slug, locale }: { bundle: Bundle; slug: string; lo
             PDP set in the display face at this size, so a card whose whole job is "these services
             belong together" was announcing itself in a different voice from the services it
             contains. Same face as the service rows below it now, which is what he tapped. */}
-        <p className="font-body text-[16px] font-bold text-s-ink">{bundle.name}</p>
+        <p className="font-body text-[16px] font-[500] leading-[22px] text-s-ink">{bundle.name}</p>
       </div>
 
       <div>
@@ -171,7 +171,7 @@ function BundleCard({ bundle, slug, locale }: { bundle: Bundle; slug: string; lo
             {/* mockup-ok: /dev/round5 option two, second half. 12px was a fifth type size that
                 existed nowhere else in the card; 13px is one the card already used, so the card
                 drops from five sizes to four without losing a single level of hierarchy. */}
-            <span className="flex shrink-0 items-center gap-1 pl-3 text-[13px] text-s-ink-2 tabular-nums">
+            <span className="flex shrink-0 items-center gap-1 pl-3 text-[14px] leading-5 text-s-ink-2 tabular-nums">
               {/* Casing matches SalonServices.tsx formatDurationDE (owner-locked 2026-06-09: lowercase
                   "min", no period) , NOT the shared minutesUnit i18n key ("Min", used by dashboard/services). */}
               <Clock size={11} strokeWidth={1.9} aria-hidden /> {s.duration_minutes} min
@@ -183,18 +183,18 @@ function BundleCard({ bundle, slug, locale }: { bundle: Bundle; slug: string; lo
       <div className="flex items-center justify-between gap-3 border-t border-s-border px-4 py-3.5">
         <div className="flex min-w-0 items-baseline gap-2">
           {showStruck && (
-            <span className="font-body text-[13px] text-s-ink-2 line-through tabular-nums">
+            <span className="font-body text-[14px] leading-5 text-s-ink-2 line-through tabular-nums">
               {formatCurrency(bundle.sum_price, locale)}
             </span>
           )}
-          <span className="font-body text-[16px] font-bold text-s-ink tabular-nums">
+          <span className="font-body text-[14px] font-[500] leading-5 text-s-ink tabular-nums">
             {formatCurrency(bundle.bundle_price, locale)}
           </span>
           {/* mockup-ok: /dev/round5 option two , same 12->13 step as the duration above, applied
               here too because the option he tapped moved every 12px in the card at once and this
               pill was one of them. The pale-green + s-success recipe itself is untouched. */}
           {showDiscount && (
-            <span className="rounded-full bg-s-success-bg px-2.5 py-1 font-body text-[13px] font-semibold text-s-success tabular-nums">
+            <span className="rounded-full bg-s-success-bg px-2.5 py-1 font-body text-[13px] font-[600] leading-[18px] text-s-success tabular-nums">
               &minus;{bundle.percent_off}%
             </span>
           )}
@@ -204,7 +204,7 @@ function BundleCard({ bundle, slug, locale }: { bundle: Bundle; slug: string; lo
             sticky "Termin buchen"; sibling Buchen buttons are neutral outline, not bg-s-ink. */}
         <Link
           href={bookingHref}
-          className="font-body shrink-0 rounded-full border border-s-border bg-white px-5 py-2 text-[13px] font-semibold text-s-ink transition-[colors,transform] hover:bg-s-bg-sunken active:scale-[0.97] active:duration-[80ms] active:ease-glide md:px-6 md:py-2.5 md:text-[14px]"
+          className="font-body shrink-0 rounded-full border border-s-border bg-white px-5 py-2 text-[15px] font-[600] text-s-ink transition-[colors,transform] hover:bg-s-bg-sunken active:scale-[0.97] active:duration-[80ms] active:ease-glide md:px-6 md:py-2.5"
         >
           {t("bundlesBook")}
         </Link>

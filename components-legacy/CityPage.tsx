@@ -111,18 +111,17 @@ export default function CityPage({ city, locale, initialCategory = undefined, ci
           Caps removed 2026-07-26 (no-caps gate, project CLAUDE.md taste rule #10): normal case,
           12px, weight 600, tracking dropped (house replacement for a label that loses caps). */}
       {/* mockup-ok: saloncard-before-after/index.html, owner-approved 2026-07-26 */}
-      <section className="max-w-5xl mx-auto px-4 pt-12 pb-8">
+      <section className="max-w-5xl mx-auto px-4 pt-4 pb-6">
         <div className="flex items-center gap-2 mb-2">
           <MapPin size={16} strokeWidth={1.9} className="text-s-ink-2" />
-          <span className="font-body text-[12px] font-semibold text-s-ink-2">
+          <span className="font-body text-[14px] font-[400] leading-5 text-s-ink-2">
             {cityName}
           </span>
         </div>
-        <h1 className="font-heading text-s-ink font-semibold"
-          style={{ fontSize: "clamp(25px, 4vw, 40px)", letterSpacing: "-0.03em", lineHeight: 1 }}>
+        <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
           {tCityPage("title", { cityName })}
         </h1>
-        <p className="text-sm text-s-ink-2 font-body mt-1">
+        <p className="text-[14px] font-[400] leading-5 text-s-ink-2 font-body mt-1">
           {tCityPage("subtitle")}
         </p>
       </section>
@@ -137,11 +136,11 @@ export default function CityPage({ city, locale, initialCategory = undefined, ci
         <div className="flex gap-2 overflow-x-auto pb-2" style={{ scrollbarWidth: "none" }}>
           <Link
             href={`/${locale}/${city}`}
-            className={`shrink-0 flex items-center px-4 py-2 rounded-pill text-sm font-heading font-semibold transition-[transform,filter,border-color,background-color] duration-150 ${
-              activeCategory === null
-                ? "bg-s-ink text-white"
-                : "bg-white border border-s-border text-s-ink-2 hover:border-s-ink"
-            }`}
+            className={`shrink-0 flex items-center px-4 py-2 rounded-pill text-[13px] leading-[18px] font-[600] font-heading transition-[transform,filter,border-color,background-color] duration-150 ${
+ activeCategory === null
+ ? "bg-s-ink text-white"
+ : "bg-white border border-s-border text-s-ink-2 hover:border-s-ink"
+ }`}
           >
             {tCityPage("all_categories")}
           </Link>
@@ -149,11 +148,11 @@ export default function CityPage({ city, locale, initialCategory = undefined, ci
             <Link
               key={key}
               href={`/${locale}/${city}/${key}`}
-              className={`shrink-0 flex items-center px-4 py-2 rounded-pill text-sm font-heading font-semibold transition-[transform,filter,border-color,background-color] duration-150 ${
-                activeCategory === key
-                  ? "bg-s-ink text-white"
-                  : "bg-white border border-s-border text-s-ink-2 hover:border-s-ink"
-              }`}
+              className={`shrink-0 flex items-center px-4 py-2 rounded-pill text-[13px] leading-[18px] font-[600] font-heading transition-[transform,filter,border-color,background-color] duration-150 ${
+ activeCategory === key
+ ? "bg-s-ink text-white"
+ : "bg-white border border-s-border text-s-ink-2 hover:border-s-ink"
+ }`}
             >
               {tNav(key)}
             </Link>

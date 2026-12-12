@@ -217,10 +217,14 @@ export async function createWalkinTicket(
     serviceId: string | null;
     preferredBarberId?: string | null;
     linkBookingId?: string | null;
+    // Default true. The Stripe webhook backstop passes false: it discards the result, and minting
+    // rotates the stored hash, which would invalidate the token the customer's confirm already got.
+    issueToken?: boolean;
   }
 ): Promise<WalkinTicketResult> {
-  const { pi, salonId, serviceId, preferredBarberId = null, linkBookingId = null } = opts;
+  const { pi, salonId, serviceId, preferredBarberId = null, linkBookingId = null, issueToken = true } = opts;
   const paymentMethod = cardLabel(pi);
+  const mint = (id: string) => (issueToken ? mintTrackingToken(admin, id) : Promise.resolve(null));
 
   // Fast path: this PI already issued a ticket.
   const existing = await admin
@@ -232,7 +236,7 @@ export async function createWalkinTicket(
     const counts = await liveCounts(admin, salonId, existing.data.position);
     // This payment already has a ticket and its raw token is not readable (hash only at rest), so
     // issue a fresh one for whoever is asking now. They proved ownership by holding the PaymentIntent.
-    const fresh = await mintTrackingToken(admin, existing.data.id);
+    const fresh = await mint(existing.data.id);
     return toResult(existing.data, paymentMethod, counts, fresh);
   }
 
@@ -271,7 +275,7 @@ export async function createWalkinTicket(
   // booking — the winning process already did). Fresh insert → link the booking as before.
   if (recovered) {
     const c = await liveCounts(admin, salonId, row.position);
-    const fresh = rawToken ?? (await mintTrackingToken(admin, row.id));
+    const fresh = rawToken ?? (await mint(row.id));
     return toResult(row, paymentMethod, c, fresh);
   }
   if (linkBookingId) {

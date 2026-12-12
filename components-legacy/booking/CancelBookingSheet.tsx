@@ -82,7 +82,7 @@ export default function CancelBookingSheet({
       <div className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1">
         {/* Header — title + policy help (not an X; backdrop / Behalten dismiss) */}
         <div className="flex items-start justify-between gap-3">
-          <h2 className="font-heading text-[22px] font-bold leading-[1.2] tracking-[-0.01em] text-s-ink">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
             {t("cancelTitle")}
           </h2>
           <button
@@ -98,7 +98,7 @@ export default function CancelBookingSheet({
 
         {/* Policy note — toggled by the help icon, from the real free-cancel window */}
         {showPolicy && preview && (
-          <p className="mt-2 rounded-[12px] bg-s-bg-sunken px-3.5 py-2.5 text-[13px] leading-relaxed text-s-ink-2">
+          <p className="mt-2 rounded-[12px] bg-s-bg-sunken px-3.5 py-2.5 text-[14px] font-[400] leading-5 text-s-ink-2">
             {t("cancelPolicyNote", { hours: preview.free_cancel_hours })}
           </p>
         )}
@@ -110,25 +110,25 @@ export default function CancelBookingSheet({
           </div>
         ) : hasRefund ? (
           <div className="mt-4 rounded-card bg-s-bg-sunken p-[18px]">
-            <div className="font-body text-[11.5px] font-semibold uppercase tracking-[0.07em] text-s-ink-2">
+            <div className="font-body text-[13px] font-[600] leading-[18px] text-s-ink-2">
               {t("refundEyebrow")}
             </div>
-            <div className="mt-1.5 font-heading text-[34px] font-bold leading-[1.05] tracking-[-0.02em] tabular-nums text-s-ink">
+            <div className="mt-1.5 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] tabular-nums text-s-ink">
               {formatCurrency(refundChf)}
             </div>
-            <div className="mt-3 flex items-center gap-2 border-t border-s-border pt-3 text-[13.5px] font-medium text-s-ink-2">
+            <div className="mt-3 flex items-center gap-2 border-t border-s-border pt-3 text-[14px] font-[500] leading-5 text-s-ink-2">
               <RotateCcw size={16} strokeWidth={1.9} className="shrink-0 text-s-success" aria-hidden />
               <span>{t("refundEta")}</span>
             </div>
             {hasFee && (
-              <div className="mt-2 text-[12.5px] text-s-ink-2">
+              <div className="mt-2 text-[14px] font-[400] leading-5 text-s-ink-2">
                 {t("cancelFeeNote", { fee: formatCurrency(feeChf) })}
               </div>
             )}
           </div>
         ) : (
           // Not prepaid (or full fee) → no refund to promise. State it plainly.
-          <p className="mt-4 rounded-card bg-s-bg-sunken px-[18px] py-4 text-[14px] leading-relaxed text-s-ink-2">
+          <p className="mt-4 rounded-card bg-s-bg-sunken px-[18px] py-4 text-[14px] font-[400] leading-5 text-s-ink-2">
             {hasFee ? t("noRefundFee") : t("noRefundFree")}
           </p>
         )}
@@ -139,13 +139,13 @@ export default function CancelBookingSheet({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={booking.salon.cover_photo_url} alt="" className="h-11 w-11 shrink-0 rounded-[12px] object-cover" />
           ) : (
-            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-s-bg-sunken font-heading text-base font-semibold text-s-ink">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-s-bg-sunken font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
               {booking.salon?.name?.charAt(0) ?? "?"}
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <div className="truncate font-heading text-[15px] font-semibold text-s-ink">{booking.salon?.name ?? "-"}</div>
-            <div className="truncate text-[13px] text-s-ink-2">
+            <div className="truncate font-heading text-[14px] font-[600] leading-5 text-s-ink">{booking.salon?.name ?? "-"}</div>
+            <div className="truncate text-[14px] font-[400] leading-5 text-s-ink-2">
               {serviceName}{serviceName && dateStr ? ", " : ""}{dateStr}
             </div>
           </div>
@@ -156,7 +156,7 @@ export default function CancelBookingSheet({
           type="button"
           onClick={onConfirm}
           disabled={cancelling}
-          className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-btn border border-s-error/40 text-[15px] font-semibold text-s-error transition active:scale-[0.98] disabled:opacity-50"
+          className="mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-btn border border-s-error/40 text-[15px] font-[600] text-s-error transition active:scale-[0.98] disabled:opacity-50"
         >
           {cancelling && <Spinner size="sm" />}
           {t("confirmCancelBtn")}
@@ -165,7 +165,7 @@ export default function CancelBookingSheet({
           type="button"
           onClick={() => onOpenChange(false)}
           disabled={cancelling}
-          className="mt-3 flex h-[52px] w-full items-center justify-center rounded-btn border border-s-border text-[15px] font-semibold text-s-ink transition active:scale-[0.98] disabled:opacity-50"
+          className="mt-3 flex h-[52px] w-full items-center justify-center rounded-btn border border-s-border text-[15px] font-[600] text-s-ink transition active:scale-[0.98] disabled:opacity-50"
         >
           {t("keepBtn")}
         </button>

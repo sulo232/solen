@@ -70,7 +70,7 @@ export default function NotificationCenter({ salonId }: NotificationCenterProps)
       <button
         onClick={() => { setOpen((o) => !o); if (!open) fetchEvents(); }}
         aria-label={t("notifications")}
-        className="relative w-8 h-8 rounded-pill flex items-center justify-center hover:bg-s-bg-sunken:bg-white/[0.06] transition-colors"
+        className="relative w-11 h-11 shrink-0 rounded-pill flex items-center justify-center hover:bg-s-bg-sunken:bg-white/[0.06] transition-colors"
       >
         <Bell size={16} strokeWidth={1.9} className="text-s-ink-2" />
       </button>

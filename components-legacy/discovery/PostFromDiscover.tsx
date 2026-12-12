@@ -179,7 +179,7 @@ export default function PostFromDiscover({ isAuthenticated, onAuthRequired }: Po
             aria-label={t.newPost}
           >
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-heading text-s-ink">{t.newPost}</h2>
+              <h2 className="text-[16px] font-[500] leading-[22px] font-heading text-s-ink">{t.newPost}</h2>
               <button onClick={() => setOpen(false)} className="text-s-ink/30" aria-label="Close">
                 <X size={20} strokeWidth={2.2} />
               </button>
@@ -196,14 +196,14 @@ export default function PostFromDiscover({ isAuthenticated, onAuthRequired }: Po
                   <button
                     aria-pressed={mode === "photo"}
                     onClick={() => setMode("photo")}
-                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-btn text-[12px] font-heading transition-colors duration-150 ${mode === "photo" ? "bg-s-bg-sunken text-s-ink font-semibold" : "bg-s-ink/5 text-s-ink-2"}`}
+                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-btn text-[13px] font-[600] leading-[18px] font-heading transition-colors duration-150 ${mode === "photo" ? "bg-s-bg-sunken text-s-ink " : "bg-s-ink/5 text-s-ink-2"}`}
                   >
                     <Upload size={14} strokeWidth={1.6} /> {t.photo}
                   </button>
                   <button
                     aria-pressed={mode === "tiktok"}
                     onClick={() => setMode("tiktok")}
-                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-btn text-[12px] font-heading transition-colors duration-150 ${mode === "tiktok" ? "bg-s-bg-sunken text-s-ink font-semibold" : "bg-s-ink/5 text-s-ink-2"}`}
+                    className={`flex-1 flex items-center justify-center gap-2 py-2 rounded-btn text-[13px] font-[600] leading-[18px] font-heading transition-colors duration-150 ${mode === "tiktok" ? "bg-s-bg-sunken text-s-ink " : "bg-s-ink/5 text-s-ink-2"}`}
                   >
                     <LinkIcon size={14} strokeWidth={1.6} /> {t.tiktok}
                   </button>
@@ -215,7 +215,7 @@ export default function PostFromDiscover({ isAuthenticated, onAuthRequired }: Po
                     value={tiktokUrl}
                     onChange={(e) => setTiktokUrl(e.target.value)}
                     placeholder="https://www.tiktok.com/@user/video/..."
-                    className="w-full px-3 py-2.5 text-sm text-s-ink placeholder:text-s-ink/30" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+                    className="w-full px-3 py-2.5 text-[14px] font-[400] leading-5 text-s-ink placeholder:text-s-ink/30" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
                   />
                 )}
 
@@ -224,7 +224,7 @@ export default function PostFromDiscover({ isAuthenticated, onAuthRequired }: Po
                     <input ref={fileRef} type="file" accept="image/*" className="hidden" aria-label={t.uploadPhoto} />
                     <button
                       onClick={() => fileRef.current?.click()}
-                      className="w-full py-8 rounded-btn border-2 border-dashed border-s-border text-sm text-s-ink/40 hover:border-s-ink/30 transition-colors"
+                      className="w-full py-8 rounded-btn border-2 border-dashed border-s-border text-[14px] font-[400] leading-5 text-s-ink/40 hover:border-s-ink/30 transition-colors"
                     >
                       {t.uploadPhoto}
                     </button>
@@ -233,13 +233,13 @@ export default function PostFromDiscover({ isAuthenticated, onAuthRequired }: Po
 
                 {/* Category */}
                 <div>
-                  <label className="text-xs font-medium text-s-ink-2 mb-1 block">{t.categoryLabel}</label>
+                  <label className="text-[14px] font-[500] leading-5 text-s-ink-2 mb-1 block">{t.categoryLabel}</label>
                   <div className="flex flex-wrap gap-1.5">
                     {CATEGORIES.map(({ key, label }) => (
                       <button
                         key={key}
                         onClick={() => setCategory(key)}
-                        className={`px-3 py-1.5 rounded-pill text-xs font-medium transition-colors ${category === key ? "bg-s-bg-sunken text-s-ink font-semibold" : "bg-s-ink/5 text-s-ink-2"}`}
+                        className={`px-3 py-1.5 rounded-pill text-[13px] font-[600] leading-[18px] transition-colors ${category === key ? "bg-s-bg-sunken text-s-ink " : "bg-s-ink/5 text-s-ink-2"}`}
                       >
                         {label}
                       </button>
@@ -249,13 +249,13 @@ export default function PostFromDiscover({ isAuthenticated, onAuthRequired }: Po
 
                 {/* Gender */}
                 <div>
-                  <label className="text-xs font-medium text-s-ink-2 mb-1 block">{t.genderLabel}</label>
+                  <label className="text-[14px] font-[500] leading-5 text-s-ink-2 mb-1 block">{t.genderLabel}</label>
                   <div className="flex gap-1.5">
                     {GENDERS.map(({ key, label }) => (
                       <button
                         key={key}
                         onClick={() => setGender(key)}
-                        className={`px-3 py-1.5 rounded-pill text-xs font-medium transition-colors ${gender === key ? "bg-s-bg-sunken text-s-ink font-semibold" : "bg-s-ink/5 text-s-ink-2"}`}
+                        className={`px-3 py-1.5 rounded-pill text-[13px] font-[600] leading-[18px] transition-colors ${gender === key ? "bg-s-bg-sunken text-s-ink " : "bg-s-ink/5 text-s-ink-2"}`}
                       >
                         {label}
                       </button>
@@ -268,7 +268,7 @@ export default function PostFromDiscover({ isAuthenticated, onAuthRequired }: Po
                   value={styleName}
                   onChange={(e) => setStyleName(e.target.value)}
                   placeholder={t.styleNamePh}
-                  className="w-full px-3 py-2.5 text-sm text-s-ink placeholder:text-s-ink/30" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+                  className="w-full px-3 py-2.5 text-[14px] font-[400] leading-5 text-s-ink placeholder:text-s-ink/30" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
                 />
 
                 <textarea
@@ -276,7 +276,7 @@ export default function PostFromDiscover({ isAuthenticated, onAuthRequired }: Po
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder={t.descPh}
                   rows={2}
-                  className="w-full px-3 py-2.5 text-sm text-s-ink placeholder:text-s-ink/30 resize-none" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+                  className="w-full px-3 py-2.5 text-[14px] font-[400] leading-5 text-s-ink placeholder:text-s-ink/30 resize-none" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
                 />
 
                 <input
@@ -284,17 +284,17 @@ export default function PostFromDiscover({ isAuthenticated, onAuthRequired }: Po
                   value={tags}
                   onChange={(e) => setTags(e.target.value)}
                   placeholder={t.tagsPh}
-                  className="w-full px-3 py-2.5 text-sm text-s-ink placeholder:text-s-ink/30" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+                  className="w-full px-3 py-2.5 text-[14px] font-[400] leading-5 text-s-ink placeholder:text-s-ink/30" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
                 />
 
                 <ToSCheckbox checked={tosAccepted} onChange={setTosAccepted} />
 
-                {error && <p className="text-xs text-s-error">{error}</p>}
+                {error && <p className="text-[14px] font-[400] leading-5 text-s-error">{error}</p>}
 
                 <button
                   onClick={handlePost}
                   disabled={posting || !tosAccepted}
-                  className="w-full py-3 rounded-pill bg-s-ink hover:brightness-[1.06] text-white font-medium text-sm disabled:opacity-40 transition-[transform,filter] duration-150 shadow-elevation-2 flex items-center justify-center gap-2"
+                  className="w-full py-3 rounded-pill bg-s-ink hover:brightness-[1.06] text-white text-[15px] font-[600] disabled:opacity-40 transition-[transform,filter] duration-150 shadow-elevation-2 flex items-center justify-center gap-2"
                 >
                   {posting && <Loader2 size={14} strokeWidth={1.6} className="animate-spin" />}
                   {t.post}

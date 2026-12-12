@@ -48,21 +48,21 @@ export default function PartnerPage() {
                 0.08em, the locked Eyebrow value in LOCKFILE §2. Same edit on the 7
                 section eyebrows below. Source strings are already sentence case in
                 all four locales, so no i18n change was needed. */}
-            <p className="text-[12px] md:text-[12px] font-body font-bold tracking-[0.08em] text-s-ink-2 mb-3">
+            <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2 mb-3">
               {t("for_owners")}
             </p>
-            <h1 className="font-heading text-[clamp(26px,7vw,30px)] md:text-[46px] font-semibold text-s-ink mb-4 leading-[1.0] tracking-[-0.03em]">
+            <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-4">
               {t("hero_title_1")}{" "}
               <span className="text-s-ink">{t("hero_title_accent")}</span>
               <br />{t("hero_title_2")}
             </h1>
-            <p className="text-lg font-body font-normal text-s-ink-2 max-w-lg mb-8">
+            <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2 max-w-lg mb-8">
               {t("hero_subtitle")}
             </p>
             <div id="contact" className="scroll-mt-24">
               <PartnerSignupForm />
             </div>
-            <p className="text-[12px] md:text-[12px] font-body font-bold uppercase tracking-[0.16em] text-s-ink-2 mt-3">
+            <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2 mt-3">
               {t("hero_subtext")}
             </p>
           </div>
@@ -76,7 +76,7 @@ export default function PartnerPage() {
                 alt={t("alt_dashboard")}
                 width={600}
                 height={400}
-                className="rounded-[12px] shadow-elevation-3"
+                className="rounded-[12px]"
                 priority
               />
               {/* Phone mockup — overlapping bottom-right */}
@@ -86,7 +86,7 @@ export default function PartnerPage() {
                   alt={t("alt_profile")}
                   width={180}
                   height={360}
-                  className="rounded-[12px] border-4 border-white shadow-elevation-3"
+                  className="rounded-[12px] border-4 border-white"
                 />
               </div>
             </div>
@@ -99,10 +99,10 @@ export default function PartnerPage() {
       {/* Features */}
       <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16">
         <div className="text-center mb-10">
-          <p className="text-[12px] md:text-[12px] font-body font-bold tracking-[0.08em] text-s-ink-2 mb-2">
+          <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2 mb-2">
             {t("section_features")}
           </p>
-          <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink mb-3">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
             {t("features_title")}
           </h2>
           <p className="text-s-ink-2 font-body font-normal">
@@ -111,9 +111,9 @@ export default function PartnerPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {FEATURES.map((f, i) => (
-            <div key={i} className="relative p-5 rounded-[14px] bg-s-bg-sunken border border-s-border hover:shadow-elevation-1 transition-[border-color,box-shadow] duration-200">
+            <div key={i} className="relative p-5 rounded-[14px] bg-s-bg-sunken border border-s-border transition-[border-color,box-shadow] duration-200">
               {!f.live && (
-                <span className="absolute top-3 right-3 text-[12px] font-heading uppercase tracking-[.06em] px-2 py-0.5 rounded-pill bg-s-ink text-white">
+                <span className="absolute top-3 right-3 text-[13px] font-[600] leading-[18px] px-2 py-0.5 rounded-pill bg-s-ink text-white">
                   {t("coming_soon")}
                 </span>
               )}
@@ -121,7 +121,7 @@ export default function PartnerPage() {
                 <f.icon className="w-5 h-5 text-s-ink" />
               </div>
               <h3 className="font-heading text-sm text-s-ink mb-1">{t(f.title as any)}</h3>
-              <p className="text-xs font-body font-normal text-s-ink-2 leading-relaxed">{t(f.desc as any)}</p>
+              <p className="text-[14px] font-body font-normal text-s-ink-2 leading-5">{t(f.desc as any)}</p>
             </div>
           ))}
         </div>
@@ -131,10 +131,10 @@ export default function PartnerPage() {
       <div className="py-16 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
-            <p className="text-[12px] md:text-[12px] font-body font-bold tracking-[0.08em] text-s-ink-2 mb-2">
+            <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2 mb-2">
               {t("section_categories")}
             </p>
-            <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink mb-3">
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
               {t("cat_title")}
             </h2>
             <p className="text-s-ink-2 font-body font-normal">
@@ -150,10 +150,10 @@ export default function PartnerPage() {
               { icon: Star, key: "cat_makeup" },
               { icon: Droplets, key: "cat_waxing" },
             ].map((cat) => (
-              <div key={cat.key} className="p-5 rounded-[14px] bg-white border border-s-border hover:border-s-ink hover:shadow-elevation-1 transition-[border-color,box-shadow] duration-200">
+              <div key={cat.key} className="p-5 rounded-[14px] bg-white border border-s-border hover:border-s-ink transition-[border-color,box-shadow] duration-200">
                 <cat.icon className="w-6 h-6 text-s-ink mb-3" />
                 <h3 className="font-heading text-sm text-s-ink mb-1">{t(`${cat.key}_title` as any)}</h3>
-                <p className="text-xs font-body font-normal text-s-ink-2 leading-relaxed">{t(`${cat.key}_desc` as any)}</p>
+                <p className="text-[14px] font-body font-normal text-s-ink-2 leading-5">{t(`${cat.key}_desc` as any)}</p>
               </div>
             ))}
           </div>
@@ -164,10 +164,10 @@ export default function PartnerPage() {
       <div className="py-16 bg-s-bg-sunken">
         <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-12">
-            <p className="text-[12px] md:text-[12px] font-body font-bold tracking-[0.08em] text-s-ink-2 mb-2">
+            <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2 mb-2">
               {t("section_how_it_works")}
             </p>
-            <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink mb-3">
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
               {t("hiw_title")}
             </h2>
             <p className="text-s-ink-2 font-body font-normal">
@@ -188,18 +188,18 @@ export default function PartnerPage() {
             {/* Step 1 */}
             <div className="relative text-center md:text-center pl-16 md:pl-0">
               {/* V3-D330 / LOCKFILE §1.5: step circles ink (accent forbidden on step circles, supersedes V3-D319). */}
-              <div className="w-12 h-12 rounded-pill bg-s-ink text-white font-heading text-lg flex items-center justify-center mx-auto md:mx-auto absolute md:relative left-0 md:left-auto top-0 md:top-auto mb-4">
+              <div className="w-12 h-12 rounded-pill bg-s-ink text-white font-heading text-[16px] font-[500] leading-[22px] flex items-center justify-center mx-auto md:mx-auto absolute md:relative left-0 md:left-auto top-0 md:top-auto mb-4">
                 1
               </div>
               <div className="mt-2 md:mt-4">
                 <UserPlus className="w-6 h-6 text-s-ink mx-auto mb-2 hidden md:block" />
-                <h3 className="font-heading text-base text-s-ink mb-1">
+                <h3 className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink mb-1">
                   {t("hiw_step1_title")}
                 </h3>
-                <p className="text-sm text-s-ink-2 mb-2">
+                <p className="text-[14px] leading-5 text-s-ink-2 mb-2">
                   {t("hiw_step1_desc")}
                 </p>
-                <span className="inline-block text-[12px] font-heading uppercase tracking-[.12em] text-s-ink-2 px-3 py-1.5 rounded-pill bg-s-bg-sunken">
+                <span className="inline-block text-[13px] font-[600] leading-[18px] text-s-ink-2 px-3 py-1.5 rounded-pill bg-s-bg-sunken">
                   {t("hiw_step1_time")}
                 </span>
               </div>
@@ -208,18 +208,18 @@ export default function PartnerPage() {
             {/* Step 2 */}
             <div className="relative text-center md:text-center pl-16 md:pl-0">
               {/* V3-D330 / LOCKFILE §1.5: step circles ink (accent forbidden on step circles, supersedes V3-D319). */}
-              <div className="w-12 h-12 rounded-pill bg-s-ink text-white font-heading text-lg flex items-center justify-center mx-auto md:mx-auto absolute md:relative left-0 md:left-auto top-0 md:top-auto mb-4">
+              <div className="w-12 h-12 rounded-pill bg-s-ink text-white font-heading text-[16px] font-[500] leading-[22px] flex items-center justify-center mx-auto md:mx-auto absolute md:relative left-0 md:left-auto top-0 md:top-auto mb-4">
                 2
               </div>
               <div className="mt-2 md:mt-4">
                 <Settings className="w-6 h-6 text-s-ink mx-auto mb-2 hidden md:block" />
-                <h3 className="font-heading text-base text-s-ink mb-1">
+                <h3 className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink mb-1">
                   {t("hiw_step2_title")}
                 </h3>
-                <p className="text-sm text-s-ink-2 mb-2">
+                <p className="text-[14px] leading-5 text-s-ink-2 mb-2">
                   {t("hiw_step2_desc")}
                 </p>
-                <span className="inline-block text-[12px] font-heading uppercase tracking-[.12em] text-s-ink-2 px-3 py-1.5 rounded-pill bg-s-bg-sunken">
+                <span className="inline-block text-[13px] font-[600] leading-[18px] text-s-ink-2 px-3 py-1.5 rounded-pill bg-s-bg-sunken">
                   {t("hiw_step2_time")}
                 </span>
               </div>
@@ -228,18 +228,18 @@ export default function PartnerPage() {
             {/* Step 3 */}
             <div className="relative text-center md:text-center pl-16 md:pl-0">
               {/* V3-D330 / LOCKFILE §1.5: step circles ink (accent forbidden on step circles, supersedes V3-D319). */}
-              <div className="w-12 h-12 rounded-pill bg-s-ink text-white font-heading text-lg flex items-center justify-center mx-auto md:mx-auto absolute md:relative left-0 md:left-auto top-0 md:top-auto mb-4">
+              <div className="w-12 h-12 rounded-pill bg-s-ink text-white font-heading text-[16px] font-[500] leading-[22px] flex items-center justify-center mx-auto md:mx-auto absolute md:relative left-0 md:left-auto top-0 md:top-auto mb-4">
                 3
               </div>
               <div className="mt-2 md:mt-4">
                 <Rocket className="w-6 h-6 text-s-ink mx-auto mb-2 hidden md:block" />
-                <h3 className="font-heading text-base text-s-ink mb-1">
+                <h3 className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink mb-1">
                   {t("hiw_step3_title")}
                 </h3>
-                <p className="text-sm text-s-ink-2 mb-2">
+                <p className="text-[14px] leading-5 text-s-ink-2 mb-2">
                   {t("hiw_step3_desc")}
                 </p>
-                <span className="inline-block text-[12px] font-heading uppercase tracking-[.12em] text-s-success px-3 py-1.5 rounded-pill bg-s-success-bg">
+                <span className="inline-block text-[13px] font-[600] leading-[18px] text-s-success px-3 py-1.5 rounded-pill bg-s-success-bg">
                   {t("hiw_step3_time")}
                 </span>
               </div>
@@ -252,10 +252,10 @@ export default function PartnerPage() {
       <div className="py-16 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-10">
-            <p className="text-[12px] md:text-[12px] font-body font-bold tracking-[0.08em] text-s-ink-2 mb-2">
+            <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2 mb-2">
               {t("section_testimonials")}
             </p>
-            <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink mb-3">
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
               {t("social_title")}
             </h2>
             <p className="text-s-ink-2 font-body font-normal">
@@ -273,7 +273,7 @@ export default function PartnerPage() {
             ].map((badge) => (
               <div key={badge.key} className="flex flex-col items-center text-center p-4 bg-s-bg-sunken rounded-[14px] border border-s-border">
                 <badge.icon className="w-6 h-6 text-s-ink mb-2" />
-                <span className="text-xs font-heading text-s-ink">{t(badge.key as any)}</span>
+                <span className="text-[14px] font-[500] leading-5 font-body text-s-ink">{t(badge.key as any)}</span>
               </div>
             ))}
           </div>
@@ -287,10 +287,10 @@ export default function PartnerPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           {/* Section header */}
           <div className="text-center mb-12">
-            <p className="text-[12px] md:text-[12px] font-body font-bold tracking-[0.08em] text-s-ink-2 mb-2">
+            <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2 mb-2">
               {t("section_pricing")}
             </p>
-            <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink mb-3">
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
               {t("pricing_title")}
             </h2>
             <p className="text-s-ink-2 font-body font-normal max-w-2xl mx-auto">
@@ -300,21 +300,21 @@ export default function PartnerPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
             {/* Left — Pricing Card */}
-            <div className="bg-white border border-s-border rounded-[18px] p-8 relative overflow-hidden shadow-elevation-2">
+            <div className="bg-white border border-s-border rounded-[18px] p-8 relative overflow-hidden">
               {/* Badge */}
-              <div className="absolute top-4 right-4 bg-s-ink text-white text-[12px] font-heading uppercase tracking-[.14em] px-3 py-1.5 rounded-pill">
+              <div className="absolute top-4 right-4 bg-s-ink text-white text-[13px] font-[600] leading-[18px] px-3 py-1.5 rounded-pill">
                 {t("pricing_badge")}
               </div>
 
               {/* Price */}
-              <p className="text-sm font-body text-s-ink-2 mb-1">{t("pricing_label")}</p>
+              <p className="text-[14px] leading-5 font-body text-s-ink-2 mb-1">{t("pricing_label")}</p>
               <div className="flex items-baseline gap-2 mb-1">
-                <span className="font-heading text-4xl text-s-ink">15%</span>
-                <span className="text-s-ink-2 text-sm">{t("pricing_per_booking")}</span>
+                <span className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">15%</span>
+                <span className="text-s-ink-2 text-[14px] leading-5">{t("pricing_per_booking")}</span>
               </div>
-              <p className="text-[12px] font-body text-s-ink-2 mb-0.5">{t("pricing_intro_model")}</p>
-              <p className="text-[12px] font-body text-s-warning italic mb-5">{t("pricing_intro_qualifier")}</p>
-              <p className="text-xs text-s-ink-2 mb-6">{t("pricing_no_fixed")}</p>
+              <p className="text-[14px] leading-5 font-body text-s-ink-2 mb-0.5">{t("pricing_intro_model")}</p>
+              <p className="text-[14px] leading-5 font-body text-s-warning italic mb-5">{t("pricing_intro_qualifier")}</p>
+              <p className="text-[14px] leading-5 text-s-ink-2 mb-6">{t("pricing_no_fixed")}</p>
 
               {/* Feature checklist */}
               <ul className="space-y-3">
@@ -338,7 +338,7 @@ export default function PartnerPage() {
 
             {/* Right — Competitor Comparison Chart */}
             <div className="bg-s-bg-sunken rounded-[16px] p-8">
-              <h3 className="font-heading text-lg text-s-ink mb-6">
+              <h3 className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink mb-6">
                 {t("compare_title")}
               </h3>
 
@@ -347,8 +347,8 @@ export default function PartnerPage() {
                 {/* Solen */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-body font-semibold text-s-ink">solen.ch</span>
-                    <span className="text-sm font-body font-bold text-s-ink">15%</span>
+                    <span className="text-[14px] leading-5 font-body font-[600] text-s-ink">solen.ch</span>
+                    <span className="text-[14px] leading-5 font-body font-[600] text-s-ink">15%</span>
                   </div>
                   <div className="h-8 w-full bg-white border border-s-border rounded-btn overflow-hidden">
                     <div
@@ -361,8 +361,8 @@ export default function PartnerPage() {
                 {/* Treatwell */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-body text-s-ink-2">{t("compare_treatwell")}</span>
-                    <span className="text-sm font-body font-bold text-s-ink-2">~30%</span>
+                    <span className="text-[14px] leading-5 font-body text-s-ink-2">{t("compare_treatwell")}</span>
+                    <span className="text-[14px] leading-5 font-body font-[600] text-s-ink-2">~30%</span>
                   </div>
                   {/* V3-D315 (W9 follow-up): swap opacity-modifier-on-ink-2 → discrete chart-grey token per LOCKFILE §1 chart-grey scale */}
                   <div className="h-8 w-full bg-white border border-s-border rounded-btn overflow-hidden">
@@ -376,8 +376,8 @@ export default function PartnerPage() {
                 {/* Others */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-body text-s-ink-2">{t("compare_others")}</span>
-                    <span className="text-sm font-body font-bold text-s-ink-2">15–25%</span>
+                    <span className="text-[14px] leading-5 font-body text-s-ink-2">{t("compare_others")}</span>
+                    <span className="text-[14px] leading-5 font-body font-[600] text-s-ink-2">15–25%</span>
                   </div>
                   <div className="h-8 w-full bg-white border border-s-border rounded-btn overflow-hidden">
                     <div
@@ -390,7 +390,7 @@ export default function PartnerPage() {
 
               {/* Savings callout */}
               <div className="mt-8 p-4 rounded-[12px] border border-s-success/20 bg-s-success-bg">
-                <p className="text-sm font-body text-s-success">
+                <p className="text-[14px] leading-5 font-body text-s-success">
                   <span className="font-heading">{t("compare_savings_bold")}</span>{" "}
                   {t("compare_savings_text")}
                 </p>
@@ -404,10 +404,10 @@ export default function PartnerPage() {
       <div className="py-16 bg-s-bg-sunken">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="text-center mb-8">
-            <p className="text-[12px] md:text-[12px] font-body font-bold tracking-[0.08em] text-s-ink-2 mb-2">
+            <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2 mb-2">
               {t("section_faq")}
             </p>
-            <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink mb-3">
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
               {t("faq_title")}
             </h2>
             <p className="text-s-ink-2 font-body font-normal">
@@ -423,8 +423,8 @@ export default function PartnerPage() {
                 onClick={() => setExpandedFaq(expandedFaq === i ? null : i)}
                 className={`snap-start shrink-0 w-72 sm:w-80 text-left rounded-[16px] border transition-[border-color,box-shadow] duration-300 ${
                   expandedFaq === i
-                    ? "bg-white border-s-ink shadow-elevation-2"
-                    : "bg-white border-s-border shadow-elevation-1 hover:shadow-elevation-2 hover:border-s-ink"
+                    ? "bg-white border-s-ink"
+                    : "bg-white border-s-border hover:border-s-ink"
                 }`}
               >
                 <div className="p-6">
@@ -455,7 +455,7 @@ export default function PartnerPage() {
                       className="overflow-hidden transition-opacity duration-[280ms] ease-glide"
                       style={{ opacity: expandedFaq === i ? 1 : 0 }}
                     >
-                      <p className="mt-4 text-sm text-s-ink-2 leading-relaxed">
+                      <p className="mt-4 text-[14px] text-s-ink-2 leading-5">
                         {t(`${key}_a` as any)}
                       </p>
                     </div>
@@ -471,7 +471,7 @@ export default function PartnerPage() {
       <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-s-border shadow-elevation-1 p-3 flex justify-center z-50">
         <a
           href="#contact"
-          className="bg-s-ink text-white font-heading text-sm px-7 py-3 rounded-btn hover:brightness-[1.06] active:scale-[0.97] transition-[transform,filter] duration-150"
+          className="bg-s-ink text-white font-heading text-[15px] font-[600] px-7 py-3 rounded-btn hover:brightness-[1.06] active:scale-[0.97] transition-[transform,filter] duration-150"
         >
           {t("sticky_cta")}
         </a>
@@ -499,10 +499,10 @@ export default function PartnerPage() {
       {/* CTA */}
       <div className="py-20 bg-s-bg-sunken">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <p className="text-[12px] md:text-[12px] font-body font-bold tracking-[0.08em] text-s-ink-2 mb-2">
+          <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2 mb-2">
             {t("section_start")}
           </p>
-          <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink mb-3">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
             {t("cta_title")}
           </h2>
           <p className="text-s-ink-2 mb-8">
@@ -517,7 +517,7 @@ export default function PartnerPage() {
             </a>
             <a
               href={`mailto:info@solen.ch?subject=${encodeURIComponent(t("cta_consult_subject"))}`}
-              className="text-xs font-heading text-s-ink hover:text-s-ink-2 transition-colors underline underline-offset-4"
+              className="text-[14px] font-[500] leading-5 font-body text-s-ink hover:text-s-ink-2 transition-colors underline underline-offset-4"
             >
               {t("cta_consult")}
             </a>

@@ -35,12 +35,11 @@ function initials(name: string): string {
 export type AvatarSize = "xs" | "sm" | "md" | "lg";
 
 const SIZE_PX: Record<AvatarSize, number> = { xs: 28, sm: 36, md: 44, lg: 56 };
-const FONT_CLS: Record<AvatarSize, string> = {
-  xs: "text-[12px]",
-  sm: "text-[13px]",
-  md: "text-[15px]",
-  lg: "text-[18px]",
-};
+// Initials use the §T table: 13/600 small, 16/500 medium, 20/700 large.
+const INITIALS_SMALL = "text-[13px] font-[600] leading-none";
+const INITIALS_MEDIUM = "text-[16px] font-[500] leading-none";
+const INITIALS_LARGE = "text-[20px] font-[700] leading-none";
+const initialsCls = (px: number) => (px <= 36 ? INITIALS_SMALL : px <= 48 ? INITIALS_MEDIUM : INITIALS_LARGE);
 
 export interface AvatarProps {
   /** Photo URL. Falls back to initials when null/empty. */
@@ -84,13 +83,12 @@ export function Avatar({ src, name, size = "md", badge, opticalOvershoot, classN
       ) : (
         <span
           className={cn(
-            "grid h-full w-full place-items-center rounded-full font-heading font-semibold",
-            typeof size !== "number" ? FONT_CLS[size] : undefined,
+            "grid h-full w-full place-items-center rounded-full font-heading",
+            initialsCls(rawPx),
           )}
           style={{
             background: bg,
             color: fg,
-            fontSize: typeof size === "number" ? Math.round(px * 0.4) : undefined,
           }}
           aria-label={name}
         >
@@ -98,7 +96,7 @@ export function Avatar({ src, name, size = "md", badge, opticalOvershoot, classN
         </span>
       )}
       {badge && (
-        <span className="absolute -bottom-1 left-1/2 inline-flex -translate-x-1/2 items-center gap-[2px] whitespace-nowrap rounded-full border border-s-border bg-white px-1.5 py-px text-[12px] font-bold leading-none shadow-elevation-1">
+        <span className="absolute -bottom-1 left-1/2 inline-flex -translate-x-1/2 items-center gap-[2px] whitespace-nowrap rounded-full border border-s-border bg-white px-1.5 py-px text-[13px] font-[600] leading-none shadow-elevation-1">
           <Star size={9} stroke="none" aria-hidden className="fill-s-star" />
           {badge.rating.toFixed(1)}
         </span>

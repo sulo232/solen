@@ -1,7 +1,8 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 import { NextRequest, NextResponse } from "next/server";
-import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/supabase";
+import { createAdminSupabaseClient } from "@/lib/supabase";
+import { requireAuth, requireSalonAccess } from "@/lib/auth/require";
 import { checkFeatureEnabled, checkUserBanned } from "@/lib/feature-flags";
 import { applyRateLimit, generalLimiter, getClientIp } from "@/lib/ratelimit";
 import { validateBody, walkinUpdateSchema } from "@/lib/validations";
@@ -10,6 +11,7 @@ import { calculateNoShowFee } from "@/lib/cancellation-policy";
 import { notifyNoShowFee } from "@/lib/bookings/notify-no-show-fee";
 import type { Database } from "@/lib/database.types";
 import { verifyTrackingToken } from "@/lib/walkin/authz";
+import { releaseChairSlots } from "@/lib/walkin/chair-slots";
 import { sendSMS } from "@/lib/sms";
 import { barberYoureNextSMS, type EmailLocale } from "@/lib/email";
 import { localizedField } from "@/lib/i18n/localized-field";
@@ -19,9 +21,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const disabled = await checkFeatureEnabled("barber_features");
   if (disabled) return disabled;
 
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const auth = await requireAuth();
+  if (auth instanceof NextResponse) return auth;
+  const { user } = auth;
 
   const banned = await checkUserBanned(user.id);
   if (banned) return banned;
@@ -41,15 +43,10 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     .from("barber_walkin_queue").select("*").eq("id", id).single();
   if (!entry) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  // Verify salon ownership or staff
-  const { data: salon } = await admin
-    .from("salons").select("owner_id").eq("id", entry.salon_id).single();
-  const { data: staffMember } = await admin
-    .from("staff_members").select("id").eq("salon_id", entry.salon_id)
-    .eq("user_id", user.id).maybeSingle();
-  if (salon?.owner_id !== user.id && !staffMember) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
+  // Owner, platform admin, or an ACTIVE staff member with the calendar area. This route captures
+  // card holds and no-show fees, so a deactivated or calendar-less staff row must not pass.
+  const access = await requireSalonAccess(entry.salon_id, "calendar", auth);
+  if (access instanceof NextResponse) return access;
 
   // A caller-supplied assigned_barber_id must belong to THIS salon, otherwise a poisoned id
   // could reassign the entry to (and later mutate) another salon's staff row.
@@ -116,19 +113,30 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   // this block was written at all. It is deliberately best-effort and never fails the request: the
   // queue transition above is the source of truth and has already been claimed.
   const chairStaffId = (update.assigned_barber_id as string | undefined) ?? entry.assigned_barber_id;
+  // service_id is nullable on a queue entry, so the duration lookup is conditional and the
+  // fallback is a plain 30 minutes. Blocking the wrong LENGTH is recoverable in a tap; not
+  // blocking at all is the bug being fixed.
+  const chairMinutes = async () => {
+    const { data: svc } = entry.service_id
+      ? await admin.from("services").select("duration_minutes").eq("id", entry.service_id).maybeSingle()
+      : { data: null };
+    return svc?.duration_minutes ?? 30;
+  };
   if (chairStaffId) {
     try {
+      // Blocks exist only for an entry that was in_chair, and they sit on the stylist it was
+      // assigned to BEFORE this request (a reassignment or an end-with-new-stylist body names a
+      // different one in chairStaffId). Moving chairs, or tapping in_chair again, restarts the
+      // window below, so the old window is released first or it would stay blocked forever.
+      const blockedBy = entry.status === "in_chair" && entry.started_at && entry.assigned_barber_id
+        ? { salonId: entry.salon_id, staffId: entry.assigned_barber_id, entryId: id,
+            startedAt: entry.started_at, minutes: await chairMinutes() }
+        : null;
       if (validated.status === "in_chair") {
-        // service_id is nullable on a queue entry, so the duration lookup is conditional and the
-        // fallback is a plain 30 minutes. Blocking the wrong LENGTH is recoverable in a tap; not
-        // blocking at all is the bug being fixed.
-        const { data: svc } = entry.service_id
-          ? await admin
-              .from("services").select("duration_minutes").eq("id", entry.service_id).maybeSingle()
-          : { data: null };
-        const minutes = svc?.duration_minutes ?? 30;
-        const from = new Date();
-        const to = new Date(from.getTime() + minutes * 60_000);
+        if (blockedBy) await releaseChairSlots(admin, blockedBy);
+        // Same instant as started_at, so the release window on "completed" covers exactly these rows.
+        const from = new Date(update.started_at as string);
+        const to = new Date(from.getTime() + (await chairMinutes()) * 60_000);
         // ONE ROW AT A TIME, each with its own compare-and-set, and a conflict on one row skipped
         // rather than losing the batch. Measured the first time this ran against the live database:
         // the whole window update was refused with 23P01, because `prevent_double_booking` covers
@@ -166,16 +174,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         if ((candidates?.length ?? 0) && !blocked) {
           console.error("[walkin-queue] every overlapping slot refused the block for staff", chairStaffId);
         }
-      } else if (["completed", "no_show", "cancelled"].includes(validated.status)) {
-        const { error: freeErr } = await admin
-          .from("availability_slots")
-          .update({ status: "available", block_reason: null })
-          .eq("salon_id", entry.salon_id)
-          .eq("staff_member_id", chairStaffId)
-          .eq("status", "blocked")
-          .eq("block_reason", "system")
-          .gt("ends_at", new Date().toISOString());
-        if (freeErr) console.error("[walkin-queue] could not release the chair's online slots:", freeErr);
+      } else if (blockedBy) {
+        // Leaving the chair for any status (ended, or sent back to waiting): reopen only what THIS
+        // entry blocked: its exact window (started_at for the service length), minus anything
+        // another in_chair walk-in of the stylist still needs, and never for a deactivated stylist
+        // (see lib/walkin/chair-slots.ts for the limit). A walk-in that never reached the chair has
+        // no started_at and blocked nothing.
+        await releaseChairSlots(admin, blockedBy);
       }
     } catch (err) {
       console.error("[walkin-queue] chair and slot sync failed:", err);

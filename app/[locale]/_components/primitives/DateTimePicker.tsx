@@ -44,6 +44,9 @@ import { Sheet, SheetHeader, SheetBody } from "./Sheet";
 export type TimeSlot = {
   /** ISO time string e.g. "14:30" or full ISO datetime — caller defines format. */
   time: string;
+  /** Optional distinct selection identity and display label for repeated local times. */
+  id?: string;
+  label?: string;
   available: boolean;
   /** Optional reason shown on hover when unavailable (e.g. "bereits gebucht"). */
   unavailableReason?: string;
@@ -254,7 +257,7 @@ export function DateTimePicker({
    ================================================================================ */
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
-  return <h3 className="font-heading text-lg font-bold text-s-ink mb-3">{children}</h3>;
+  return <h3 className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink mb-3">{children}</h3>;
 }
 
 /* ================================================================================
@@ -311,7 +314,7 @@ function DayStrip({
             onClick={() => onChange(d)}
             className={cn(
               "shrink-0 w-[72px] rounded-2xl border py-3 flex flex-col items-center gap-0.5",
-              "transition-[colors,transform] duration-150 ease-snap active:scale-[0.98] active:duration-[80ms] active:ease-glide",
+              "transition-[background-color,border-color,color,transform] duration-200 ease-glide active:scale-[0.98] active:duration-[80ms] active:ease-glide",
               selected
                 ? selectedTone === "accent"
                   ? "bg-s-accent border-s-accent text-white"
@@ -321,9 +324,9 @@ function DayStrip({
                   : "border-s-border bg-s-bg-base text-s-ink hover:border-s-ink/30",
             )}
           >
-            <span className="text-[12px] font-medium capitalize">{fmt(d, { weekday: "short" })}</span>
-            <span className="text-[22px] font-bold leading-none tabular-nums">{d.day}</span>
-            <span className="text-[12px] capitalize">{fmt(d, { month: "short" })}</span>
+            <span className="text-[13px] font-[600] leading-[18px] capitalize">{fmt(d, { weekday: "short" })}</span>
+            <span className="text-[20px] font-[700] leading-none tabular-nums">{d.day}</span>
+            <span className="text-[13px] leading-[18px] capitalize">{fmt(d, { month: "short" })}</span>
           </button>
         );
       })}
@@ -335,11 +338,11 @@ function DayStrip({
         className={cn(
           "shrink-0 w-[72px] rounded-2xl border border-s-border bg-s-bg-base",
           "flex flex-col items-center justify-center gap-1 text-s-ink-2",
-          "transition-[colors,transform] duration-150 ease-snap hover:border-s-ink/30 hover:text-s-ink active:scale-[0.98] active:duration-[80ms] active:ease-glide",
+          "transition-[background-color,border-color,color,transform] duration-200 ease-glide hover:border-s-ink/30 hover:text-s-ink active:scale-[0.98] active:duration-[80ms] active:ease-glide",
         )}
       >
         <CalIcon className="h-5 w-5" strokeWidth={2} />
-        <span className="px-1 text-center text-[12px] font-medium leading-tight">{moreLabel}</span>
+        <span className="px-1 text-center text-[13px] font-[600] leading-[18px]">{moreLabel}</span>
       </button>
     </div>
   );
@@ -392,7 +395,7 @@ function SolenCalendar({ value, onChange, minValue, maxValue, isDateUnavailable,
             className={cn(
               "flex items-center justify-center w-9 h-9",
               "bg-transparent border-0 text-s-ink-2 cursor-pointer",
-              "rounded-md transition-[colors,transform] duration-150 ease-snap active:scale-[0.94] active:duration-[80ms] active:ease-glide",
+              "rounded-md transition-[background-color,border-color,color,transform] duration-200 ease-glide active:scale-[0.94] active:duration-[80ms] active:ease-glide",
               "hover:text-s-ink hover:bg-s-bg-sunken",
               "focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2",
               "data-[disabled]:opacity-30 data-[disabled]:cursor-not-allowed",
@@ -406,7 +409,7 @@ function SolenCalendar({ value, onChange, minValue, maxValue, isDateUnavailable,
             className={cn(
               "flex items-center justify-center w-9 h-9",
               "bg-transparent border-0 text-s-ink-2 cursor-pointer",
-              "rounded-md transition-[colors,transform] duration-150 ease-snap active:scale-[0.94] active:duration-[80ms] active:ease-glide",
+              "rounded-md transition-[background-color,border-color,color,transform] duration-200 ease-glide active:scale-[0.94] active:duration-[80ms] active:ease-glide",
               "hover:text-s-ink hover:bg-s-bg-sunken",
               "focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2",
               "data-[disabled]:opacity-30 data-[disabled]:cursor-not-allowed",
@@ -423,7 +426,7 @@ function SolenCalendar({ value, onChange, minValue, maxValue, isDateUnavailable,
           {(day) => (
             <CalendarHeaderCell
               className={cn(
-                "text-center font-body font-semibold text-[12px]",
+                "text-center font-body font-[600] text-[13px] leading-[18px]",
                 "text-s-ink-2",
                 "py-1.5",
               )}
@@ -515,7 +518,7 @@ function TimeSlotList({ slots, value, onChange, isLoading, isDateSelected, label
   if (isLoading) {
     return (
       <div className="flex-1 min-w-[240px] max-w-[360px] bg-s-bg-base border border-s-border rounded-[12px] p-4">
-        <div className="font-body font-semibold text-[12.5px] text-s-ink-2 mb-2">
+        <div className="font-body font-medium text-[14px] leading-5 text-s-ink-2 mb-2">
           {labels.availableTimes}
         </div>
         <div className="slot-cascade grid grid-cols-4 gap-1.5">
@@ -524,8 +527,7 @@ function TimeSlotList({ slots, value, onChange, isLoading, isDateSelected, label
               key={i}
               className={cn(
                 "rounded-full py-2.5 h-[38px]",
-                "bg-gradient-to-r from-s-bg-sunken via-s-ink/[0.08] to-s-bg-sunken",
-                "bg-[length:200%_100%] animate-shimmer",
+                "s-skeleton",
               )}
             />
           ))}
@@ -542,7 +544,7 @@ function TimeSlotList({ slots, value, onChange, isLoading, isDateSelected, label
       <div className="flex-1 min-w-[240px] max-w-[360px] bg-s-bg-base border border-s-border rounded-[12px] p-4">
         <div className="text-center py-8 px-4">
           <CalIcon className="w-12 h-12 mx-auto mb-3 text-s-ink-disabled opacity-50" strokeWidth={2} />
-          <div className="font-semibold text-s-ink text-[15px] mb-1.5">
+          <div className="font-semibold text-s-ink text-[16px] leading-[22px] mb-1.5">
             {isDateSelected ? labels.noSlots : labels.pickDay}
           </div>
           <div className="text-[14px] text-s-ink-2">
@@ -561,26 +563,26 @@ function TimeSlotList({ slots, value, onChange, isLoading, isDateSelected, label
     >
       {groups.map((group) => (
         <div key={group.label} className="mb-4 last:mb-0">
-          <div className="font-body font-semibold text-[12.5px] text-s-ink-2 mb-2">
+          <div className="font-body font-medium text-[14px] leading-5 text-s-ink-2 mb-2">
             {group.label}
           </div>
           <div className="slot-cascade grid grid-cols-4 gap-1.5">
             {group.slots.map((slot) => (
               <button
-                key={slot.time}
+                key={slot.id ?? slot.time}
                 type="button"
                 role="option"
-                aria-selected={value === slot.time}
-                aria-label={t("slotTimeAria", { time: slot.time, status: slot.available ? t("available") : t("unavailable") })}
+                aria-selected={value === (slot.id ?? slot.time)}
+                aria-label={t("slotTimeAria", { time: slot.label ?? slot.time, status: slot.available ? t("available") : t("unavailable") })}
                 disabled={!slot.available}
-                onClick={() => onChange(slot.time)}
+                onClick={() => onChange(slot.id ?? slot.time)}
                 className={cn(
                   "px-3.5 py-2.5 rounded-full",
                   "font-body font-semibold text-[14px]",
-                  "border transition-[colors,transform] duration-150 ease-snap active:scale-[0.98] active:duration-[80ms] active:ease-glide",
+                  "border transition-[background-color,border-color,color,transform] duration-200 ease-glide active:scale-[0.98] active:duration-[80ms] active:ease-glide",
                   "tabular-nums cursor-pointer",
                   "focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2",
-                  value === slot.time
+                  value === (slot.id ?? slot.time)
                     ? (selectedTone === "accent"
                         ? "bg-s-accent text-white border-s-accent hover:bg-s-accent"
                         : "bg-s-ink text-white border-s-ink hover:bg-s-ink")
@@ -589,7 +591,7 @@ function TimeSlotList({ slots, value, onChange, isLoading, isDateSelected, label
                       : "opacity-40 cursor-not-allowed bg-s-bg-base text-s-ink border-s-border",
                 )}
               >
-                {slot.time}
+                {slot.label ?? slot.time}
               </button>
             ))}
           </div>
@@ -654,7 +656,7 @@ const DEFAULT_RANGE_LABELS: DateRangeLabels = { to: "bis" };
 const RANGE_NAV_BTN = cn(
   "flex items-center justify-center w-9 h-9",
   "bg-transparent border-0 text-s-ink-2 cursor-pointer",
-  "rounded-md transition-[colors,transform] duration-150 ease-snap active:scale-[0.94] active:duration-[80ms] active:ease-glide",
+  "rounded-md transition-[background-color,border-color,color,transform] duration-200 ease-glide active:scale-[0.94] active:duration-[80ms] active:ease-glide",
   "hover:text-s-ink hover:bg-s-bg-sunken",
   "data-[disabled]:opacity-30 data-[disabled]:cursor-not-allowed",
 );
@@ -769,7 +771,7 @@ function RangeMonthGrid({ monthStart, monthOffset, dl, tz }: RangeMonthGridProps
       <CalendarGrid offset={{ months: monthOffset }} weekdayStyle="short" className="w-full border-collapse">
         <CalendarGridHeader>
           {(day) => (
-            <CalendarHeaderCell className="text-center font-body font-semibold text-[12px] text-s-ink-2 py-1.5">
+            <CalendarHeaderCell className="text-center font-body font-[600] text-[13px] leading-[18px] text-s-ink-2 py-1.5">
               {typeof day === "string" ? day.replace(/\.$/, "") : day}
             </CalendarHeaderCell>
           )}

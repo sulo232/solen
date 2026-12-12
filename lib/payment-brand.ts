@@ -15,8 +15,3 @@ export const CARD_BRAND_NAME: Record<string, string> = {
   jcb: "JCB",
   unionpay: "UnionPay",
 };
-
-export function cardBrandName(brand: string | null | undefined): string {
-  const key = brand?.toLowerCase() ?? "";
-  return CARD_BRAND_NAME[key] ?? (key ? key.charAt(0).toUpperCase() + key.slice(1) : "Karte");
-}

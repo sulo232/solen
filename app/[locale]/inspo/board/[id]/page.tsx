@@ -73,24 +73,24 @@ export default function BoardDetailPage() {
         </button>
         {board && (
           <div className="absolute inset-x-4 bottom-4 text-white">
-            <p className="font-heading text-[12px] font-semibold tracking-[0.08em] opacity-90">Kollektion</p>
+            <p className="font-heading text-[13px] font-[600] leading-[18px] opacity-90">Kollektion</p>
             {/* !text-white: a globals.css base `h1{color}` rule beats inherited text-white (same specificity quirk as the search input) */}
-            <h1 className="font-heading text-[26px] font-bold leading-tight tracking-[-0.02em] !text-white">{localName}</h1>
+            <h1 className="font-heading text-[30px] font-[700] leading-9 tracking-[-0.02em] !text-white">{localName}</h1>
           </div>
         )}
       </div>
 
       <div className="mx-auto max-w-7xl px-4">
         {board?.description && (
-          <p className="py-3 text-[14px] leading-relaxed text-s-ink-2">{board.description}</p>
+          <p className="py-3 text-[14px] leading-5 text-s-ink-2">{board.description}</p>
         )}
 
         {loading ? (
           <div className="pt-3"><DiscoveryGridSkeleton /></div>
         ) : error ? (
-          <p className="py-16 text-center text-[15px] text-s-ink-2">Kollektion nicht gefunden.</p>
+          <p className="py-16 text-center text-[14px] leading-5 text-s-ink-2">Kollektion nicht gefunden.</p>
         ) : items.length === 0 ? (
-          <p className="py-16 text-center text-[15px] text-s-ink-2">Noch keine Looks in dieser Kollektion.</p>
+          <p className="py-16 text-center text-[14px] leading-5 text-s-ink-2">Noch keine Looks in dieser Kollektion.</p>
         ) : (
           <div className="-mx-4 px-1.5">
             <MasonryGrid

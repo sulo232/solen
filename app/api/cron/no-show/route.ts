@@ -31,7 +31,7 @@ export async function GET(req: NextRequest) {
   // re-run never re-targets an already-handled booking (idempotency, SP-AC §B3).
   // payment_intent_id is the LIVE column (the old `stripe_payment_intent_id` select
   // was a drift bug — that column does not exist — so the fee step never fired).
-  const { data: overdues } = await admin
+  const { data: overdues, error: readError } = await admin
     .from("bookings")
     .select("id, user_id, salon_id, payment_intent_id, paid_amount, price_paid, stripe_customer_id, stripe_payment_method_id, fee_charge_status, policy_snapshot, status, starts_at, guest_email, salons(name, no_show_fee_type, no_show_fee_value), services(name_de, name_en, name_fr, name_it), profiles(locale)")
     .eq("status", "confirmed")
@@ -39,6 +39,8 @@ export async function GET(req: NextRequest) {
     .gt("ends_at", sevenDaysAgo)
     .is("fee_charge_status", null)
     .limit(50);
+  // A failed read must turn the run red, not report a green processed:0.
+  if (readError) return { processed: 0, errors: [`booking read failed: ${readError.message}`] };
 
   let processed = 0;
   let charged = 0;
@@ -164,9 +166,16 @@ export async function GET(req: NextRequest) {
     // 3. Increment customer no_show_count. profiles.id is non-null but booking.user_id is
     // string | null (guest bookings); the cast preserves the exact runtime value (including
     // null, which still IS-NULL matches nothing on profiles.id), type-only narrowing cast.
-    const { data: profile } = await admin.from("profiles").select("no_show_count").eq("id", booking.user_id as string).single();
-    const newCount = (profile?.no_show_count ?? 0) + 1;
-    await admin.from("profiles").update({ no_show_count: newCount }).eq("id", booking.user_id as string);
+    // A failed read must not reset the counter to 1, so skip the write and report it.
+    const { data: profile, error: countReadError } = await admin.from("profiles").select("no_show_count").eq("id", booking.user_id as string).single();
+    let newCount = 0;
+    if (countReadError && booking.user_id) {
+      errors.push(`booking ${booking.id}: no_show_count read failed: ${countReadError.message}`);
+    } else {
+      newCount = (profile?.no_show_count ?? 0) + 1;
+      const { error: countWriteError } = await admin.from("profiles").update({ no_show_count: newCount }).eq("id", booking.user_id as string);
+      if (countWriteError && booking.user_id) errors.push(`booking ${booking.id}: no_show_count write failed: ${countWriteError.message}`);
+    }
 
     // 4. Warning if > 3.
     if (newCount >= 3) {

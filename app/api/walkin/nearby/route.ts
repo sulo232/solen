@@ -13,6 +13,11 @@ export type WalkinNearbySalon = {
   rating: number;
   reviewCount: number;
   address: string;
+  /** Cover photo for the home walk-in rail's photo card (owner pick C, 2026-10-07). */
+  photoUrl: string | null;
+  /** Raw salons.categories, for the card's fallback tile when there is no photo. */
+  categories: string[];
+  postalCode: string | null;
   waitMinutes: number;
   waitMinutesMax: number;
   queueLength: number;
@@ -45,7 +50,7 @@ export async function GET(req: NextRequest) {
 
   let query = admin
     .from("salons")
-    .select("id, slug, name, address, average_rating, review_count")
+    .select("id, slug, name, address, postal_code, cover_photo_url, categories, average_rating, review_count")
     .eq("walkin_enabled", true)
     .eq("is_active", true)
     .eq("listed_on_marketplace", true)
@@ -80,6 +85,9 @@ export async function GET(req: NextRequest) {
       rating: s.average_rating ?? 0,
       reviewCount: s.review_count ?? 0,
       address: s.address ?? "",
+      photoUrl: s.cover_photo_url ?? null,
+      categories: (s.categories as string[] | null) ?? [],
+      postalCode: s.postal_code ?? null,
       waitMinutes: a.waitMinutes,
       waitMinutesMax: a.waitMinutesMax,
       queueLength: a.queueLength,

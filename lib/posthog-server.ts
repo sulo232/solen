@@ -171,18 +171,3 @@ export function captureServerException(
     console.error("[posthog-server] captureServerException failed:", captureErr);
   }
 }
-
-/**
- * Flush any pending events (useful before a lambda exits).
- */
-export async function flushPostHog() {
-  try {
-    const client = getPostHogClient();
-    if (client) {
-      await client.shutdown();
-    }
-  } catch (error) {
-    // Ignore internal shutdown errors
-    console.error("[posthog-server] flush/shutdown failed:", error);
-  }
-}

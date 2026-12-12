@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 import { NextRequest, NextResponse } from "next/server";
-import { effectivePaymentMode } from "@/lib/bookings/payment-mode";
+import { checkSalonVisible, checkSalonAcceptsBooking, type SalonGateFields } from "@/lib/bookings/salon-booking-gate";
 import { createAdminSupabaseClient } from "@/lib/supabase";
 import { sendEmail, bookingConfirmation, salonNewBooking } from "@/lib/email";
 import { applyRateLimit, bookingLimiter, bearerVerifyLimiter, getClientIp } from "@/lib/ratelimit";
@@ -11,6 +11,9 @@ import { validateBody, createBookingSchema } from "@/lib/validations";
 import { issueAccessToken } from "@/lib/bookings/guest-access";
 import { assignReferenceCode } from "@/lib/bookings/reference";
 import { pickSlotForAnyStaff, countStaffBookingsOnDay } from "@/lib/bookings/auto-assign";
+import { loadBookingSelection } from "@/lib/pricing/booking-selection";
+import { loadBookingWindow } from "@/lib/slots/booking-window";
+import { canTakeOnlinePayment } from "@/lib/stripe";
 import { claimSlot } from "@/lib/bookings/claim-slot";
 import { loadPricedBundle } from "@/lib/pricing/bundle";
 import { completeReferralForFirstBooking } from "@/lib/referral/complete-referral";
@@ -20,7 +23,7 @@ import { localizedField } from "@/lib/i18n/localized-field";
 import { zurichYmd, zurichCalendarRange } from "@/lib/time/zurich";
 import { requireSalonAccess } from "@/lib/auth/require";
 import { resolveRequestUser } from "@/lib/auth/request-user";
-import { isSalonHidden, isViewerAdmin } from "@/lib/salon-detail";
+import { isViewerAdmin } from "@/lib/salon-visibility";
 // Ties a completed booking back to the search that led to it, which is what feeds the personal row.
 import { attributeBookingToSearch } from "@/lib/points/attribution";
 
@@ -50,6 +53,8 @@ export async function GET(request: NextRequest) {
   const calendar = searchParams.get("calendar") === "1";
   const calendarRange = calendar ? zurichCalendarRange(searchParams.get("from"), searchParams.get("to")) : null;
   const calendarOffset = Number(searchParams.get("offset") ?? "0");
+  const dateRange = date ? zurichCalendarRange(date, date) : null;
+  if (date && !dateRange) return NextResponse.json({ message: "Invalid date", code: "VALIDATION_ERROR" }, { status: 400 });
   if (calendar && (!salonId || !calendarRange || !Number.isSafeInteger(calendarOffset) || calendarOffset < 0 || !Number.isFinite(limit) || !Number.isSafeInteger(calendarOffset + limit - 1))) {
     return NextResponse.json({ message: "Invalid calendar interval or offset", code: "VALIDATION_ERROR" }, { status: 400 });
   }
@@ -83,7 +88,7 @@ export async function GET(request: NextRequest) {
       .range(calendar ? calendarOffset : offset, (calendar ? calendarOffset : offset) + limit - 1);
     if (calendarRange) q = q.lt("starts_at", calendarRange.end).gt("ends_at", calendarRange.start).order("id", { ascending: true });
     if (status) q = q.eq("status", status);
-    if (date) q = q.gte("starts_at", `${date}T00:00:00`).lte("starts_at", `${date}T23:59:59`);
+    if (dateRange) q = q.gte("starts_at", dateRange.start).lt("starts_at", dateRange.end);
 
     const { data, error, count } = await q;
     if (error) return NextResponse.json({ message: error.message, code: "DB_ERROR" }, { status: 500 });
@@ -194,7 +199,7 @@ export async function POST(request: NextRequest) {
 
   const { slot_id, salon_id, service_id, staff_member_id, starts_at, is_first_visit,
           referral_code, payment_method, guest_name, guest_phone, guest_email, extra_service_ids, customer_note,
-          promo_code, gift_card_code, bundle_id, locale: bodyLocale } = validated;
+          promo_code, gift_card_code, bundle_id, option_ids, quoted_total_chf, locale: bodyLocale } = validated;
   const isOnlinePay = payment_method === "online";
 
   // gift_card_code is accepted by the schema (so the FE field is not a 400) but the
@@ -229,7 +234,7 @@ export async function POST(request: NextRequest) {
   // Kept as ONE string literal (not concatenated) so PostgREST's TS types infer the embedded shape.
   let slotQuery = db
     .from("availability_slots")
-    .select("id, salon_id, service_id, starts_at, ends_at, staff_member_id, price_override, status, salons(id, owner_id, name, address, is_active, listed_on_marketplace, is_test, auto_assign_method, daily_limit_enabled, daily_limit, online_booking_enabled, vacation_start, vacation_end, payment_mode, payment_mode_admin, payment_mode_enforced, booking_confirmation_mode, cancellation_fee_type, cancellation_fee_value, free_cancel_hours, no_show_fee_type, no_show_fee_value, vat_registered, vat_rate, vat_number), services(price, name_de, name_en, name_fr, name_it)")
+    .select("id, salon_id, service_id, starts_at, ends_at, staff_member_id, price_override, status, salons(id, owner_id, name, address, is_active, listed_on_marketplace, is_test, auto_assign_method, daily_limit_enabled, daily_limit, online_booking_enabled, vacation_start, vacation_end, payment_mode, payment_mode_admin, payment_mode_enforced, booking_confirmation_mode, cancellation_fee_type, cancellation_fee_value, free_cancel_hours, no_show_fee_type, no_show_fee_value, vat_registered, vat_rate, vat_number, stripe_account_id, accepts_online_payment), services(price, name_de, name_en, name_fr, name_it)")
     .eq("status", "available");
 
   if (slot_id) {
@@ -242,33 +247,34 @@ export async function POST(request: NextRequest) {
     if (staff_member_id) slotQuery = slotQuery.eq("staff_member_id", staff_member_id);
   }
 
-  const { data: candidateSlots, error: slotError } = await slotQuery
+  const { data: rows, error: slotError } = await slotQuery
     .order("starts_at", { ascending: true })
     .limit(30);
 
-  if (slotError || !candidateSlots?.length) {
+  if (slotError) {
+    console.error("[bookings] slot lookup failed", slotError.code);
+    return NextResponse.json({ message: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
+  }
+  let candidateSlots = (rows ?? []).filter(row => row.service_id === service_id &&
+    (!salon_id || row.salon_id === salon_id) && Date.parse(row.starts_at) > Date.now() &&
+    (!starts_at || Date.parse(row.starts_at) === Date.parse(starts_at)));
+  if (!candidateSlots.length) {
     return NextResponse.json({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
   }
 
   // Hidden-salon gate (security review, 2026-09-04): this route never checked
   // salons.is_active / listed_on_marketplace / is_test at all, so a raw API call could book
-  // (and, on an online-pay salon, charge a card at) an unlisted or test salon. Same
-  // three-column gate + owner/admin bypass as loadSalonDetailWithAccess (lib/salon-detail.ts),
-  // reused via isSalonHidden/isViewerAdmin rather than a third copy of the check. Runs BEFORE
+  // (and, on an online-pay salon, charge a card at) an unlisted or test salon. Gate logic lives in
+  // lib/bookings/salon-booking-gate.ts (shared with recurring signup + cron). Runs BEFORE
   // any side effect: no auto-assign pick, no duplicate-booking read, no bookings insert, no
   // slot-status update, and no Stripe call has happened yet at this point in the handler.
-  const slotSalonForGate = candidateSlots[0].salons as {
-    owner_id?: string;
-    is_active?: boolean | null;
-    listed_on_marketplace?: boolean | null;
-    is_test?: boolean | null;
-  } | null;
-  if (slotSalonForGate && isSalonHidden(slotSalonForGate)) {
-    const isSalonOwnerCaller = user?.id === slotSalonForGate.owner_id;
-    const isAdminCaller = !isSalonOwnerCaller && user?.id ? await isViewerAdmin(user.id) : false;
-    if (!isSalonOwnerCaller && !isAdminCaller) {
-      return NextResponse.json({ error: "Salon not found" }, { status: 404 });
-    }
+  const slotSalonForGate = candidateSlots[0].salons as SalonGateFields | null;
+  const hiddenRefusal = await checkSalonVisible(slotSalonForGate, {
+    id: user?.id,
+    isAdmin: async () => (user?.id ? await isViewerAdmin(user.id) : false),
+  });
+  if (hiddenRefusal) {
+    return NextResponse.json({ error: hiddenRefusal.message }, { status: hiddenRefusal.status });
   }
 
   // Phase E: pick the slot. Explicit slot_id or a specifically chosen staff → that one. "Any" staff
@@ -302,6 +308,58 @@ export async function POST(request: NextRequest) {
   // UPDATE policy on availability_slots is owner-only, and bookings has no DELETE policy at
   // all, so `db` (the customer's own session client) silently matches 0 rows on both.
   const adminForAssign = createAdminSupabaseClient();
+
+
+  // The booked slot must carry the same staff identity as the appointment for
+  // the database exclusion constraint to apply. Never bind a manual slot here.
+  if (slot_id && staff_member_id && staff_member_id !== slot.staff_member_id) {
+    return NextResponse.json({ message: "Stylist does not match this slot", code: "STAFF_SLOT_MISMATCH" }, { status: 400 });
+  }
+
+  // Phase 2 toggle enforcement (online booking off), vacation guard and the Phase D deposit/prepay
+  // backstop, in that order, from lib/bookings/salon-booking-gate.ts; also yields the status an
+  // in-person booking starts in (T&S §3.1 instant vs manual_approval).
+  const salonGate = checkSalonAcceptsBooking(slot.salons as SalonGateFields | null, {
+    slotStartsAt: String(slot.starts_at),
+    paymentMethod: payment_method,
+  });
+  if (!salonGate.ok) {
+    return NextResponse.json({ message: salonGate.message, code: salonGate.code }, { status: salonGate.status });
+  }
+  if (isOnlinePay && !canTakeOnlinePayment(slot.salons ?? {})) {
+    return NextResponse.json({ message: "Online payment unavailable", code: "NOT_CONNECTED" }, { status: 409 });
+  }
+
+  // Resolve the entire cart before choosing "any" staff. A free first service
+  // does not establish that this stylist can perform the rest of the visit.
+  const serviceIds = [service_id, ...(extra_service_ids ?? [])];
+  const extended = serviceIds.length > 1 || !!option_ids?.length || !!bundle_id;
+  let selection: Awaited<ReturnType<typeof loadBookingSelection>>;
+  try {
+    selection = await loadBookingSelection(adminForAssign, {
+      salonId: slotSalonId, serviceIds, optionIds: option_ids, bundle: !!bundle_id,
+    });
+    if (!selection) return NextResponse.json({ message: "Service selection unavailable", code: "INVALID_SERVICE" }, { status: 400 });
+    const { totalMinutes: minutes, primaryPrice: basePrice } = selection;
+    const range = zurichCalendarRange(bookingDay, bookingDay);
+    if (!range) return NextResponse.json({ message: "Invalid appointment day", code: "INVALID_DATE" }, { status: 400 });
+    const fits = candidateSlots.some(row => row.staff_member_id)
+      ? await loadBookingWindow(adminForAssign, { salonId: slotSalonId, serviceIds, staffId: staff_member_id, from: range.start, to: range.end })
+      : null;
+    candidateSlots = candidateSlots.filter(row => {
+      if (!extended && Date.parse(row.ends_at) - Date.parse(row.starts_at) < minutes * 60000) return false;
+      if (row.price_override != null && Number(row.price_override) !== basePrice &&
+          (extended || isOnlinePay || quoted_total_chf != null)) return false;
+      return row.staff_member_id ? fits?.(row.staff_member_id, row.starts_at, minutes) : !extended;
+    });
+  } catch (error) {
+    console.error("[bookings] selection or schedule lookup failed", error);
+    return NextResponse.json({ message: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
+  }
+  if (!candidateSlots.length) {
+    return NextResponse.json({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
+  }
+  slot = candidateSlots[0] as unknown as LooseSlot;
   if (!slot_id && !staff_member_id && (autoMethod !== "manual" || dailyLimitOn)) {
     const picked = await pickSlotForAnyStaff(adminForAssign, candidateSlots as never, {
       method: autoMethod, dailyLimitOn, dailyLimit, salonId: slotSalonId, day: bookingDay,
@@ -317,57 +375,7 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const resolvedSlotId = slot.id as string;
-
-  // Phase 2 toggle enforcement: a salon can switch OFF online booking (e.g. a walk-in-only
-  // shop). Reject online appointment bookings when disabled. `=== false` only (default is
-  // true + existing salons backfilled), so a missing/true flag fails OPEN and never blocks.
-  if ((slot.salons as any)?.online_booking_enabled === false) {
-    return NextResponse.json(
-      { message: "This salon is not accepting online bookings.", code: "ONLINE_BOOKING_DISABLED" },
-      { status: 403 },
-    );
-  }
-
-  // Vacation guard: when the salon set a vacation range, reject bookings whose date falls inside it
-  // (vacation_start/end are DATE; compare the slot's calendar date). Was decorative before — the
-  // settings saved but nothing blocked, so a salon on vacation would still accept appointments.
-  {
-    const sal = slot.salons as any;
-    if (sal?.vacation_start && sal?.vacation_end) {
-      const bookingDate = String(slot.starts_at).slice(0, 10); // YYYY-MM-DD (UTC; day-granular guard)
-      if (bookingDate >= sal.vacation_start && bookingDate <= sal.vacation_end) {
-        return NextResponse.json(
-          { message: "This salon is on vacation for the selected date.", code: "SALON_ON_VACATION" },
-          { status: 403 },
-        );
-      }
-    }
-  }
-
-  // Phase D: a salon on deposit/prepay requires online payment — reject an in-person booking that
-  // would bypass the required deposit/prepay. The pay step enforces this; this is the server backstop.
-  {
-    // Resolved through effectivePaymentMode so an admin override that is actually enforced is the
-    // authority here, not just the salon's own setting. Landed 2026-08-14: the two columns it reads
-    // went live in July with no code that reads them.
-    const salForMode = slot.salons as {
-      payment_mode?: string | null;
-      payment_mode_admin?: string | null;
-      payment_mode_enforced?: boolean | null;
-    } | null;
-    const salPayMode = effectivePaymentMode({
-      payment_mode: salForMode?.payment_mode ?? null,
-      payment_mode_admin: salForMode?.payment_mode_admin ?? null,
-      payment_mode_enforced: salForMode?.payment_mode_enforced ?? null,
-    });
-    if ((salPayMode === "deposit" || salPayMode === "prepay") && payment_method !== "online") {
-      return NextResponse.json(
-        { message: "This salon requires online payment.", code: "ONLINE_PAYMENT_REQUIRED" },
-        { status: 400 },
-      );
-    }
-  }
+  const resolvedSlotId = slot.id;
 
   // 2. Get user profile for is_first_visit (logged-in only — a guest has no profile row).
   // seo-comms-05: also select notification_email so step 7 below can honor the
@@ -382,38 +390,18 @@ export async function POST(request: NextRequest) {
     profile = data;
   }
 
-  // SP-1 / §10b.5: write price exactly as G1 does (no Rappen/CHF conversion here — out of scope).
-  const primaryPrice = slot.price_override ?? slot.services?.price ?? 0;
-  // Multi-service: resolve the extra services' REAL prices server-side (never the client's),
-  // store them as extras_addons, and fold their sum into price_paid (which drives the charge).
-  const extrasAddons: { id: string; name: string; price: number }[] = [];
-  if (extra_service_ids?.length) {
-    const uniqueExtras = [...new Set(extra_service_ids)].filter((id) => id !== service_id);
-    if (uniqueExtras.length) {
-      const { data: extraSvcs } = await db
-        .from("services")
-        .select("id, name_de, name_en, price, salon_id, is_active")
-        .in("id", uniqueExtras)
-        .eq("salon_id", slot.salon_id);
-      for (const sv of extraSvcs ?? []) {
-        if (sv.is_active === false) continue;
-        extrasAddons.push({ id: sv.id, name: sv.name_de ?? sv.name_en ?? "Service", price: Number(sv.price) || 0 });
-      }
-    }
+  const extrasAddons = selection.extras;
+  const primaryPrice = Number(slot.price_override ?? selection.primaryPrice);
+  let price = Math.round(extrasAddons.reduce((sum, item) => sum + item.price, primaryPrice) * 100) / 100;
+  if (!bundle_id && quoted_total_chf !== undefined && Math.round(quoted_total_chf * 100) !== Math.round(price * 100)) {
+    return NextResponse.json({ message: "Service price changed", code: "PRICE_CHANGED" }, { status: 409 });
   }
-  const extrasTotal = extrasAddons.reduce((s, a) => s + a.price, 0);
-  let price = Math.round((Number(primaryPrice) + extrasTotal) * 100) / 100;
   const firstVisit = is_first_visit ?? profile?.is_first_visit_default ?? true;
 
-  // A5 B-4: bundle-aware price + duration (net-new). When a bundle_id is present the server OWNS
-  // the price (recomputed from pricing_mode) and the reserved duration (summed over the bundle's
-  // services incl. buffer). The client value is never trusted: it only selects which bundle to
-  // price against, and every constraint is re-verified against the LIVE tables.
-  //   price   : replaces the standard primary+extras sum (B-4b).
-  //   ends_at : widened to slot.starts_at + total bundle duration (B-4a), which arms the GIST
-  //             exclusion constraint (prevent_double_booking) over the wider window when the slot
-  //             flips to 'booked' (the SAME conflict mechanism the calendar PATCH relies on).
-  let bundleEndsAt: string | null = null;
+  // A bundle and a hand-picked cart reserve the same continuous staff interval.
+  const reservedEnd = extended
+    ? new Date(Date.parse(slot.starts_at) + selection.totalMinutes * 60_000).toISOString()
+    : slot.ends_at;
   let validBundleId: string | null = null;
   if (bundle_id) {
     // A5 FIX-2: load + guard + price the bundle via the shared util (admin client: RLS hides
@@ -429,6 +417,9 @@ export async function POST(request: NextRequest) {
       selectedServiceIds: selectedIds,
     });
     if (!result.ok) {
+      if (result.code === "BUNDLE_READ_FAILED") {
+        return NextResponse.json({ message: "Bundle lookup failed", code: "DB_ERROR" }, { status: 503 });
+      }
       // FIX-3: machine error code + message, matching EVERY other 400 in this route's
       // { message, code } shape (the client translates by `code`; `message` is the
       // English fallback, same convention as GUEST_INFO_REQUIRED / SLOT_TAKEN above).
@@ -445,45 +436,24 @@ export async function POST(request: NextRequest) {
     // custom_price are CHF DECIMAL; the Stripe boundary converts *100, not here.
     price = pricedBundle.priceChf;
 
-    // B-4a DURATION: reserve the SUMMED duration (duration_minutes + buffer_minutes) of every
-    // bundle service. Today extras never extend time (by design for add-ons); a bundle does.
-    const startMs = new Date(slot.starts_at as string).getTime();
-    bundleEndsAt = new Date(startMs + pricedBundle.totalMinutes * 60_000).toISOString();
-    validBundleId = pricedBundle.id;
-
-    // AVAILABILITY (B-4a): the primary slot only covers the single-service window; a bundle needs
-    // the WIDENED window free for this staff member. Reuse the EXISTING conflict mechanism
-    // (prevent_double_booking GIST over booked/blocked slots per staff, 20260328_...gist.sql) by
-    // pre-checking any booked/blocked slot for the same staff whose [starts_at, ends_at) overlaps
-    // the widened window. Two ranges [a,b) and [c,d) overlap iff a < d AND c < b. This is a
-    // fail-fast pre-check; the constraint itself is the hard backstop when the slot flips to booked.
-    const conflictStaffId = (staff_member_id ?? slot.staff_member_id) as string | null;
-    if (conflictStaffId) {
-      const { data: overlaps } = await admin
-        .from("availability_slots")
-        .select("id")
-        .eq("salon_id", slot.salon_id)
-        .eq("staff_member_id", conflictStaffId)
-        .in("status", ["booked", "blocked"])
-        .lt("starts_at", bundleEndsAt)            // existing.starts_at < window.ends_at
-        .gt("ends_at", slot.starts_at as string)  // existing.ends_at   > window.starts_at
-        .neq("id", resolvedSlotId)                // the slot we are about to book is not a conflict
-        .limit(1);
-      if (overlaps?.length) {
-        return NextResponse.json({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
-      }
+    if (pricedBundle.totalMinutes !== selection.totalMinutes) {
+      return NextResponse.json({ message: "Bundle changed", code: "BUNDLE_MISMATCH" }, { status: 409 });
     }
+    validBundleId = pricedBundle.id;
   }
 
-  // T&S §3.1: check booking confirmation mode (instant vs manual_approval)
-  const confirmMode = (slot.salons as any)?.booking_confirmation_mode ?? "instant";
+  // Match the intent endpoint before holding inventory for an unpayable visit.
+  if (isOnlinePay && (!Number.isFinite(price) || price < 0.5)) {
+    return NextResponse.json({ message: "Invalid booking price", code: "INVALID_PRICE" }, { status: 409 });
+  }
+
   // SP-G2: an online-pay booking starts as "pending" (awaiting payment) with
   // payment_status "none" — the Stripe webhook flips it to "confirmed" + "paid"
   // once the full-prepay PaymentIntent succeeds (and releases the slot on failure).
   // The legacy / in-person path keeps the instant-vs-manual_approval behavior.
   const bookingStatus = isOnlinePay
     ? "pending"
-    : confirmMode === "manual_approval" ? "pending_approval" : "confirmed";
+    : salonGate.bookingStatus;
 
   // 3. Mint the guest access token BEFORE the insert (it needs no booking id). SP-2's
   //    issueAccessToken() returns { raw, hash, expiresAt }: persist ONLY the hash + expiry on
@@ -549,9 +519,7 @@ export async function POST(request: NextRequest) {
       staff_member_id: staff_member_id ?? slot.staff_member_id,
       slot_id: resolvedSlotId,
       starts_at: slot.starts_at,
-      // A5 B-4a: a bundle reserves the SUMMED duration, so ends_at is widened past the single
-      // slot's end. The non-bundle path is unchanged (ends_at = the primary slot's end).
-      ends_at: bundleEndsAt ?? slot.ends_at,
+      ends_at: reservedEnd,
       // A5 B-4: tag the booking with the bundle it was priced against (null for a normal booking).
       bundle_id: validBundleId,
       price_paid: price,
@@ -630,39 +598,29 @@ export async function POST(request: NextRequest) {
   //    the reschedule route) and its own doc comment already named this exact requirement, so it
   //    is reused here rather than a second hand-rolled update. `adminForAssign` (declared above)
   //    is the service-role client guest bookings already write through via `db`.
-  //    A5 B-4a: for a bundle, WIDEN the slot's ends_at to the summed bundle window as it flips
-  //    to 'booked'. This makes the prevent_double_booking GIST exclusion constraint the HARD
-  //    backstop over the wider [starts_at, bundleEndsAt) range (the pre-check above is fail-fast;
-  //    the constraint closes any race). A 23P01 here means the window was taken between the
-  //    pre-check and this write: undo the just-inserted booking and return the route's 409.
+  // The exclusion constraint checks the same interval we stored on the booking.
   const slotClaimFields: Record<string, unknown> = { booked_by: user?.id ?? null, booking_id: booking.id };
-  if (bundleEndsAt) slotClaimFields.ends_at = bundleEndsAt;
+  if (extended) slotClaimFields.ends_at = reservedEnd;
   // claimSlot() is the TOCTOU guard (audit fix B): its UPDATE only matches the slot if it is
   // STILL 'available', so two concurrent requests that both passed the read-time check above
   // cannot both win here.
-  const { claimed: slotClaimed, error: slotUpdateError } = await claimSlot(adminForAssign, resolvedSlotId, slotClaimFields);
-  if (slotUpdateError) {
-    if (slotUpdateError.code === "23P01") {
-      // Widened window collided with another booked/blocked slot for this staff. Roll back the
-      // booking row we just wrote (no slot was flipped) so no orphan/unheld booking remains.
-      console.error("[bookings] slot claim GIST conflict on widened bundle window, rolling back booking:", booking.id, slotUpdateError);
-      await adminForAssign.from("bookings").delete().eq("id", booking.id);
-      return NextResponse.json({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
+  const { claimed: slotClaimed, error: slotUpdateError } = await claimSlot(adminForAssign, resolvedSlotId, slotClaimFields, {
+    salon_id: slot.salon_id, service_id, staff_member_id: slot.staff_member_id,
+    starts_at: slot.starts_at, ends_at: slot.ends_at, price_override: slot.price_override ?? null,
+  });
+  if (slotUpdateError || !slotClaimed) {
+    // A competing claim can win after the read. Verify compensation before
+    // returning a retryable conflict, including an exclusion violation (23P01).
+    const { data: removed, error: rollbackError } = await adminForAssign.from("bookings")
+      .delete().eq("id", booking.id).select("id");
+    if (rollbackError || removed?.[0]?.id !== booking.id) {
+      console.error("[bookings] failed to undo unclaimed booking", booking.id, rollbackError?.code);
+      return NextResponse.json({ message: "Booking could not be finalized", code: "ROLLBACK_FAILED" }, { status: 500 });
     }
-    // Audit finding #14: any OTHER slot-flip error was previously logged and swallowed, letting
-    // the route fall through to a 201 with the booking created but the slot never marked booked
-    // (re-bookable by anyone). Fail safe: roll back the just-inserted booking on ANY slot-flip
-    // error, mirroring the 23P01 branch above.
-    console.error("[bookings] slot booking update failed:", booking.id, slotUpdateError);
-    await adminForAssign.from("bookings").delete().eq("id", booking.id);
-    return NextResponse.json({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
-  } else if (!slotClaimed) {
-    // 0 rows matched: the slot was claimed by another request between the read and this write
-    // (or is otherwise no longer 'available'). This is a FAILURE, not a quiet miss, log it
-    // loudly, this exact case used to be invisible when it ran through the RLS session client.
-    // Roll back the booking row we just inserted so no orphan/unheld booking remains.
-    console.error("[bookings] slot claim matched 0 rows (lost race or already booked), rolling back booking:", booking.id, "slot:", resolvedSlotId);
-    await adminForAssign.from("bookings").delete().eq("id", booking.id);
+    if (slotUpdateError && slotUpdateError.code !== "23P01") {
+      console.error("[bookings] slot claim failed", slotUpdateError.code);
+      return NextResponse.json({ message: "Booking could not be finalized", code: "DB_ERROR" }, { status: 503 });
+    }
     return NextResponse.json({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
   }
 
@@ -712,7 +670,7 @@ export async function POST(request: NextRequest) {
           address: (slot.salons as { address?: string } | null)?.address ?? undefined,
           manageUrl,
           icsStartsAt: slot.starts_at,
-          icsEndsAt: slot.ends_at,
+          icsEndsAt: reservedEnd,
           bookingId: booking.id,
         },
         locale

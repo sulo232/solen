@@ -40,7 +40,7 @@ export default async function HaarprofilPage({ params }: { params: Promise<{ loc
     <main className="mx-auto max-w-2xl px-4 py-6">
       {/* Title sits beside the global back tile (Header deepPageTitle); the lead
           subtitle stays — it tells the customer why the profile helps the stylist. */}
-      <p className="text-[14px] text-s-ink-2">{t("subtitle")}</p>
+      <p className="text-[14px] font-normal leading-5 text-s-ink-2">{t("subtitle")}</p>
       <HaarprofilForm
         initial={{
           hair_type: profile?.hair_type ?? "",

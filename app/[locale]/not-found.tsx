@@ -18,11 +18,11 @@ export default function NotFound() {
   const t = useTranslations("errors");
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-center px-5">
+    <div className="min-h-screen bg-white flex items-center justify-center px-4">
       <div className="text-center max-w-[500px]">
         <div className="relative inline-block leading-none">
           <span
-            className="font-heading text-[clamp(96px,18vw,120px)] font-bold tracking-[-0.05em] bg-gradient-to-b from-s-ink from-30% to-[#BBBBBB] bg-clip-text text-transparent"
+            className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink"
             aria-hidden
           >
             404
@@ -35,24 +35,24 @@ export default function NotFound() {
           />
         </div>
 
-        <h1 className="mt-5 font-heading text-[clamp(20px,2.8vw,24px)] font-bold leading-[1.1] tracking-[-0.02em] text-s-ink">
+        <h1 className="mt-5 font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {t("404_title")}
         </h1>
 
-        <p className="mx-auto mt-3 max-w-[320px] font-body text-[14.5px] leading-relaxed text-s-ink-2">
+        <p className="mx-auto mt-3 max-w-[320px] font-body text-[14px] leading-5 text-s-ink-2">
           {t("404_description")}
         </p>
 
         <div className="mt-7 flex flex-col items-center gap-4">
           <Link
             href={`/${locale}/coiffeur`}
-            className="rounded-btn bg-s-ink px-7 py-3.5 font-heading text-sm font-semibold text-white transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.97]"
+            className="rounded-btn bg-s-ink px-7 py-3.5 font-heading text-[15px] font-[600] text-white transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.97]"
           >
             {t("404_browse")}
           </Link>
           <Link
             href={`/${locale}`}
-            className="font-body text-[13.5px] font-semibold text-s-ink-2 transition-colors duration-150 hover:text-s-ink"
+            className="font-body text-[15px] font-[600] text-s-ink-2 transition-colors duration-150 hover:text-s-ink"
           >
             {t("404_home")}
           </Link>

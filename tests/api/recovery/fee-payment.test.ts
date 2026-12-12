@@ -16,7 +16,7 @@ vi.mock('@/lib/env', () => ({ getServerEnv: () => ({ CRON_SECRET: 'dummy_cron', 
 vi.mock('@/lib/bookings/notify-no-show-fee', () => ({ notifyNoShowFee: (...args: any[]) => h.notify(...args) }));
 vi.mock('@/lib/alert-admin', () => ({ alertAdmin: (...args: any[]) => h.alert(...args) }));
 
-vi.mock('@/lib/email', () => ({ sendEmail: (...args: any[]) => h.bookingEmail(...args), bookingConfirmation: vi.fn(), sendFeePaymentIssueEmail: (...args:any[]) => h.issue(...args) }));
+vi.mock('@/lib/email', async (importOriginal) => ({ ...(await importOriginal<typeof import('@/lib/email')>()), sendEmail: (...args: any[]) => h.bookingEmail(...args), bookingConfirmation: vi.fn(), sendFeePaymentIssueEmail: (...args:any[]) => h.issue(...args) }));
 vi.mock('@/lib/feature-flags',()=>({checkFeatureEnabled:async()=>null,checkUserBanned:async()=>null}));
 vi.mock('@/lib/bookings/notify-upcharge',()=>({notifyUpchargeCharged:(...args:any[])=>h.upchargeNotify(...args)}));
 vi.mock('@/lib/posthog-server', () => ({ trackServerEvent: vi.fn() }));

@@ -247,8 +247,11 @@ export async function applyCustomerCancelMoney(
       // and the hold stays 'deposit_held' for the release-deposits cron backstop.
       const alreadyCanceled =
         stripeErr?.code === "payment_intent_unexpected_state" &&
+        // Stripe's message names the PI's CURRENT status ("...because it has a status of X.")
+        // and then lists the cancelable ones ("...statuses may be canceled: ..."), so a bare
+        // includes("canceled") also matched a succeeded/captured PI and wrongly released the hold.
         typeof stripeErr?.message === "string" &&
-        stripeErr.message.toLowerCase().includes("canceled");
+        /status of canceled\b/i.test(stripeErr.message);
       if (alreadyCanceled) {
         await releaseHoldStatus();
       } else {

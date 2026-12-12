@@ -48,10 +48,10 @@ export default async function CategoryHero({ category, locale }: { category: Cat
         <div className="grid md:grid-cols-2 gap-6 md:gap-12 items-center">
           {/* Text LEFT */}
           <div>
-            <h1 className="font-heading text-[clamp(32px,5vw,52px)] font-semibold leading-[1.05] tracking-[-0.02em] text-s-ink">
+            <h1 className="font-heading text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
               {t("title")}
             </h1>
-            <p className="mt-3 text-[clamp(15px,1.5vw,18px)] leading-[1.5] text-s-ink-2 max-w-md">
+            <p className="mt-3 text-[14px] leading-5 text-s-ink-2 max-w-md">
               {t("subtitle")}
             </p>
           </div>

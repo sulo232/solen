@@ -12,7 +12,9 @@ export type SalonCategory =
   | "coiffeur"
   | "barbershop"
   | "nails"
-  | "spa";
+  | "spa"
+  | "physio"
+  | "fitness";
 
 export type CitySlug = "basel" | "zuerich" | "bern";
 

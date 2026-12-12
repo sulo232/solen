@@ -167,7 +167,8 @@ export default function DashboardLayout({
   const [staffPermissions, setStaffPermissions] = useState<StaffPermissions | null>(null);
   const earningsT = useTranslations("dashboard.earningsPage");
   const helpEditorT = useTranslations("dashboard.helpEditorPage");
-  const navLabel = (key: string, label: string) => key === "earnings" ? earningsT("title") : key === "helpEditor" ? helpEditorT("title") : label;
+  const navLabel = (key: string) => key === "earnings" ? earningsT("title") : key === "helpEditor" ? helpEditorT("title") : key === "reports" ? t("businessReports") : t(key);
+  const groupLabelKey: Record<string, string> = { "Betrieb": "groupOperations", "Verkauf & Kunden": "groupSalesClients", "Business": "groupBusiness", "Abrechnung": "groupBilling", "Mehr": "more" };
   const canSeeArea = (area: PermissionKey | null) => role === "admin" || staffPermissions === null || area === null || hasPermission(staffPermissions, area);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [previewSalonName, setPreviewSalonName] = useState<string | null>(null);
@@ -301,15 +302,15 @@ export default function DashboardLayout({
       {/* ── Desktop icon rail (V3-D347 W1 — Fresha structure) ── */}
       <aside className="hidden md:flex fixed left-0 top-0 h-full w-[64px] bg-white border-r border-s-border flex-col items-center py-3 z-30">
         <Link href={`/${locale}/dashboard`} aria-label="Solen" className="w-9 h-9 grid place-items-center text-[20px] font-bold tracking-[-0.04em] text-s-ink mb-2">S</Link>
-        <nav aria-label="Dashboard-Navigation" className="flex-1 flex flex-col gap-1 items-center w-full">
-          {desktopNav.map(({ key, href, icon: Icon, label }) => {
+        <nav aria-label={t("navigationLabel")} className="flex-1 flex flex-col gap-1 items-center w-full">
+          {desktopNav.map(({ key, href, icon: Icon }) => {
             const active = isActive(href);
             return (
-              <Link key={key} href={`/${locale}${href}`} aria-current={active ? "page" : undefined}
+              <Link key={key} href={`/${locale}${href}`} aria-label={navLabel(key)} aria-current={active ? "page" : undefined}
                 className={`group relative w-10 h-10 after:absolute after:-inset-0.5 after:content-[''] rounded-xl grid place-items-center transition-colors ${active ? "bg-s-border text-s-ink" : "text-s-ink-2 hover:bg-s-bg-sunken hover:text-s-ink"}`}>
                 <Icon size={20} strokeWidth={2.2} />
                 {/* messaging unread badge removed — feature off (owner 2026-06-13) */}
-                <span className="pointer-events-none absolute left-[52px] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-s-ink px-2 py-1 text-[12px] font-medium text-white opacity-0 group-hover:opacity-100 transition-opacity z-50">{navLabel(key, label)}</span>
+                <span className="pointer-events-none absolute left-[52px] top-1/2 -translate-y-1/2 whitespace-nowrap rounded-md bg-s-ink px-2 py-1 text-[12px] font-medium text-white opacity-0 group-hover:opacity-100 transition-opacity z-50">{navLabel(key)}</span>
               </Link>
             );
           })}
@@ -363,11 +364,11 @@ export default function DashboardLayout({
               {/* Salon header */}
               <div className="px-4 py-4 border-b border-s-border flex items-center gap-3">
                 <SalonSwitcher variant="sidebar" fallbackName={salonName ?? fetchedSalonName ?? undefined} />
-                <button onClick={() => setMobileSidebarOpen(false)} aria-label={t("closeMenu")} className="p-1 -mr-1 text-s-ink-2 hover:text-s-ink transition-colors"><X size={20} strokeWidth={2.2} /></button>
+                <button onClick={() => setMobileSidebarOpen(false)} aria-label={t("closeMenu")} className="h-11 w-11 shrink-0 grid place-items-center -mr-1 text-s-ink-2 hover:text-s-ink transition-colors"><X size={20} strokeWidth={2.2} /></button>
               </div>
 
               {/* Scrollable grouped nav */}
-              <nav aria-label="Dashboard-Navigation" className="flex-1 overflow-y-auto px-2 py-2">
+              <nav aria-label={t("navigationLabel")} className="flex-1 overflow-y-auto px-2 py-2">
                 {isStaff ? (
                   STAFF_NAV.map(({ key, href, icon: Icon }) => {
                     const active = isActive(href);
@@ -393,14 +394,14 @@ export default function DashboardLayout({
                       if (items.length === 0) return null;
                       return (
                         <div key={groupLabel}>
-                          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-s-ink-2 px-3 mt-5 mb-1 first:mt-1">{groupLabel}</p>
-                          {items.map(({ key, href, icon: Icon, label }) => {
+                          <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-s-ink-2 px-3 mt-5 mb-1 first:mt-1">{t(groupLabelKey[groupLabel])}</p>
+                          {items.map(({ key, href, icon: Icon }) => {
                             const active = isActive(href);
                             return (
                               <Link key={key} href={`/${locale}${href}`} onClick={() => setMobileSidebarOpen(false)} aria-current={active ? "page" : undefined}
                                 className={`flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-[15px] font-medium transition-colors ${active ? "bg-s-bg-sunken text-s-ink font-semibold" : "text-s-ink-2 hover:text-s-ink hover:bg-s-bg-sunken"}`}>
                                 <Icon size={20} strokeWidth={2.2} className={active ? "text-s-ink" : "text-s-ink-2"} />
-                                <span className="flex-1">{navLabel(key, label)}</span>
+                                <span className="flex-1">{navLabel(key)}</span>
                                 {/* messaging unread badge removed — feature off (owner 2026-06-13) */}
                               </Link>
                             );
@@ -446,22 +447,22 @@ export default function DashboardLayout({
       <div className="flex-1 min-w-0 md:ml-[64px] flex flex-col min-h-screen">
         {/* Desktop top bar */}
         <div className="hidden md:flex sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-s-border h-[56px] items-center gap-3 px-6">
-          <div className="px-3 py-1.5 rounded-full border border-s-border hover:bg-s-bg-sunken transition-colors">
+          <div className="px-3 rounded-full border border-s-border hover:bg-s-bg-sunken transition-colors">
             <SalonSwitcher variant="bar" fallbackName={salonName ?? fetchedSalonName ?? undefined} />
           </div>
           <div className="flex-1" />
-          <button onClick={() => setPaletteOpen(true)} aria-label="Suche öffnen (Ctrl+K)" className="w-[38px] h-[38px] rounded-full grid place-items-center text-s-ink-2 hover:bg-s-bg-sunken hover:text-s-ink transition-colors">
+          <button onClick={() => setPaletteOpen(true)} aria-label={t("openSearch")} className="w-11 h-11 rounded-full grid place-items-center text-s-ink-2 hover:bg-s-bg-sunken hover:text-s-ink transition-colors">
             <Search size={19} strokeWidth={2.2} />
           </button>
           <NotificationCenter salonId={fetchedSalonId ?? undefined} />
         </div>
         {/* Mobile top bar */}
-        <div className="md:hidden sticky top-0 z-20 bg-white border-b border-s-ink/[0.06] px-4 py-3 flex items-center gap-3">
-          <button onClick={() => setMobileSidebarOpen(true)} className="p-1.5 -ml-1.5 text-s-ink-2" aria-label="Menu öffnen">
+        <div className="md:hidden sticky top-0 z-20 bg-white border-b border-s-ink/[0.06] px-4 h-14 flex items-center gap-3">
+          <button onClick={() => setMobileSidebarOpen(true)} className="w-11 h-11 shrink-0 grid place-items-center -ml-1.5 text-s-ink-2" aria-label={t("openMenu")}>
             <Menu size={20} strokeWidth={2.2} />
           </button>
           <div className="flex-1 min-w-0"><SalonSwitcher variant="bar" fallbackName={salonName ?? fetchedSalonName ?? undefined} /></div>
-          <button onClick={() => setPaletteOpen(true)} aria-label="Suche öffnen (Ctrl+K)" className="p-1.5 text-s-ink/40 hover:text-s-ink/70 transition-colors">
+          <button onClick={() => setPaletteOpen(true)} aria-label={t("openSearch")} className="w-11 h-11 shrink-0 grid place-items-center text-s-ink/40 hover:text-s-ink/70 transition-colors">
             <Search size={16} strokeWidth={1.9} />
           </button>
           <NotificationCenter salonId={fetchedSalonId ?? undefined} />

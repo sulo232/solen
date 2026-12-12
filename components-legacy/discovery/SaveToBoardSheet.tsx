@@ -89,14 +89,14 @@ export default function SaveToBoardSheet({ itemId, open, onClose, onSaved }: Pro
       <div className="relative flex max-h-[80vh] w-full flex-col overflow-hidden rounded-t-[22px] bg-white shadow-elevation-3 animate-in slide-in-from-bottom duration-300">
         <div className="flex items-center justify-between px-5 pb-3 pt-4">
           <button onClick={onClose} aria-label={t("closeOverlay")} className="text-s-ink transition-colors hover:text-s-ink-2"><X size={20} strokeWidth={2.2} /></button>
-          <p className="font-heading text-[16px] font-semibold text-s-ink">{t("savedToBoard")}</p>
+          <p className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{t("savedToBoard")}</p>
           <span className="w-5" />
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 pb-6">
           {creating ? (
             <div className="px-1.5 py-1">
-              <label className="text-[12px] font-heading font-semibold uppercase tracking-[0.05em] text-s-ink-2">Name</label>
+              <label className="text-[13px] font-[600] leading-[18px] font-heading text-s-ink-2">Name</label>
               <input
                 autoFocus
                 value={newName}
@@ -106,12 +106,12 @@ export default function SaveToBoardSheet({ itemId, open, onClose, onSaved }: Pro
                 className="mt-1.5 w-full px-3.5 py-3 font-body text-s-ink placeholder:text-s-ink/40" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
               />
               <div className="mt-3.5 flex gap-2.5">
-                <button onClick={() => setCreating(false)} className="h-12 flex-1 rounded-pill bg-s-bg-sunken font-heading text-[14px] font-semibold text-s-ink">{t("back")}</button>
-                <button onClick={createAndSave} disabled={!newName.trim() || busy} className="h-12 flex-1 rounded-pill bg-s-ink font-heading text-[14px] font-semibold text-white transition-opacity disabled:opacity-40">Erstellen</button>
+                <button onClick={() => setCreating(false)} className="h-12 flex-1 rounded-pill bg-s-bg-sunken font-heading text-[14px] font-[600] leading-5 text-s-ink">{t("back")}</button>
+                <button onClick={createAndSave} disabled={!newName.trim() || busy} className="h-12 flex-1 rounded-pill bg-s-ink font-heading text-[14px] font-[600] leading-5 text-white transition-opacity disabled:opacity-40">Erstellen</button>
               </div>
             </div>
           ) : loading ? (
-            <p className="py-10 text-center text-[14px] text-s-ink-2">Lädt…</p>
+            <p className="py-10 text-center text-[14px] font-[400] leading-5 text-s-ink-2">Lädt…</p>
           ) : (
             <>
               {collections.map((c) => (
@@ -127,14 +127,14 @@ export default function SaveToBoardSheet({ itemId, open, onClose, onSaved }: Pro
                       : <span className="col-span-2 row-span-2 grid place-items-center text-s-ink-2"><Images size={18} strokeWidth={1.9} /></span>}
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-heading text-[15px] font-semibold text-s-ink">{c.name}</span>
-                    <span className="text-[12px] text-s-ink-2">{c.count} {c.count === 1 ? "Look" : "Looks"}</span>
+                    <span className="truncate font-heading text-[14px] font-[600] leading-5 text-s-ink">{c.name}</span>
+                    <span className="text-[14px] font-[400] leading-5 text-s-ink-2">{c.count} {c.count === 1 ? "Look" : "Looks"}</span>
                   </span>
                 </button>
               ))}
               <button onClick={() => setCreating(true)} className="mt-1 flex w-full items-center gap-3 rounded-xl px-1.5 py-2.5 text-left transition-colors duration-150 hover:bg-s-bg-sunken">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-s-bg-sunken text-s-ink-2"><Plus size={20} strokeWidth={2.2} /></span>
-                <span className="font-heading text-[15px] font-semibold text-s-ink">Neue Kollektion</span>
+                <span className="font-heading text-[14px] font-[600] leading-5 text-s-ink">Neue Kollektion</span>
               </button>
             </>
           )}

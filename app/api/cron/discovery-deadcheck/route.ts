@@ -21,6 +21,8 @@ function capErrors(errs: string[], max = 20): string[] {
 // /api/discovery/thumb. Conservative: only a definitive 400 hides a look; 429/5xx (transient) are skipped so a blip
 // never hides a live video.
 const OEMBED = "https://www.tiktok.com/oembed";
+const BATCH = 50;
+const BUDGET_MS = 18_000; // same stop-early budget as generate-slots; each probe can take up to 12s
 
 export async function GET(request: NextRequest) {
   const cronSecret = getServerEnv().CRON_SECRET;
@@ -30,13 +32,17 @@ export async function GET(request: NextRequest) {
   }
 
   return withCronRun("discovery-deadcheck", async () => {
+  const startedAt = Date.now();
   const admin = createAdminSupabaseClient();
+  // shortcut: no last-checked column on discovery_items, so the batch is a fixed bounded slice, not a rotation; add one (see report) to cover the rest.
   const { data: items, error } = await admin
     .from("discovery_items")
     .select("id, style_name, tiktok_url")
     .eq("is_active", true)
     .eq("status", "published")
-    .not("tiktok_url", "is", null);
+    .not("tiktok_url", "is", null)
+    .order("created_at", { ascending: true })
+    .limit(BATCH);
   if (error) return { error: error.message, errors: [error.message] };
 
   let checked = 0;
@@ -45,6 +51,7 @@ export async function GET(request: NextRequest) {
   const dead: { id: string; style_name: string | null }[] = [];
 
   for (const it of items ?? []) {
+    if (Date.now() - startedAt > BUDGET_MS) { errorMsgs.push(`time budget reached after ${checked} of ${items?.length ?? 0} looks`); break; }
     checked++;
     try {
       const res = await fetch(`${OEMBED}?url=${encodeURIComponent(it.tiktok_url as string)}`, {

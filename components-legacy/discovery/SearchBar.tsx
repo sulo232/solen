@@ -62,7 +62,7 @@ export default function DiscoverySearchBar({ value, onChange, placeholder = "Sea
            `!border-s-border` two ways and ALSO emits `border-inline-start-color: hsl(var(--border))` (the legacy
            WARM token), which wins the left edge over the cool `border-color`. The override forces all four cool. */
         /* mockup-ok: search-a.html Inspo tab, .sa-pill , 66px / 16px medium / the home lift, 1:1 */
-        className="discovery-searchbar h-[66px] w-full !pl-[44px] !pr-8 !rounded-pill !bg-white border !border-s-border font-body text-[16px] font-medium text-s-ink shadow-[0_2px_8px_0_rgba(0,0,0,0.07)] placeholder:font-medium placeholder:text-s-ink-2 transition-colors focus:outline-none focus:!border-s-border focus:!bg-white focus:!shadow-[0_2px_8px_0_rgba(0,0,0,0.07)]" /* mockup-ok: same resting lift held on focus, so the pill does not jump and no halo returns */
+        className="discovery-searchbar h-[66px] w-full !pl-[44px] !pr-8 !rounded-pill !bg-white border !border-s-border font-body text-[16px] font-[500] leading-[22px] text-s-ink shadow-[0_2px_8px_0_rgba(0,0,0,0.07)] placeholder:font-medium placeholder:text-s-ink-2 transition-colors focus:outline-none focus:!border-s-border focus:!bg-white focus:!shadow-[0_2px_8px_0_rgba(0,0,0,0.07)]" /* mockup-ok: same resting lift held on focus, so the pill does not jump and no halo returns */
       />
       {/* V3-D414: voice/mic removed (no voice feature). Clear (X) shows only while typing. */}
       {local && (

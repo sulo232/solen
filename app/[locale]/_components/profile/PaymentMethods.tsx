@@ -64,12 +64,12 @@ function CardRow({ method, endsInLabel, validUntilLabel }: { method: PaymentMeth
 
   return (
     <div className="flex items-center gap-3.5 rounded-card border border-s-border bg-white px-4 py-3.5">
-      <div className="flex h-[30px] w-11 shrink-0 items-center justify-center rounded-[6px] bg-s-bg-sunken text-[11px] font-bold tracking-[.02em] text-s-ink"> {/* drift-ok: eyebrow-tier badge, LOCKFILE text-size row "eyebrow 11" + owner-approved sweep-payment-methods mockup's .brand{font-size:11px} */}
+      <div className="flex h-[30px] w-11 shrink-0 items-center justify-center rounded-[6px] bg-s-bg-sunken text-[13px] font-[600] leading-[18px] text-s-ink"> {/* drift-ok: eyebrow-tier badge, LOCKFILE text-size row "eyebrow 11" + owner-approved sweep-payment-methods mockup's .brand{font-size:11px} */}
         {badge}
       </div>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[15px] font-semibold text-s-ink">{name}</div>
-        <div className="mt-px text-[12.5px] text-s-ink-2">
+        <div className="truncate text-[16px] font-[500] leading-[22px] text-s-ink">{name}</div>
+        <div className="mt-px text-[14px] font-normal leading-5 text-s-ink-2">
           {endsInLabel} {method.last4}
           {exp ? `, ${validUntilLabel} ${exp}` : ""}
         </div>
@@ -135,12 +135,12 @@ function AddCardForm({ confirmLabel, errorFallback, onSuccess }: { confirmLabel:
   return (
     <div className="space-y-4 pb-2">
       <PaymentElement options={{ layout: "tabs" }} />
-      {error && <p className="text-[13px] text-s-error">{error}</p>}
+      {error && <p className="text-[14px] font-normal leading-5 text-s-error">{error}</p>}
       <button
         type="button"
         onClick={handleSubmit}
         disabled={!stripe || submitting}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-btn bg-s-ink text-[15px] font-medium tracking-[-0.005em] text-white transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-btn bg-s-ink text-[15px] font-[600] text-white transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide"
       >
         {submitting && <Spinner size="sm" invert />}
         {confirmLabel}
@@ -221,13 +221,13 @@ export default function PaymentMethods() {
         <EmptyState icon={CreditCard} title={t("payEmpty")} message={t("payEmptySub")} />
       )}
 
-      {error && <p className="mt-3 text-center text-[13px] text-s-error">{error}</p>}
+      {error && <p className="mt-3 text-center text-[14px] font-normal leading-5 text-s-error">{error}</p>}
 
       <button
         type="button"
         onClick={openAddCard}
         disabled={creatingIntent}
-        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-btn bg-s-ink text-[15px] font-medium tracking-[-0.005em] text-white transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide"
+        className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-btn bg-s-ink text-[15px] font-[600] text-white transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide"
       >
         {creatingIntent ? <Spinner size="sm" invert /> : <Plus size={18} strokeWidth={1.9} aria-hidden />}
         {t("payAddCard")}

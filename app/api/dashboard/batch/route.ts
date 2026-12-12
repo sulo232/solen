@@ -7,6 +7,7 @@ import { applyRateLimit, generalLimiter } from "@/lib/ratelimit";
 import { validateBody, dashboardBatchSchema } from "@/lib/validations";
 import { requireSalonAccess } from "@/lib/auth/require";
 import { hasPermission, type StaffPermissions } from "@/lib/staff-permissions";
+import { zurichYmd, zurichCalendarRange, zurichWallClockToUtc } from "@/lib/time/zurich";
 
 /**
  * Dashboard batch endpoint — runs multiple sub-requests in parallel instead of
@@ -68,8 +69,10 @@ export async function POST(request: NextRequest) {
     hasFinance = true;
   }
 
-  const today = new Date().toISOString().split("T")[0];
-  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+  // Salon days and months are Zurich civil dates, not UTC/runtime-local ones.
+  const today = zurichYmd(new Date());
+  const todayRange = zurichCalendarRange(today, today)!;
+  const monthStart = zurichWallClockToUtc(`${today.slice(0, 7)}-01`, 0, 0).toISOString();
 
   const results: Record<string, unknown> = {};
 
@@ -86,8 +89,8 @@ export async function POST(request: NextRequest) {
               .from("bookings")
               .select("id", { count: "exact", head: true })
               .eq("salon_id", salonId)
-              .gte("starts_at", `${today}T00:00:00`)
-              .lte("starts_at", `${today}T23:59:59`);
+              .gte("starts_at", todayRange.start)
+              .lt("starts_at", todayRange.end);
             results[key] = { count: count ?? 0 };
             break;
           }

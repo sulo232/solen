@@ -1,5 +1,14 @@
 import type { SupabaseClient, PostgrestError } from "@supabase/supabase-js";
 
+export type ExpectedSlot = {
+  salon_id: string;
+  service_id: string;
+  staff_member_id: string | null;
+  starts_at: string;
+  ends_at: string;
+  price_override: number | null;
+};
+
 /**
  * Compare-and-swap claim of an availability slot. THE single place the CAS pattern lives, so
  * every booking-write path (create, reschedule, express-rebook, recurring) stays consistent.
@@ -23,13 +32,20 @@ import type { SupabaseClient, PostgrestError } from "@supabase/supabase-js";
 export async function claimSlot(
   admin: SupabaseClient,
   slotId: string,
-  fields: Record<string, unknown> = {}
+  fields: Record<string, unknown> = {},
+  expected?: ExpectedSlot,
 ): Promise<{ claimed: boolean; error: PostgrestError | null }> {
-  const { data, error } = await admin
+  let query = admin
     .from("availability_slots")
     .update({ status: "booked", ...fields })
     .eq("id", slotId)
-    .eq("status", "available")
-    .select("id");
-  return { claimed: !!data && data.length > 0, error };
+    .eq("status", "available");
+  if (expected) {
+    query = query.eq("salon_id", expected.salon_id).eq("service_id", expected.service_id)
+      .eq("starts_at", expected.starts_at).eq("ends_at", expected.ends_at);
+    query = expected.staff_member_id === null ? query.is("staff_member_id", null) : query.eq("staff_member_id", expected.staff_member_id);
+    query = expected.price_override === null ? query.is("price_override", null) : query.eq("price_override", expected.price_override);
+  }
+  const { data, error } = await query.select("id");
+  return { claimed: data?.length === 1 && data[0].id === slotId, error };
 }

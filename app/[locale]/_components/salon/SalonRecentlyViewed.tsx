@@ -98,7 +98,7 @@ export function SalonRecentlyViewed({ excludeSlug }: { excludeSlug: string }) {
   return (
     <section>
       {/* mockup-ok: byte-identical to SalonVenuesNearby's own h2 class string. */}
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {t("title")}
       </h2>
 

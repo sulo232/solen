@@ -22,19 +22,17 @@
 // erases at compile time, so this file's actual Supabase/next-headers code
 // never reaches the client bundle.
 //
-// Two bulk queries (salons + services), not a per-salon loop, mirrors the
-// existing min-price-per-salon pattern in app/api/salons/route.ts (buildPriceTask
-// + post-fetch reduce). No fabrication: a salon missing a field maps to `null`,
+// Bulk queries (salons + services, then bookings + staff_services inside
+// resolveCardServices), never a per-salon loop. No fabrication: a salon missing a field maps to `null`,
 // the caller must omit that field rather than invent a value.
 
 import { createServerSupabaseClient } from "@/lib/supabase";
-import { postalToCity, safeCategory, type SalonCardCategory } from "../salon/_shared";
+import { postalToCity, safeCategory, SALON_CARD_CATEGORIES, type SalonCardCategory } from "../salon/_shared";
 // reinvent-ok: SALON_CATEGORY_SLUGS is the CANONICAL category-slug source (lib/validations.ts,
 // the same enum safeCategory() above validates against) - reused here rather than a new
 // inline ["coiffeur","barbershop","nails","spa"] array, per the owner's reinvent-data rule.
-import { SALON_CATEGORY_SLUGS } from "@/lib/validations";
+import { resolveCardServices } from "@/lib/card-service-price";
 import {
-  minPriceService,
   MIN_PRICE_SERVICE_COLUMNS,
   type PricedServiceRow,
   type ServiceNameLocale,
@@ -55,25 +53,30 @@ export interface SalonCardData {
   /** Derived from postalCode via postalToCity(), null when postalCode is null. */
   city: string | null;
   address: string | null;
-  /** Cheapest ACTIVE service price for the salon, null if it has none. */
+  /** Price of the card's ONE named service (the salon's most-booked active service, see
+   *  lib/min-price-service.ts pickCardService). Exact unless `priceVaries`. Null if none. */
   priceFromCHF: number | null;
-  /** Name of the service that priceFromCHF came from, in all four locales. Art. 13 PBV: an
-   *  advertised from-price must name the concrete offer it buys. Null when the salon has no
-   *  active service. Read it with nameForLocale() rather than indexing by hand, so the de/en
-   *  fallback stays in one place. */
+  /** Name of that service in all four locales. A price is never shown without it. Null when the
+   *  salon has no eligible service. Read it with nameForLocale() so the de/en fallback stays in
+   *  one place. */
   priceFromServiceNames: Record<ServiceNameLocale, string | null> | null;
+  /** True when a staff price_override differs from the service price: `priceFromCHF` is then the
+   *  lowest payable price and the card must keep its "from" wording (Art. 13 PBV). */
+  priceVaries: boolean;
   /** Real coordinates (salons.latitude/longitude). Null when the salon has none,
    *  in which case it simply gets no marker on the Nearby map (never a fake one). */
   latitude: number | null;
   longitude: number | null;
+  /** salons.walkin_enabled, for the card's Walk-in badge. */
+  walkIn: boolean;
 }
 
 export type SalonCardDataMap = Record<string, SalonCardData>;
 
 /**
  * Batch-fetches real card fields for `salonIds`. Safe to call with a fixed,
- * small ID list (homepage demo rows): dedupes internally, runs exactly two
- * Supabase queries in parallel, never one query per salon.
+ * small ID list (homepage demo rows): dedupes internally, runs bulk
+ * Supabase queries (two in parallel, then booking counts), never one query per salon.
  */
 export async function getSalonCardDataMap(salonIds: string[]): Promise<SalonCardDataMap> {
   const uniqueIds = [...new Set(salonIds)];
@@ -85,7 +88,7 @@ export async function getSalonCardDataMap(salonIds: string[]): Promise<SalonCard
     await Promise.all([
       supabase
         .from("salons")
-        .select("id, name, slug, categories, cover_photo_url, average_rating, review_count, postal_code, address, latitude, longitude")
+        .select("id, name, slug, categories, cover_photo_url, average_rating, review_count, postal_code, address, latitude, longitude, walkin_enabled")
         .in("id", uniqueIds),
       supabase
         // The service names travel with the price because Art. 13 PBV makes a from-price lawful
@@ -103,8 +106,7 @@ export async function getSalonCardDataMap(salonIds: string[]): Promise<SalonCard
   if (salonsError) console.error("[salonCardData] salons fetch failed:", salonsError);
   if (servicesError) console.error("[salonCardData] services fetch failed:", servicesError);
 
-  // Cheapest active service price per salon, computed in JS from the bulk
-  // services result (same shape as buildPriceTask() in app/api/salons/route.ts).
+  // Services grouped per salon from the bulk services result.
   const rowsBySalon = new Map<string, PricedServiceRow[]>();
   for (const svc of services ?? []) {
     const salonId = svc.salon_id as string;
@@ -112,8 +114,8 @@ export async function getSalonCardDataMap(salonIds: string[]): Promise<SalonCard
     if (list) list.push(svc as PricedServiceRow);
     else rowsBySalon.set(salonId, [svc as PricedServiceRow]);
   }
-  const minBySalon = new Map<string, ReturnType<typeof minPriceService>>();
-  for (const [salonId, rows] of rowsBySalon) minBySalon.set(salonId, minPriceService(rows));
+  // One named service per salon, picked from bulk booking counts (not a query per salon).
+  const cardBySalon = await resolveCardServices(rowsBySalon);
 
   const map: SalonCardDataMap = {};
   for (const salon of salons ?? []) {
@@ -128,10 +130,12 @@ export async function getSalonCardDataMap(salonIds: string[]): Promise<SalonCard
       postalCode,
       city: postalCode ? postalToCity(postalCode) : null,
       address: (salon.address as string | null) ?? null,
-      priceFromCHF: minBySalon.get(salon.id as string)?.minPrice ?? null,
-      priceFromServiceNames: minBySalon.get(salon.id as string)?.names ?? null,
+      priceFromCHF: cardBySalon.get(salon.id as string)?.price ?? null,
+      priceFromServiceNames: cardBySalon.get(salon.id as string)?.names ?? null,
+      priceVaries: cardBySalon.get(salon.id as string)?.varies ?? false,
       latitude: (salon.latitude as number | null) ?? null,
       longitude: (salon.longitude as number | null) ?? null,
+      walkIn: salon.walkin_enabled === true,
     };
   }
   return map;
@@ -157,6 +161,24 @@ export async function getTopSalonIds(limit: number): Promise<string[]> {
 
   if (error) {
     console.error("[salonCardData] getTopSalonIds fetch failed:", error);
+    return [];
+  }
+  return (data ?? []).map((row) => row.id as string);
+}
+
+/** Every active salon for the home's "All salons" list (owner 2026-10-22, Uber's "All stores"),
+ *  best rated first. [] on error, so the list just does not render. */
+export async function getActiveSalonIds(limit: number): Promise<string[]> {
+  const supabase = await createServerSupabaseClient();
+  const { data, error } = await supabase
+    .from("salons")
+    .select("id")
+    .eq("is_active", true)
+    .order("average_rating", { ascending: false, nullsFirst: false })
+    .limit(limit);
+
+  if (error) {
+    console.error("[salonCardData] getActiveSalonIds fetch failed:", error);
     return [];
   }
   return (data ?? []).map((row) => row.id as string);
@@ -280,7 +302,7 @@ export async function getTopSalonIdsByCategory(limit: number): Promise<Record<Sa
   }
   for (const row of data ?? []) {
     const cats = (row.categories as string[] | null) ?? [];
-    for (const cat of SALON_CATEGORY_SLUGS as SalonCardCategory[]) {
+    for (const cat of SALON_CARD_CATEGORIES) {
       if (cats.includes(cat) && result[cat].length < limit) {
         result[cat].push(row.id as string);
       }

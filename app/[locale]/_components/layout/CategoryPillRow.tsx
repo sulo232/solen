@@ -48,9 +48,7 @@ import { Link } from "next-view-transitions";
 import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import type { SalonCategory } from "@/lib/types";
-import { Home } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { strokeForSize } from "@/lib/icon-stroke";
 
 // Reproduced from layout/Header.tsx (not imported): Header still needs its own copy of
 // CATEGORY_SEARCH_SEGMENTS/categorySegment for logic unrelated to this row (the compact search
@@ -75,7 +73,7 @@ type CategorySearchSegment = (typeof CATEGORY_SEARCH_SEGMENTS)[number];
 // of being stuck in whatever category"). No PNG exists for it, it renders the real Lucide house
 // glyph.
 const HEADER_CATEGORIES: { slug: SalonCategory | "home" | "inspo"; route: string; label: string; iconSrc?: string; home?: boolean }[] = [
-  { slug: "home", route: "", label: "All", home: true },
+  // The "All" (home) pill was here; replaced by a city pill 2026-10-11, itself removed 2026-11-17.
   // HIS OWN NEW ICONS, 2026-08-10. Owner: "I also gave you a fucking branch name for the icons,
   // right, that I made new icons, but you still did not do anything."
   //
@@ -92,14 +90,27 @@ const HEADER_CATEGORIES: { slug: SalonCategory | "home" | "inspo"; route: string
   //
   // As a side effect the row got 5.3 MB lighter: the old PNGs are 1254x1254 originals weighing
   // 1.2 to 1.6 MB each to draw a 28px glyph; these are 168px, 13 to 27 KB.
-  { slug: "coiffeur", route: "coiffeur", label: "Coiffeur", iconSrc: "/icons/categories/v2/coiffeur.png" },
-  { slug: "barbershop", route: "barbershop", label: "Barber", iconSrc: "/icons/categories/v2/barber.png" },
-  { slug: "nails", route: "nails", label: "Nails", iconSrc: "/icons/categories/v2/nails.png" },
-  { slug: "spa", route: "spa", label: "Spa", iconSrc: "/icons/categories/v2/spa.png" },
-  // 2026-08-01 (home-v3 mockup, search-a.html:915): last pill, same icon-treatment (31x31 PNG,
-  // no restyle). Mockup reuses the existing map.png rather than a new asset; matched literally.
-  { slug: "inspo", route: "inspo", label: "Inspo", iconSrc: "/icons/categories/map.png" },
+  //
+  // v3 (owner 2026-10-11, mockup /dev/icon-dryer, "okaz"): his new flat set (dryer + comb,
+  // clipper + scissors, polish, candle + stones). Barber zoomed 1.2x so its thin art matches the
+  // others' size ("the barbershop icon the size like dont match"). v2 stays on disk for revert.
+  //
+  // Photos (owner 2026-11-17 on /dev/search-sheet: "we need icons but how u make it is so ass", then
+  // "lwk photos but round"): round treatment photos replace the v3 PNGs (still on disk for revert).
+  // Square 200px crops: a 33px circle on a 3x phone needs 99px of height (the 120x80 sources blurred).
+  { slug: "coiffeur", route: "coiffeur", label: "Coiffeur", iconSrc: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=200&h=200&fit=crop&crop=faces&q=80" },
+  { slug: "barbershop", route: "barbershop", label: "Barber", iconSrc: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?w=200&h=200&fit=crop&crop=faces&q=80" },
+  { slug: "nails", route: "nails", label: "Nails", iconSrc: "https://images.pexels.com/photos/29877724/pexels-photo-29877724.jpeg?auto=compress&cs=tinysrgb&w=200&h=200&fit=crop" },
+  { slug: "spa", route: "spa", label: "Spa", iconSrc: "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=200&h=200&fit=crop&crop=faces&q=80" },
+  // Inspo pill removed 2026-10-07 (owner: "remove the inspo page from the categories"). Inspo is a
+  // bottom-bar tab now, so a second entry here was a duplicate. See _design-system/REMOVED.md.
 ];
+
+// Owner 2026-11-17 on /dev/search-sheet (picked "Soft white", then 45, "Good"): the pills and the city
+// pill are the search bar's family, white with a soft 0 2px 8px .10 shadow and no edge, 45 tall, 15/500;
+// the selected pill is pressed in: grey (s-bg-sunken), no shadow, ink text (owner 2026-11-17 on
+// /dev/chip-questions, "the black fill fuck no", picked "B. Grey, pressed in"). Replaces 2026-10-22 flat grey.
+const PILL_SHADOW = "shadow-[0_2px_8px_rgba(0,0,0,0.10)]"; // mockup-ok: /dev/search-sheet?v=s45
 
 /**
  * CategoryPillRow, the mobile-only scrollable category strip (All / Coiffeur / Barber / Nails /
@@ -113,7 +124,13 @@ const HEADER_CATEGORIES: { slug: SalonCategory | "home" | "inspo"; route: string
  * Deliberately NON-STICKY (owner 2026-08-01, quoted above): a plain child in normal document flow,
  * no `sticky`/`fixed` class anywhere in this file.
  */
-export default function CategoryPillRow() {
+export default function CategoryPillRow({
+  inPlace,
+}: {
+  /** Filter the current page instead of navigating (owner 2026-11-17 "Filter home in place",
+   *  /dev/home-category). Tapping the picked pill again clears it. */
+  inPlace?: { value: string | null; onChange: (slug: string | null) => void };
+} = {}) {
   const locale = useLocale();
   const tNav = useTranslations("navigation");
   const pathname = usePathname() ?? "/";
@@ -137,7 +154,7 @@ export default function CategoryPillRow() {
       ? (candidate as CategorySearchSegment)
       : null;
   }, [pathname]);
-  const showCategoryChrome = isHome || !!categorySegment || isDiscover;
+  const showCategoryChrome = !!inPlace || isHome || !!categorySegment || isDiscover;
 
   // mockup-ok: public/_mockups/home-v3/search-a.html .sa-cat.is-pressed / the pointerdown handler
   // beneath it. JS-held press state for the category pill, NOT :active (iOS Safari never fires
@@ -190,7 +207,7 @@ export default function CategoryPillRow() {
         // the row's 20 of internal padding added a turn later to give the pills air. Airbnb
         // sits its row DIRECTLY under the bar and lets the row's own padding be the whole
         // gap. Same here now: the padding below is the only thing between them.
-        "md:hidden mx-auto mt-0 max-w-[1280px] px-4",
+        "md:hidden mx-auto mt-0 max-w-[1280px] px-0", // owner 2026-10-07: pills clipped at the 16px gutter on swipe; the scroller now spans the screen and pads itself
         // This row is not a child of the sticky header (it never was, moved 2026-08-01), so there
         // is no ancestor pointer-events:none box to opt back into, but the menuOpen-hide behavior
         // it always had stays unchanged.
@@ -198,8 +215,6 @@ export default function CategoryPillRow() {
       )}
     >
       <div
-        role="tablist"
-        aria-label={tNav("categories")}
         // mockup-ok , owner 2026-08-10: "maybe, like, a little bit smaller, so it fits more,
         // and right now it just has All and those. So it has maybe three and a half or
         // something, so people can know that it's actually scrollable."
@@ -217,13 +232,13 @@ export default function CategoryPillRow() {
         // category, it's already good, it only looks good how it is." So the raised/sunken
         // shadow overlays, the radius, the 14px text and the no-weight-change-on-select rule
         // all stay exactly as they are. Only geometry moved.
-        className="flex items-center gap-2 overflow-x-auto scrollbar-none pt-5 pb-5" // mockup-ok: 20/20, their measured row height 80 against our 64; same 40px pill with more air so it stops dominating. Balance pass 2026-08-11
+        className="flex items-center gap-2 overflow-x-auto scrollbar-none pt-2 pb-3 px-4 scroll-px-4" // mockup-ok: 8/12 since 2026-11-17 (/dev/search-sheet?v=s45: 12 below keeps the 2px+8px pill shadow inside the scroller), 8/20 since 2026-10-07 (the search band above now carries 12 of the old 20 as its own bottom padding), was 20/20, their measured row height 80 against our 64; same 40px pill with more air so it stops dominating. Balance pass 2026-08-11
         style={{
           scrollbarWidth: "none",
-          WebkitMaskImage: "linear-gradient(90deg, #000 90%, transparent)",
-          maskImage: "linear-gradient(90deg, #000 90%, transparent)",
         }}
       >
+        {/* The city pill sat here (2026-10-11 to 2026-11-17); owner 2026-11-17 "Remove city selector". */}
+        <div role="tablist" aria-label={tNav("categories")} className="flex items-center gap-2">
         {HEADER_CATEGORIES
           // No .sort() to the front here (was here, removed): an entity that appears on
           // more than one screen must render the same way on each, so a row that
@@ -235,19 +250,29 @@ export default function CategoryPillRow() {
             // drives category/search-route-only behavior, see showCategoryChrome above), so
             // categorySegment never equals "inspo". isDiscover is the real /inspo-route check;
             // without this branch the Inspo pill could never show selected on its own page.
-            const routeActive = c.home ? isHome : c.slug === "inspo" ? isDiscover : c.slug === categorySegment;
+            const routeActive = c.slug === "inspo" ? isDiscover : c.slug === categorySegment;
             // While a tap is in flight, the tapped pill is the selected one and nothing else is, so
             // the row never shows two fills or none. Falls back to the route the moment it lands.
-            const isActive = optimisticCategory ? optimisticCategory === c.slug : routeActive;
+            const isActive = inPlace
+              ? inPlace.value === c.slug
+              : optimisticCategory ? optimisticCategory === c.slug : routeActive;
             return (
               <Link
                 key={c.slug}
-                href={c.home ? `/${locale}` : `/${locale}/${c.route}`}
+                href={`/${locale}/${c.route}`}
                 role="tab"
                 aria-selected={isActive}
                 onPointerDown={() => handleCategoryPress(c.slug)}
                 onMouseDown={() => handleCategoryPress(c.slug)}
                 onTouchStart={() => handleCategoryPress(c.slug)}
+                onClick={
+                  inPlace
+                    ? (e) => {
+                        e.preventDefault();
+                        inPlace.onChange(isActive ? null : c.slug);
+                      }
+                    : undefined
+                }
                 className={cn(
                   // mockup-ok: public/_mockups/home-v3/search-a.html .sa-cat. 1:1 STRUCTURE,
                   // not just 1:1 values: the pill itself carries no fill and no shadow, only
@@ -255,8 +280,9 @@ export default function CategoryPillRow() {
                   // spans (below) at z-[-1] that hold the actual raised/sunken fills and
                   // cross-fade on opacity. Border stays fully removed per the owner's last
                   // pass: a control carrying elevation drops its border, never both.
-                  "relative isolate inline-flex h-10 shrink-0 items-center gap-1 rounded-[40px] px-3.5 bg-transparent", // mockup-ok: 2026-08-10 geometry shrink, px-3 -> px-2.5 (see row comment above)
-                  "font-body text-[14px] font-normal leading-none text-s-ink", // mockup-ok
+                  "relative isolate inline-flex h-[45px] shrink-0 items-center gap-2 rounded-[40px] pl-1.5 pr-[18px] bg-transparent", // mockup-ok: /dev/search-sheet?v=s45, 6px round the photo so it is concentric with the pill end (DS-4)
+                  "font-body text-[15px] font-[500] leading-none transition-colors duration-[220ms]", // mockup-ok: /dev/search-sheet?v=s45
+                  "text-s-ink",
                   "transition-transform duration-[220ms] ease-[cubic-bezier(0.1,0.9,0.2,1)]", // mockup-ok
                   // NO WEIGHT CHANGE ON SELECT. Owner 2026-07-31: "I don't really like how the
                   // text gets bold once you click it, it looks so weird and off. Don't never
@@ -285,36 +311,18 @@ export default function CategoryPillRow() {
                   aria-hidden
                   className={cn(
                     "pointer-events-none absolute inset-0 z-[-1] rounded-[inherit] bg-white transition-opacity duration-[220ms] ease-[cubic-bezier(0.1,0.9,0.2,1)]", // mockup-ok
+                    PILL_SHADOW,
                     isActive ? "opacity-0" : "opacity-100", // mockup-ok
                   )}
-                  style={{
-                    boxShadow:
-                      "rgba(0,0,0,0.10) 0 3px 2.5px 0, rgba(0,0,0,0.15) 0 1px 1px 0, rgba(0,0,0,0.15) 0 0.8px 0.4px 0, rgb(255,255,255) 0 1px 1.5px 0 inset, rgba(58,58,58,0.02) 0 10px 15px 0 inset, rgba(255,255,255,0.6) 0 -1.5px 0.8px 0 inset, rgba(0,0,0,0.30) 0 -1.5px 0.75px 0 inset",
-                  }}
                 />
                 <span
                   aria-hidden
                   className={cn(
-                    "pointer-events-none absolute inset-0 z-[-1] rounded-[inherit] bg-s-bg-sunken transition-opacity duration-[220ms] ease-[cubic-bezier(0.1,0.9,0.2,1)]", // mockup-ok
+                    "pointer-events-none absolute inset-0 z-[-1] rounded-[inherit] bg-s-bg-sunken transition-opacity duration-[220ms] ease-[cubic-bezier(0.1,0.9,0.2,1)]", // mockup-ok: /dev/chip-questions B
                     isActive ? "opacity-100" : "opacity-0", // mockup-ok
                   )}
-                  style={{
-                    boxShadow:
-                      "rgb(255,255,255) 0 1px 0.5px 0, rgba(0,0,0,0.15) 0 -0.5px 1px 0, rgba(0,0,0,0.05) 0 -1.2px 0.5px 1px, rgba(0,0,0,0.05) 0 8px 16px 0, rgb(255,255,255) -0.2px -1px 1px 0 inset, rgba(0,0,0,0.20) 0.5px 0.7px 2.5px 0 inset, rgba(0,0,0,0.05) -1px -3px 8px 0 inset, rgba(0,0,0,0.10) 0.5px 2px 4px 0 inset, rgba(0,0,0,0.10) 1px 6px 6px 2px inset",
-                  }}
                 />
-                {c.home ? (
-                  // Lucide house glyph, not a PNG (mockup search-a.html:906,944-949).
-                  // lucide-react's `Home` export IS house.js under the hood, same glyph
-                  // the mockup inlines. Boxed to 31x31, the same footprint as the PNG
-                  // category icons beside it, so the row's icons stay one size.
-                  <span
-                    aria-hidden
-                    className="grid h-[28px] w-[28px] shrink-0 place-items-center"
-                  >
-                    <Home size={24} strokeWidth={strokeForSize(24)} />
-                  </span>
-                ) : c.iconSrc ? (
+                {c.iconSrc ? (
                   // THE ICON OVERHAUL, the half of it that is a measured fact rather than a taste
                   // call. Owner 2026-08-10: "I want to overhaul the icons... on top here."
                   //
@@ -337,17 +345,18 @@ export default function CategoryPillRow() {
                   <Image
                     src={c.iconSrc}
                     alt=""
-                    width={64}
-                    height={64}
-                    sizes="84px"
-                    className="h-[28px] w-[28px] shrink-0 object-contain"
+                    width={66}
+                    height={66}
+                    sizes="33px"
+                    className="h-[33px] w-[33px] shrink-0 rounded-full object-cover"
                     aria-hidden
                   />
                 ) : null}
-                {c.slug === "home" || c.slug === "inspo" ? c.label : tNav(c.slug)}
+                {c.slug === "inspo" ? c.label : tNav(c.slug)}
               </Link>
             );
           })}
+        </div>
       </div>
     </div>
   );

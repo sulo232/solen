@@ -1,4 +1,4 @@
-import type { EmailPayload, EmailLocale } from "../email";
+import { escapeHtml, type EmailPayload, type EmailLocale } from "../email";
 import { EMAIL_COLORS } from "../email-colors";
 
 export function offPeakAlert(
@@ -21,10 +21,10 @@ export function offPeakAlert(
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: ${EMAIL_COLORS.ink};">
       <h2 style="color: ${EMAIL_COLORS.ink};">solen.ch</h2>
       <p>Hallo!</p>
-      <p>Es gibt tolle Neuigkeiten für dich: <strong>${data.salonName}</strong> (einer deiner Favoriten) bietet ab sofort einen <strong>Nebenzeiten-Rabatt von ${data.discountPercent}%</strong> an!</p>
+      <p>Es gibt tolle Neuigkeiten für dich: <strong>${escapeHtml(data.salonName)}</strong> (einer deiner Favoriten) bietet ab sofort einen <strong>Nebenzeiten-Rabatt von ${data.discountPercent}%</strong> an!</p>
       <p>Sichere dir diesen Rabatt, indem du deinen Termin schnell während den Nebenzeiten buchst.</p>
       <div style="margin: 30px 0;">
-        <a href="${data.salonUrl}" style="background-color: ${EMAIL_COLORS.ink}; color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; display: inline-block;">
+        <a href="${escapeHtml(data.salonUrl)}" style="background-color: ${EMAIL_COLORS.ink}; color: white; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; display: inline-block;">
           Jetzt Termin sichern
         </a>
       </div>

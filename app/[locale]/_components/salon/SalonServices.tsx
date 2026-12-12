@@ -3,15 +3,19 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { Service, SalonDetail } from "./_shared";
+import { ChevronDown, Users } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import type { Service, SalonDetail, StaffMember } from "./_shared";
 import { capitalize } from "./_shared";
 import { TabPill } from "../primitives/TabPill";
-import { PriceFrom, SeeAllButton, ServiceDisclosureRow } from "../primitives";
-// FROM_LABEL reuse (rule 12, don't re-declare): the locale "ab"/"from"/"des"/"da" price-prefix
-// map SalonCard.tsx and MapSalonDetail.tsx already import from SalonResultCard.
-import { FROM_LABEL } from "../search/SalonResultCard";
+import { Avatar, PriceFrom, SeeAllButton, ServiceDisclosureRow, butterPress } from "../primitives";
+import { GLIDE_EASE } from "../primitives/motion";
+import ToggleCircle from "@/components-legacy/booking/ToggleCircle";
 import { cn } from "@/lib/utils";
 import { localizedField } from "@/lib/i18n/localized-field";
+
+/** What the salon page's total bar shows (owner 2026-10-07, book-in-place 1B). */
+export type PdpCart = { count: number; total: number; minutes: number; href: string };
 
 /**
  * Duration label. Owner spec (2026-06-09): ALWAYS minutes, lowercase "min",
@@ -44,16 +48,21 @@ export function SalonServices({
   services,
   locale,
   slug,
-  salon,
+  staff = [],
+  onCartChange,
 }: {
   services: Service[];
   locale: string;
   slug: string;
-  /** V2-D53.3: full salon object passed so the "Alle ansehen" sheet
-   *  can render the sticky cart sidebar with salon info + thumbnail. */
-  salon: SalonDetail;
+  /** V2-D53.3: full salon object (kept for callers; the sheet that used it was removed 2026-07-19). */
+  salon?: SalonDetail;
+  /** Stylists, for the "Anyone" pill (owner 2026-10-07, 2C). */
+  staff?: StaffMember[];
+  /** Book-in-place (owner 2026-10-07, 1B): the page's bottom bar shows this total. */
+  onCartChange?: (cart: PdpCart | null) => void;
 }) {
   const t = useTranslations("salonDetail");
+  const tSel = useTranslations("booking.serviceSelection");
   // V2-D53.3: group by subcategory (Schnitt/Farbe/Styling/...) when available,
   // falling back to top-level category for older seed data.
   const grouped = React.useMemo(() => {
@@ -73,17 +82,6 @@ export function SalonServices({
 
   // Compute the "alle" group lazily so any category change flows through one map.
   const fullList = React.useMemo(() => Object.values(grouped).flat(), [grouped]);
-
-  if (services.length === 0) {
-    return (
-      <section id="section-services">
-        <SectionHeader>Services</SectionHeader>
-        <p className="font-body mt-4 text-[14px] text-s-ink-2">
-          Dieser Salon hat noch keine Services hinterlegt.
-        </p>
-      </section>
-    );
-  }
 
   const visible = activeCat === "alle" ? fullList : (grouped[activeCat] ?? []);
   // Inline cap raised 5 -> 6 (2026-08-15). Not a taste tweak: FLOORS LAW 3 sets the density floor
@@ -113,6 +111,59 @@ export function SalonServices({
     return out;
   }, [shown]);
 
+  // Owner 2026-10-07 (book-in-place, his pick 1B with 2C, mockup public/_mockups/book-in-place-2026-10):
+  // services are added right here with the booking flow's own + toggle, a total bar slides up, and an
+  // "Anyone" pill picks a stylist first. Picking a stylist greys out what they don't do (a stylist with
+  // no service links does everything, the same rule as the stylist step) and the stylist step is skipped.
+  const [picked, setPicked] = React.useState<string[]>([]);
+  const [stylist, setStylist] = React.useState<string>("any");
+  const chosen = staff.find((m) => m.id === stylist) ?? null;
+  const doesService = React.useCallback(
+    (id: string) => !chosen || !chosen.service_ids?.length || chosen.service_ids.includes(id),
+    [chosen],
+  );
+  const toggle = (id: string) =>
+    setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+  const pickStylist = (id: string) => {
+    setStylist(id);
+    const m = staff.find((x) => x.id === id);
+    if (m?.service_ids?.length) setPicked((cur) => cur.filter((x) => m.service_ids!.includes(x)));
+  };
+
+  const bookingBase = `/${locale}/salon/${slug}/booking`;
+  const handoff = (extra: string) => {
+    const q = [picked.length ? `services=${picked.join(",")}` : "", chosen ? `staff=${chosen.id}` : "", extra]
+      .filter(Boolean)
+      .join("&");
+    return q ? `${bookingBase}?${q}` : bookingBase;
+  };
+
+  React.useEffect(() => {
+    if (!onCartChange) return;
+    const rows = picked.map((id) => services.find((x) => x.id === id)).filter((x): x is Service => !!x);
+    if (rows.length === 0) return onCartChange(null);
+    const hasStaffStep = staff.length > 1;
+    onCartChange({
+      count: rows.length,
+      total: rows.reduce((sum, x) => sum + x.price, 0),
+      minutes: rows.reduce((sum, x) => sum + x.duration_minutes, 0),
+      href: handoff(chosen || !hasStaffStep ? "step=datetime" : "step=staff"),
+    });
+    // handoff reads picked/chosen, both already deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked, chosen, services, staff.length, onCartChange]);
+
+  if (services.length === 0) {
+    return (
+      <section id="section-services">
+        <SectionHeader>Services</SectionHeader>
+        <p className="font-body mt-4 text-[14px] text-s-ink-2">
+          Dieser Salon hat noch keine Services hinterlegt.
+        </p>
+      </section>
+    );
+  }
+
   // Inline preview = the active category's first 5 as ONE flat grouped list-card.
   // Real-category organization is the filter pills above (and the full per-category
   // sectioned view lives in "Alle ansehen" → booking). The old invented
@@ -123,10 +174,14 @@ export function SalonServices({
     <section id="section-services">
       <SectionHeader>Services</SectionHeader>
 
+      {staff.length > 1 && (
+        <StylistPill staff={staff} value={stylist} onChange={pickStylist} anyLabel={t("anyStylist")} />
+      )}
+
       {/* Filter pills — always render when there's any service. Synthetic
           "Alle" appears first; real categories follow. (V2-D53.3 fix #6) */}
       {categories.length > 0 && (
-        <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-4 -mb-2 mt-3 flex gap-2 overflow-x-auto px-4 pt-1 pb-3 scroll-px-4 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:snap-start md:mx-0 md:px-0 md:scroll-px-0">{/* owner 2026-10-07: chips ran out at the gutter with a hard cut and no snap; now edge to edge with snap */}
           {/* V3-D202 (A6): inline filter chips → <TabPill> primitive. */}
           {categories.map((c) => (
             <TabPill
@@ -160,12 +215,22 @@ export function SalonServices({
       <div className="mt-5 space-y-8">
         {shownGroups.map((g) => (
           <section key={g.key}>
-            <h3 className="font-display mb-3 text-[16px] font-semibold capitalize tracking-[-0.01em] text-s-ink">
+            <h3 className="font-display mb-3 text-[16px] font-[500] leading-[22px] capitalize text-s-ink">
               {capitalize(g.key)}
             </h3>
-            <ul className="overflow-hidden rounded-[24px] border border-s-border bg-white shadow-whisper">
+            <ul className="overflow-hidden rounded-[24px] border border-s-border bg-white">
               {g.items.map((s) => (
-                <ServiceRow key={s.id} service={s} locale={locale} slug={slug} />
+                <ServiceRow
+                  key={s.id}
+                  service={s}
+                  locale={locale}
+                  selected={picked.includes(s.id)}
+                  available={doesService(s.id)}
+                  onToggle={() => toggle(s.id)}
+                  choicesHref={handoff(`open=${s.id}`)}
+                  addLabel={tSel("add")}
+                  removeLabel={tSel("remove")}
+                />
               ))}
             </ul>
           </section>
@@ -177,7 +242,7 @@ export function SalonServices({
       {visible.length > 0 && (
         <div className="mt-5 flex justify-center">
           {/* mockup-ok: SeeAllButton port, byte-identical pill class string */}
-          <SeeAllButton label={t("viewAllServices")} href={`/${locale}/salon/${slug}/booking`} />
+          <SeeAllButton label={t("viewAllServices")} href={handoff("")} />
         </div>
       )}
 
@@ -188,13 +253,25 @@ export function SalonServices({
 function ServiceRow({
   service,
   locale,
-  slug,
+  selected,
+  available,
+  onToggle,
+  choicesHref,
+  addLabel,
+  removeLabel,
 }: {
   service: Service;
   locale: string;
-  slug: string;
+  selected: boolean;
+  /** False when the chosen stylist does not do this service (2C): greyed, not addable. */
+  available: boolean;
+  onToggle: () => void;
+  /** A service with a required option or add-ons opens the booking flow's sheet for it. */
+  choicesHref: string;
+  addLabel: string;
+  removeLabel: string;
 }) {
-  const t = useTranslations("salonDetail");
+  const name = localizedField(service as unknown as Record<string, unknown>, "name", locale);
   // V3-D227 (2026-05-27, user-paste Fresha service-row spec):
   //   - 3-row stack: name (16/700) / duration grey (14/400 "30 Min.") / price (15/700 "ab N CHF")
   //   - NO description line in the list view (Fresha doesn't show it, keeps density). SUPERSEDED
@@ -230,28 +307,41 @@ function ServiceRow({
     <div className="flex items-center justify-between gap-4">
       <ServiceDisclosureRow
         title={
-          <div className="font-body text-[15px] font-medium text-s-ink md:text-[16px]">
-            {localizedField(service as unknown as Record<string, unknown>, "name", locale)}
+          <div className="font-body text-[16px] font-[500] leading-[22px] text-s-ink">
+            {name}
           </div>
         }
         meta={
-          <div className="font-body mt-1 text-[13px] text-s-ink-2 md:text-[14px]">
+          <div className="font-body mt-1 text-[14px] leading-5 text-s-ink-2">
             {formatDurationDE(service.duration_minutes)}
           </div>
         }
         description={localizedField(service as unknown as Record<string, unknown>, "description", locale)}
         price={
-          <div className="font-body mt-3 text-[14px] text-s-ink md:text-[15px]">
-            <PriceFrom amount={service.price} label={FROM_LABEL[locale] ?? FROM_LABEL.de} emphasis />
+          <div className="font-body mt-3 text-[14px] text-s-ink">
+            {/* Owner 2026-10-07: "remove all from ... the from". The row price is this service's exact base price */}
+            {/* (no staff overrides; paid options are priced where they are picked), so it stands bare. */}
+            <PriceFrom amount={service.price} emphasis />
           </div>
         }
       />
-      <Link
-        href={`/${locale}/salon/${slug}/booking?service=${service.id}`}
-        className="font-body shrink-0 rounded-full border border-s-border bg-white px-5 py-2 text-[13px] font-medium text-s-ink transition-[colors,transform] hover:bg-s-bg-sunken active:scale-[0.97] active:duration-[80ms] active:ease-glide md:px-6 md:py-2.5 md:text-[14px]"
-      >
-        {t("book")}
-      </Link>
+      {/* Owner 2026-10-07 (1B): "Book" became the booking flow's own + toggle, added in place. */}
+      {service.has_choices && available ? (
+        <Link href={choicesHref} aria-label={`${addLabel}: ${name}`} className={cn("shrink-0", butterPress("icon"))}>
+          <ToggleCircle selected={false} />
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={onToggle}
+          disabled={!available}
+          aria-pressed={selected}
+          aria-label={`${selected ? removeLabel : addLabel}: ${name}`}
+          className={cn("shrink-0 disabled:cursor-not-allowed", butterPress("icon"))}
+        >
+          <ToggleCircle selected={selected} />
+        </button>
+      )}
     </div>
   );
 
@@ -262,16 +352,124 @@ function ServiceRow({
   // neighbour per the row-list convention (SalonBundles.tsx:148 py-3, SalonProducts.tsx:105
   // py-3.5) is closer to 16 than 20.
   return (
-    <li className="border-t border-s-border px-5 py-4 first:border-t-0 md:px-6">
+    <li
+      className={cn(
+        "border-t border-s-border px-5 py-4 transition-[background-color,opacity] duration-200 ease-glide first:border-t-0 md:px-6",
+        selected && "bg-s-bg-sunken/60",
+        !available && "opacity-40",
+      )}
+    >
       {inner}
     </li>
+  );
+}
+
+/**
+ * The "Anyone" pill (owner 2026-10-07, his pick 2C in public/_mockups/book-in-place-2026-10): a 40px
+ * capsule with a 28px avatar, the name and a chevron, opening a list of Anyone plus every stylist.
+ */
+function StylistPill({
+  staff,
+  value,
+  onChange,
+  anyLabel,
+}: {
+  staff: StaffMember[];
+  value: string;
+  onChange: (id: string) => void;
+  anyLabel: string;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const wrap = React.useRef<HTMLDivElement>(null);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const reduce = useReducedMotion();
+  const chosen = staff.find((m) => m.id === value) ?? null;
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const anyMark = (px: number) => (
+    <span
+      className="grid shrink-0 place-items-center rounded-full border border-s-border bg-white text-s-ink"
+      style={{ width: px, height: px }}
+      aria-hidden
+    >
+      <Users size={Math.round(px * 0.5)} strokeWidth={2} />
+    </span>
+  );
+  const pick = (id: string) => {
+    onChange(id);
+    setOpen(false);
+    trigger.current?.focus();
+  };
+
+  return (
+    <div ref={wrap} className="relative mt-4">
+      <button
+        ref={trigger}
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="font-body inline-flex h-10 items-center gap-2 rounded-full border border-s-border bg-white pl-1.5 pr-3 text-[14px] font-medium text-s-ink transition-transform active:scale-[0.97] active:duration-[80ms] active:ease-glide"
+      >
+        {chosen ? <Avatar src={chosen.avatar_url} name={chosen.name} size={28} /> : anyMark(28)}
+        {chosen ? chosen.name : anyLabel}
+        <ChevronDown size={16} strokeWidth={2} className="text-s-ink-2" aria-hidden />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.ul
+            role="listbox"
+            aria-label={anyLabel}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: -4, filter: "blur(4px)" }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4, filter: "blur(4px)" }}
+            transition={{ duration: 0.2, ease: GLIDE_EASE }}
+            className="absolute inset-x-0 top-full z-30 mt-2 rounded-[16px] border border-s-border bg-white p-1.5 shadow-elevation-3"
+          >
+            {[{ id: "any", name: anyLabel, avatar_url: null as string | null }, ...staff].map((m) => (
+              <li key={m.id} role="option" aria-selected={value === m.id}>
+                <button
+                  type="button"
+                  onClick={() => pick(m.id)}
+                  className={cn(
+                    "font-body flex w-full items-center gap-3 rounded-[10px] p-2 text-left text-[14px] leading-5 font-medium text-s-ink transition-colors duration-200 ease-glide hover:bg-s-bg-sunken",
+                    value === m.id && "bg-s-bg-sunken",
+                  )}
+                >
+                  {m.id === "any" ? anyMark(36) : <Avatar src={m.avatar_url} name={m.name} size={36} />}
+                  {m.name}
+                </button>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
 function SectionHeader({ children }: { children: React.ReactNode }) {
   return (
     // V3-D202 (A6): font-body → font-display Inter Tight + Scale B clamp + tracking lock.
-    <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+    <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
       {children}
     </h2>
   );

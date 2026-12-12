@@ -192,11 +192,11 @@ export default function QueueTrackingPage() {
 
   if (notFound || !data) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-white px-4 text-center">
         <TicketX size={60} strokeWidth={1.25} className="mb-6 text-s-ink" aria-hidden />
-        <h1 className="font-heading text-[20px] font-bold text-s-ink">{l.notFound}</h1>
+        <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{l.notFound}</h1>
         <p className="mt-1.5 max-w-[300px] text-[14px] leading-relaxed text-s-ink-2">{l.notFoundSub}</p>
-        <Link href={`/${locale}`} className="mt-6 rounded-btn bg-s-ink px-6 py-3 font-heading text-[14px] font-semibold text-white transition-transform active:scale-[0.98]">
+        <Link href={`/${locale}`} className="mt-6 rounded-btn bg-s-ink px-6 py-3 font-heading text-[15px] font-[600] text-white transition-transform active:scale-[0.98]">
           {l.home}
         </Link>
         <Link href={`/${locale}/help`} className="mt-4 text-[14px] font-semibold text-s-accent transition-opacity active:opacity-60">
@@ -235,12 +235,12 @@ export default function QueueTrackingPage() {
     const sentiColor = rating >= 4 ? "text-s-success" : rating === 3 ? "text-s-ink-2" : "text-s-warning-text";
     return (
       <div className="flex min-h-screen flex-col bg-white">
-        <div className="flex flex-1 flex-col items-center px-5 pb-8 pt-12">
+        <div className="flex flex-1 flex-col items-center px-4 pb-8 pt-12">
           {/* success peak */}
-          <div className="flex h-[58px] w-[58px] items-center justify-center rounded-full bg-s-success text-white shadow-[0_8px_20px_rgba(22,163,74,.32)]">
+          <div className="flex h-[58px] w-[58px] items-center justify-center rounded-full bg-s-success text-white">
             <Check size={28} strokeWidth={3} />
           </div>
-          <h1 className="mt-3.5 font-heading text-[24px] font-bold tracking-[-.02em] text-s-ink">{l.done}</h1>
+          <h1 className="mt-3.5 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{l.done}</h1>
 
           {/* barber chip + rate prompt */}
           {data.recipientName && (
@@ -264,13 +264,13 @@ export default function QueueTrackingPage() {
               </button>
             ))}
           </div>
-          {rating > 0 && <div className={`mt-3 font-heading text-[16px] font-bold ${sentiColor}`}>{senti[rating - 1]}</div>}
-          {rating === 0 && <p className="mt-2.5 text-[12.5px] text-s-ink-2">{locale === "en" ? "Tap to rate" : locale === "fr" ? "Touchez pour noter" : locale === "it" ? "Tocca per votare" : "Tippe zum Bewerten"}</p>}
+          {rating > 0 && <div className={`mt-3 font-heading text-[16px] font-[500] leading-[22px] ${sentiColor}`}>{senti[rating - 1]}</div>}
+          {rating === 0 && <p className="mt-2.5 text-[14px] leading-5 text-s-ink-2">{locale === "en" ? "Tap to rate" : locale === "fr" ? "Touchez pour noter" : locale === "it" ? "Tocca per votare" : "Tippe zum Bewerten"}</p>}
 
           {/* >=3 → tip (reuses the real Stripe-wired TipFlow) */}
           {rating >= 3 && (
             <>
-              <div className="mt-6 w-full max-w-sm overflow-hidden rounded-[22px] border border-s-border bg-white shadow-[0_8px_26px_-16px_rgba(10,10,10,.16)]">
+              <div className="mt-6 w-full max-w-sm overflow-hidden rounded-[22px] border border-s-border bg-white">
                 <TipFlow
                   recipientName={tipRecipient}
                   recipientPhoto={data.recipientPhoto}
@@ -282,33 +282,33 @@ export default function QueueTrackingPage() {
                   onClose={() => { void sendReview(ratingRef.current, false); router.push(`/${locale}`); }}
                 />
               </div>
-              <button type="button" onClick={() => exitHome(false)} className="mt-4 text-[13.5px] font-medium text-s-ink-2 transition-colors hover:text-s-ink-2">{l.noTip}</button>
+              <button type="button" onClick={() => exitHome(false)} className="mt-4 text-[15px] font-[600] text-s-ink-2 transition-colors hover:text-s-ink">{l.noTip}</button>
             </>
           )}
 
           {/* <3 → feedback + help instead of a tip ask */}
           {rating > 0 && rating < 3 && (
             <>
-              <div className="mt-6 w-full max-w-sm rounded-[22px] border border-s-border bg-white p-[18px] shadow-[0_8px_26px_-16px_rgba(10,10,10,.16)]">
-                <div className="font-heading text-[16px] font-bold text-s-ink">{l.lowTitle}</div>
-                <div className="mt-1 text-[13px] leading-[1.4] text-s-ink-2">{l.lowSub}</div>
+              <div className="mt-6 w-full max-w-sm rounded-[22px] border border-s-border bg-white p-[18px]">
+                <div className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{l.lowTitle}</div>
+                <div className="mt-1 text-[14px] leading-5 text-s-ink-2">{l.lowSub}</div>
                 <textarea
                   value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder={l.fbPlaceholder}
-                  className="mt-3 min-h-[74px] w-full resize-none p-3 text-[13.5px] text-s-ink placeholder:text-s-ink-2" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+                  className="mt-3 min-h-[74px] w-full resize-none p-3 text-[16px] text-s-ink placeholder:text-s-ink-2" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
                 />
                 {data.salonSlug && (
                   <Link href={`/${locale}/salon/${data.salonSlug}`} className="mt-3 flex items-center gap-3 rounded-[14px] border border-s-border p-3 transition-transform active:scale-[0.98]">
                     <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[9px] bg-s-accent-pale text-s-accent"><HelpCircle size={19} strokeWidth={2.2} /></span>
-                    <div className="flex-1"><div className="text-[13.5px] font-semibold text-s-ink">{l.helpTitle}</div><div className="mt-0.5 text-[11.5px] text-s-ink-2">{l.helpSub}</div></div>
+                    <div className="flex-1"><div className="text-[14px] font-[500] leading-5 text-s-ink">{l.helpTitle}</div><div className="mt-0.5 text-[14px] leading-5 text-s-ink-2">{l.helpSub}</div></div>
                     <ChevronRight size={18} strokeWidth={1.9} className="text-s-ink-2" />
                   </Link>
                 )}
               </div>
               <div className="mt-5 w-full max-w-sm">
-                <button type="button" onClick={() => exitHome(true)} className="flex w-full items-center justify-center gap-2 rounded-full bg-s-accent py-3.5 font-heading text-[14px] font-semibold text-white transition-transform active:scale-[0.98]">
+                <button type="button" onClick={() => exitHome(true)} className="flex w-full items-center justify-center gap-2 rounded-full bg-s-accent py-3.5 font-heading text-[15px] font-[600] text-white transition-transform active:scale-[0.98]">
                   <Send size={17} strokeWidth={1.9} /> {l.fbSend}
                 </button>
-                <button type="button" onClick={() => exitHome(false)} className="mt-3 block w-full text-center text-[13.5px] font-medium text-s-ink-2">{l.skip2}</button>
+                <button type="button" onClick={() => exitHome(false)} className="mt-3 block w-full text-center text-[15px] font-[600] text-s-ink-2">{l.skip2}</button>
               </div>
             </>
           )}
@@ -320,11 +320,11 @@ export default function QueueTrackingPage() {
   // ---- Cancelled / no-show: focused, centered ----
   if (isCancelled || isNoShow) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-white px-4 text-center">
         <AlertCircle size={60} strokeWidth={1.25} className="mb-6 text-s-ink" aria-hidden />
-        <h1 className="font-heading text-[20px] font-bold text-s-ink">{isCancelled ? l.cancelled : l.noShow}</h1>
+        <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{isCancelled ? l.cancelled : l.noShow}</h1>
         <p className="mt-1.5 max-w-[300px] text-[14px] leading-relaxed text-s-ink-2">{isCancelled ? l.cancelledSub : l.noShowSub}</p>
-        <Link href={`/${locale}`} className="mt-6 rounded-btn bg-s-ink px-6 py-3 font-heading text-[14px] font-semibold text-white transition-transform active:scale-[0.98]">
+        <Link href={`/${locale}`} className="mt-6 rounded-btn bg-s-ink px-6 py-3 font-heading text-[15px] font-[600] text-white transition-transform active:scale-[0.98]">
           {l.home}
         </Link>
       </div>
@@ -401,23 +401,23 @@ export default function QueueTrackingPage() {
         )}
         {/* photo counter (Fresha/PDP pattern) — only with more than one photo */}
         {photos.length > 1 && (
-          <div className="pointer-events-none absolute bottom-8 right-3.5 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-bold tabular-nums text-white backdrop-blur-sm">
+          <div className="pointer-events-none absolute bottom-8 right-3.5 rounded-full bg-black/45 px-2.5 py-1 text-[13px] font-[600] leading-[18px] tabular-nums text-white backdrop-blur-sm">
             {photoIdx + 1} / {photos.length}
           </div>
         )}
         <div className="pointer-events-none absolute bottom-8 left-[18px] text-white">
-          <div className="font-heading text-[19px] font-bold tracking-[-.015em]">{data.salonName ?? "Store"}</div>
+          <div className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">{data.salonName ?? "Store"}</div>
           {data.salonAddress && (
-            <div className="mt-0.5 flex items-center gap-1.5 text-[12.5px] opacity-90">
+            <div className="mt-0.5 flex items-center gap-1.5 text-[14px] leading-5 opacity-90">
               <MapPin size={13} />{data.salonAddress}
             </div>
           )}
         </div>
       </div>
 
-      <div className="relative z-10 -mt-5 flex-1 rounded-t-[20px] bg-white px-5 pt-5">
+      <div className="relative z-10 -mt-5 flex-1 rounded-t-[20px] bg-white px-4 pt-5">
         {/* mockup-ok: LIVE badge sentence case per copy rule 5, no uppercase/tracking */}
-        <span className="inline-flex items-center gap-[7px] rounded-full bg-s-accent-pale py-[5px] pl-2.5 pr-[11px] text-[12px] font-semibold text-s-accent">
+        <span className="inline-flex items-center gap-[7px] rounded-full bg-s-accent-pale py-[5px] pl-2.5 pr-[11px] text-[13px] font-[600] leading-[18px] text-s-accent">
           <span className="relative flex h-[7px] w-[7px]">
             {/* mockup-ok: WCAG 2.2.2 conformance fix. `animate-ping` (Tailwind default,
                 infinite) ran for as long as this tracker is open, "a screen built to be
@@ -433,7 +433,7 @@ export default function QueueTrackingPage() {
         </span>
 
         {/* clean status: ETA + position (no ticket code here) */}
-        <h1 className="mt-[9px] font-heading text-[30px] font-bold leading-[1.05] tracking-[-.02em] text-s-ink">
+        <h1 className="mt-[9px] font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
           {isUp ? l.youreUp : data.estimatedWaitMinutes > 0 ? `${l.minLeft} ${data.estimatedWaitMinutes} ${l.min}` : l.soon}
         </h1>
         {isUp ? (
@@ -462,7 +462,7 @@ export default function QueueTrackingPage() {
                   style={{ transform: `scaleX(${pct / 100})` }}
                 />
               </div>
-              <p className="mt-1.5 text-[12px] tabular-nums text-s-ink-2">
+              <p className="mt-1.5 text-[14px] leading-5 tabular-nums text-s-ink-2">
                 {elapsedMin} / ~{totalMin} {l.min}
               </p>
             </div>
@@ -488,7 +488,7 @@ export default function QueueTrackingPage() {
                     {/* ig9 (owner-approved 2026-07-16): calibrated size-to-stroke table, lib/icon-stroke.ts */}
                     <s.Icon size={18} strokeWidth={strokeForSize(18)} />
                   </div>
-                  <span className={`text-center text-[10.5px] font-semibold leading-[1.2] ${st === "future" ? "text-s-ink-2" : "text-s-ink"}`}>{s.label}</span>
+                  <span className={`text-center text-[13px] font-[600] leading-[18px] ${st === "future" ? "text-s-ink-2" : "text-s-ink"}`}>{s.label}</span>
                 </div>
                 {i < STEPS.length - 1 && (
                   <div className={`mt-[19px] h-[2px] min-w-[8px] flex-1 rounded-full ${lineDone ? "bg-s-accent" : "bg-s-border"}`} />
@@ -501,18 +501,18 @@ export default function QueueTrackingPage() {
         {/* WHILE YOU WAIT - Uber pattern: header + one rich card (hidden once you're in the chair) */}
         {isWaiting && data.salonSlug && (
           <>
-            <div className="mb-3 mt-6 font-heading text-[17px] font-bold tracking-[-.01em] text-s-ink">{waitHeader}</div>
+            <div className="mb-3 mt-6 font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{waitHeader}</div>
             <Link
               href={`/${locale}/salon/${data.salonSlug}`}
-              className="block overflow-hidden rounded-[18px] border border-s-border bg-white shadow-[0_8px_26px_-16px_rgba(10,10,10,.16)] transition-transform active:scale-[0.98]"
+              className="block overflow-hidden rounded-[18px] border border-s-border bg-white transition-transform active:scale-[0.98]"
             >
               <div className="p-4">
                 <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-s-accent-pale text-s-accent">
                   <Scissors size={18} strokeWidth={1.9} />
                 </span>
-                <div className="mt-2.5 font-heading text-[16px] font-bold tracking-[-.01em] text-s-ink">{l.inspoTitle}</div>
-                <div className="mt-1 text-[13px] leading-[1.42] text-s-ink-2">{l.inspoSub}</div>
-                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-s-accent-pale px-[15px] py-[9px] text-[13.5px] font-semibold text-s-accent">
+                <div className="mt-2.5 font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{l.inspoTitle}</div>
+                <div className="mt-1 text-[14px] leading-5 text-s-ink-2">{l.inspoSub}</div>
+                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-s-accent-pale px-[15px] py-[9px] text-[13px] font-[600] leading-[18px] text-s-accent">
                   {l.seeLooks} <ArrowRight size={15} strokeWidth={1.9} />
                 </span>
               </div>
@@ -522,7 +522,7 @@ export default function QueueTrackingPage() {
 
         {/* Dein Termin barber + service */}
         {(data.recipientName || localizedServiceName) && (
-          <div className="mt-4 rounded-[20px] border border-s-border bg-white p-4 shadow-[0_8px_26px_-16px_rgba(10,10,10,.16)]">
+          <div className="mt-4 rounded-[20px] border border-s-border bg-white p-4">
             {data.recipientName && (
               <div className="flex items-center gap-[13px]">
                 {data.recipientPhoto ? (
@@ -534,8 +534,8 @@ export default function QueueTrackingPage() {
                   </div>
                 )}
                 <div>
-                  <div className="font-heading text-[15.5px] font-bold text-s-ink">{data.recipientName}</div>
-                  <div className="mt-0.5 flex items-center gap-[5px] text-[12.5px] text-s-ink-2">
+                  <div className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{data.recipientName}</div>
+                  <div className="mt-0.5 flex items-center gap-[5px] text-[14px] leading-5 text-s-ink-2">
                     {data.recipientRating != null && (
                       <><Star size={13} className="fill-s-star text-s-star" /><span className="font-heading font-bold tabular-nums text-s-ink">{data.recipientRating.toFixed(1)}</span></>
                     )}
@@ -547,11 +547,11 @@ export default function QueueTrackingPage() {
             {localizedServiceName && (
               <div className={`flex items-center gap-3 ${data.recipientName ? "mt-3.5 border-t border-s-border pt-3.5" : ""}`}>
                 <div className="flex-1">
-                  <div className="font-heading text-[14.5px] font-semibold text-s-ink">{localizedServiceName}</div>
-                  {data.serviceDuration != null && <div className="mt-0.5 text-[12.5px] text-s-ink-2"><span className="tabular-nums">{data.serviceDuration}</span> {l.min}</div>}
+                  <div className="font-heading text-[14px] font-[500] leading-5 text-s-ink">{localizedServiceName}</div>
+                  {data.serviceDuration != null && <div className="mt-0.5 text-[14px] leading-5 text-s-ink-2"><span className="tabular-nums">{data.serviceDuration}</span> {l.min}</div>}
                 </div>
                 {data.servicePrice != null && (
-                  <span className="font-heading text-[15px] font-bold tabular-nums text-s-ink">CHF {data.servicePrice}</span>
+                  <span className="font-heading text-[14px] font-[500] leading-5 tabular-nums text-s-ink">CHF {data.servicePrice}</span>
                 )}
               </div>
             )}
@@ -562,16 +562,16 @@ export default function QueueTrackingPage() {
         {data.salonAddress && mapsHref && (
           <a
             href={mapsHref} target="_blank" rel="noopener noreferrer"
-            className="mt-4 flex items-center gap-3 rounded-[20px] border border-s-border bg-white p-4 shadow-[0_8px_26px_-16px_rgba(10,10,10,.16)] transition-transform active:scale-[0.98]"
+            className="mt-4 flex items-center gap-3 rounded-[20px] border border-s-border bg-white p-4 transition-transform active:scale-[0.98]"
           >
             <MapPin size={18} strokeWidth={1.9} className="text-s-ink-2" />
-            <div className="flex-1 font-heading text-[14px] font-semibold text-s-ink">{data.salonAddress}</div>
+            <div className="flex-1 font-heading text-[14px] font-[500] leading-5 text-s-ink">{data.salonAddress}</div>
             <ChevronRight size={18} strokeWidth={1.9} className="text-s-ink-2" />
           </a>
         )}
 
         {/* small, support-only ticket reference */}
-        <div className="mt-[18px] flex items-center justify-center gap-[7px] text-[12px] text-s-ink-2">
+        <div className="mt-[18px] flex items-center justify-center gap-[7px] text-[14px] leading-5 text-s-ink-2">
           <Ticket size={13} /> {l.ticketNr} <span className="font-heading font-semibold tabular-nums text-s-ink-2">{data.customerName}</span>
         </div>
 
@@ -579,13 +579,13 @@ export default function QueueTrackingPage() {
       </div>
 
       {/* action bar */}
-      <div className="flex gap-2.5 px-5 pb-6 pt-4">
+      <div className="flex gap-2.5 px-4 pb-6 pt-4">
         {mapsHref ? (
-          <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-[7px] rounded-full bg-s-accent py-3.5 font-heading text-[14px] font-semibold text-white transition-transform active:scale-[0.98]">
+          <a href={mapsHref} target="_blank" rel="noopener noreferrer" className="flex flex-1 items-center justify-center gap-[7px] rounded-full bg-s-accent py-3.5 font-heading text-[15px] font-[600] text-white transition-transform active:scale-[0.98]">
             <Navigation size={17} strokeWidth={1.9} className="fill-white" /> {l.directions}
           </a>
         ) : (
-          <Link href={`/${locale}`} className="flex flex-1 items-center justify-center rounded-full bg-s-ink py-3.5 font-heading text-[14px] font-semibold text-white transition-transform active:scale-[0.98]">
+          <Link href={`/${locale}`} className="flex flex-1 items-center justify-center rounded-full bg-s-ink py-3.5 font-heading text-[15px] font-[600] text-white transition-transform active:scale-[0.98]">
             {l.home}
           </Link>
         )}
@@ -612,7 +612,7 @@ export default function QueueTrackingPage() {
             type="button"
             onClick={() => setCancelConfirmOpen(false)}
             disabled={cancelling}
-            className="rounded-full border border-s-border bg-white px-5 py-2.5 text-[14px] font-semibold text-s-ink transition-colors hover:bg-s-bg-sunken disabled:opacity-50"
+            className="rounded-full border border-s-border bg-white px-5 py-2.5 text-[15px] font-[600] text-s-ink transition-colors hover:bg-s-bg-sunken disabled:opacity-50"
           >
             {l.keepTicket}
           </button>
@@ -620,7 +620,7 @@ export default function QueueTrackingPage() {
             type="button"
             onClick={() => { void handleCancel(); }}
             disabled={cancelling}
-            className="rounded-full bg-s-error px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:brightness-[1.06] disabled:opacity-50"
+            className="rounded-full bg-s-error px-5 py-2.5 text-[15px] font-[600] text-white transition-colors hover:brightness-[1.06] disabled:opacity-50"
           >
             {cancelling ? <Spinner size="sm" invert /> : l.cancel}
           </button>

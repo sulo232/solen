@@ -60,13 +60,13 @@ export default function WalkinTipPage() {
         cta: "Zur Startseite",
       };
     return (
-      <div className="flex min-h-screen items-center justify-center bg-s-bg-sunken px-5">
-        <div className="w-full max-w-sm rounded-card bg-white p-8 text-center shadow-elevation-1">
-          <h1 className="font-heading text-[18px] font-semibold text-s-ink">{x.title}</h1>
-          <p className="mt-2 text-[13.5px] leading-relaxed text-s-ink-2">{x.body}</p>
+      <div className="flex min-h-screen items-center justify-center bg-s-bg-sunken px-4">
+        <div className="w-full max-w-sm rounded-card bg-white p-8 text-center border border-s-border">
+          <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{x.title}</h1>
+          <p className="mt-2 text-[14px] leading-5 text-s-ink-2">{x.body}</p>
           <button
             onClick={() => router.push(`/${locale}`)}
-            className="mt-6 w-full rounded-btn border border-s-border bg-white py-3 font-heading text-[14px] font-semibold text-s-ink transition-colors hover:border-s-ink"
+            className="mt-6 w-full rounded-btn border border-s-border bg-white py-3 font-heading text-[15px] font-[600] text-s-ink transition-colors hover:border-s-ink"
           >
             {x.cta}
           </button>

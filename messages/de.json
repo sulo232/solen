@@ -139,6 +139,8 @@
     "coiffeur": "Coiffeur",
     "nails": "Nägel",
     "spa": "Spa",
+    "physio": "Physiotherapie",
+    "fitness": "Fitness",
     "makeup": "Makeup",
     "waxing": "Waxing",
     "account": "Profil",
@@ -329,6 +331,7 @@
       "fromYourPocket": "Direkt aus der Tasche.",
       "walkInSub": "Ohne Termin. Sehen Sie die Wartezeit und sichern Sie sich Ihren Platz.",
       "allWalkIns": "Alle Walk-ins",
+      "allSalons": "Alle Salons",
       "untilFree": "bis frei",
       "queueEmpty": "Niemand wartet",
       "queueAhead": "{n} vor Ihnen",
@@ -471,6 +474,9 @@
     }
   },
   "breadcrumb": {
+    "massage": "Massage",
+    "wellness": "Wellness",
+    "kosmetik": "Kosmetik",
     "landmark": "Navigationspfad",
     "back": "Zurück",
     "coiffeur": "Coiffeur",
@@ -790,6 +796,11 @@
     "waxing": "Waxing",
     "previous": "Vorherige",
     "percentOffAria": "{percent} Prozent Rabatt",
+    "badgeTopRated": "Top bewertet",
+    "badgeWalkIn": "Walk-in",
+    "badgeNew": "Neu",
+    "badgePopular": "Beliebt",
+    "badgeFavorite": "Solen Favorit",
     "bookWithAria": "{name}, Termin buchen",
     "previousMonthAria": "Voriger Monat",
     "unavailable": "Nicht verfügbar",
@@ -1152,7 +1163,7 @@
       "subtitle": "Wählen Sie ein oder mehrere Services aus. Die Kosten werden automatisch berechnet.",
       "minutes": "Min",
       "selected": "ausgewählt",
-      "items": "{count, plural, one {# Artikel} other {# Artikel}}",
+      "items": "{count, plural, one {# Leistung} other {# Leistungen}}",
       "menOnly": "Nur Männer",
       "womenOnly": "Nur Frauen",
       "continue": "Weiter",
@@ -1197,7 +1208,8 @@
       "selectTime": "Bitte wählen Sie eine Uhrzeit aus",
       "selectDateFirst": "Wählen Sie zuerst ein Datum",
       "errorFetchingSlots": "Fehler beim Laden der Zeitfenster",
-      "noSlotsAvailable": "Keine Zeitfenster verfügbar"
+      "noSlotsAvailable": "Keine Zeitfenster verfügbar",
+      "timesAppearHere": "Verfügbare Zeiten erscheinen hier."
     },
     "confirmation": {
       "title": "Übersicht & Bestätigung",
@@ -1254,6 +1266,11 @@
       "error": "Eintrag fehlgeschlagen. Bitte versuchen Sie es erneut."
     },
     "hairThicknessLabel": "Dicke",
+    "hairOptionVeryLong": "Sehr lang",
+    "hairOptionThin": "Dünn",
+    "hairOptionThick": "Dick",
+    "hairOptionNoBeard": "Kein Bart",
+    "hairOptionFullBeard": "Voll",
     "hairBeardLabel": "Bart",
     "hairNoteLabel": "Notiz",
     "hairNotePlaceholder": "Optional",
@@ -1789,6 +1806,26 @@
       "verification": "Verifizierung",
       "backToSite": "Zur Website",
       "closeMenu": "Menü schließen",
+      "openMenu": "Menü öffnen",
+      "openSearch": "Suche öffnen (Ctrl+K)",
+      "navigationLabel": "Dashboard-Navigation",
+      "switchSalon": "Salon wechseln",
+      "yourSalon": "Ihr Salon",
+      "yourSalons": "Ihre Salons {count}",
+      "searchSalon": "Salon suchen…",
+      "queue": "Warteschlange",
+      "catalog": "Katalog",
+      "bundles": "Combos",
+      "sales": "Verkäufe",
+      "businessReports": "Berichte",
+      "refunds": "Rückerstattungen",
+      "upcharge": "Mehrbelastung",
+      "cases": "Fälle",
+      "products": "Produkte",
+      "groupOperations": "Betrieb",
+      "groupSalesClients": "Verkauf & Kunden",
+      "groupBusiness": "Business",
+      "groupBilling": "Abrechnung",
       "myCalendar": "Mein Kalender",
       "myBreaks": "Meine Pausen",
       "myPortfolio": "Mein Portfolio",
@@ -2061,7 +2098,7 @@
       "age_senior": "Senioren",
       "gender_male": "Männlich",
       "gender_female": "Weiblich",
-      "gender_non_binary": "Non-binary",
+      "gender_non_binary": "Nichtbinär",
       "active": "Aktiv",
       "cancel": "Abbrechen",
       "save": "Speichern",
@@ -2234,7 +2271,7 @@
       "availableCount": "{count} frei",
       "blockedCount": "{count} blockiert",
       "lastMinute": "Last-Minute",
-      "categoryHair": "Hair",
+      "categoryHair": "Haare",
       "categoryNails": "Nails",
       "categorySpa": "Spa",
       "loadErrorTitle": "Kalender konnte nicht geladen werden",
@@ -3856,7 +3893,7 @@
     "filter_taper": "Taper",
     "filter_beard": "Beard Sculpting",
     "filter_design": "Hair Design",
-    "filter_classic": "Classic Cut",
+    "filter_classic": "Klassischer Schnitt",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "sections": {
@@ -3874,7 +3911,7 @@
       "booking_failed": "Buchung fehlgeschlagen",
       "unknown": "Fehler aufgetreten"
     },
-    "cut_photo_alt": "Cut photo",
+    "cut_photo_alt": "Foto des Haarschnitts",
     "service_at": "bei",
     "loyalty": {
       "loyaltyCard": "Treuekarte",
@@ -4492,7 +4529,7 @@
     "texture_straight": "Glatt",
     "texture_wavy": "Wellig",
     "texture_curly": "Lockig",
-    "texture_coily": "Coily",
+    "texture_coily": "Kraus",
     "sortBy": "Sortieren",
     "sort_for_you": "Für Sie",
     "sort_new": "Neu",
@@ -4904,7 +4941,7 @@
       "title": "Etwas ist schiefgelaufen",
       "defaultMessage": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
       "retry": "Nochmal versuchen",
-      "errorId": "Error ID"
+      "errorId": "Fehler-ID"
     },
     "preview": {
       "today": "Heute",
@@ -5093,7 +5130,7 @@
       "apply": "{count} Salons anzeigen"
     },
     "progress": {
-      "step": "Step"
+      "step": "Schritt"
     },
     "modal": {
       "booking": "Buchung",
@@ -5434,11 +5471,11 @@
     "lineup": "Lineup",
     "beard_style": "Bartstil",
     "beard_full_shape": "Full Shape",
-    "beard_trim": "Trim",
-    "beard_sculpt": "Sculpt",
+    "beard_trim": "Getrimmter Bart",
+    "beard_sculpt": "Konturierter Bart",
     "beard_shave": "Rasur",
-    "beard_goatee": "Goatee",
-    "beard_stubble": "Stubble",
+    "beard_goatee": "Ziegenbart",
+    "beard_stubble": "Dreitagebart",
     "beard_none": "Kein Bart",
     "notes": "Notizen",
     "blueprint_notes_placeholder": "Zusätzliche Notizen...",
@@ -5849,7 +5886,7 @@
     "closedToday": "Heute geschlossen",
     "closedOpensAt": "Geschlossen Öffnet {time}",
     "closedOpensOnDay": "Geschlossen Öffnet {day} um {time}",
-    "openUntil": "Geöffnet bis {time}",
+    "openUntil": "Geöffnet {time}",
     "hoursRange": "{open} bis {close}",
     "todayPrefix": "Heute",
     "remaining": "verbleibend",
@@ -5903,6 +5940,7 @@
     "sortNewest": "Neueste",
     "filterBy": "Filtern nach",
     "filterAllCount": "Alle {count}",
+    "realPhotoCount": "Zeigt {count} echte Fotos.",
     "allCategories": "Alle",
     "reviewsCount": "{count} Bewertungen",
     "reviewsCountPlural": "{count, plural, one {# Bewertung} other {# Bewertungen}}",
@@ -5972,7 +6010,8 @@
     "openMenu": "Menü öffnen",
     "closeMenu": "Menü schliessen",
     "reviewTextsComing": "Bewertungstexte folgen.",
-    "alreadyReviewed": "Sie haben diesen Salon bereits bewertet."
+    "alreadyReviewed": "Sie haben diesen Salon bereits bewertet.",
+    "anyStylist": "Beliebig"
   },
   "comingSoon": {
     "title": "Kommt bald",
@@ -6207,7 +6246,6 @@
     "genericError": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
   },
   "refundFlow": {
-    "_todo_translate": false,
     "back": "Zurück",
     "close": "Schliessen",
     "loading": "Laden…",

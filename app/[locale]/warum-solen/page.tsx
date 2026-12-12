@@ -62,39 +62,39 @@ function Section({
 function MockChat() {
   const t = useTranslations("whySolen");
   return (
-    <div className="w-full max-w-xs mx-auto bg-white rounded-card border border-s-border overflow-hidden shadow-elevation-2">
+    <div className="w-full max-w-xs mx-auto bg-white rounded-card border border-s-border overflow-hidden">
       {/* Chat header */}
       {/* V3-D330: avatar bg-s-accent-pale text-s-accent → neutral bg-s-bg-sunken text-s-ink
           per §1.5 forbidden. "Online" status label IS a legit Tag/Status role (semantic),
           tracking normalized 0.16 → 0.08 (canonical per §2.5). */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-s-border">
-        <div className="w-8 h-8 rounded-full bg-s-bg-sunken flex items-center justify-center text-s-ink text-xs font-heading">S</div>
+        <div className="w-8 h-8 rounded-full bg-s-bg-sunken flex items-center justify-center text-s-ink text-[14px] leading-5 font-heading">S</div>
         <div>
           <p className="text-sm font-heading text-s-ink">Studio Bella</p>
-          <p className="text-[12px] md:text-[12px] font-body font-semibold uppercase tracking-[0.08em] text-s-success">Online</p>
+          <p className="text-[14px] leading-5 font-body font-normal text-s-success">Online</p>
         </div>
       </div>
       {/* Messages */}
       <div className="px-4 py-3 space-y-2.5 min-h-[180px]">
         <div className="flex justify-end">
-          <div className="bg-s-ink text-white text-xs px-3 py-2 rounded-[16px] rounded-br-md max-w-[75%]">
+          <div className="bg-s-ink text-white text-[14px] leading-5 px-3 py-2 rounded-[16px] rounded-br-md max-w-[75%]">
             {t("chatMsg1")}
           </div>
         </div>
         <div className="flex">
-          <div className="bg-s-bg-sunken text-s-ink text-xs px-3 py-2 rounded-[16px] rounded-bl-md max-w-[75%]">
+          <div className="bg-s-bg-sunken text-s-ink text-[14px] leading-5 px-3 py-2 rounded-[16px] rounded-bl-md max-w-[75%]">
             {t("chatReply")}
           </div>
         </div>
         <div className="flex justify-end">
-          <div className="bg-s-ink text-white text-xs px-3 py-2 rounded-[16px] rounded-br-md max-w-[75%]">
+          <div className="bg-s-ink text-white text-[14px] leading-5 px-3 py-2 rounded-[16px] rounded-br-md max-w-[75%]">
             {t("chatMsg2")}
           </div>
         </div>
       </div>
       {/* Input bar */}
       <div className="flex items-center gap-2 px-3 py-2.5 border-t border-s-border">
-        <div className="flex-1 bg-s-bg-sunken rounded-full px-3 py-1.5 text-xs text-s-ink-2">{t("chatInputPlaceholder")}</div>
+        <div className="flex-1 bg-s-bg-sunken rounded-full px-3 py-1.5 text-[14px] leading-5 text-s-ink-2">{t("chatInputPlaceholder")}</div>
         <div className="w-7 h-7 rounded-full bg-s-ink flex items-center justify-center">
           <Send className="w-3.5 h-3.5 text-white" />
         </div>
@@ -122,17 +122,17 @@ function MockCompare() {
             className={`p-3 ${s.highlight ? "bg-s-bg-sunken border-t-2 border-s-ink" : "bg-white"} relative`}
           >
             {s.highlight && (
-              <span className="absolute -top-0 left-1/2 -translate-x-1/2 -translate-y-full bg-s-ink text-white text-[12px] px-2 py-0.5 rounded-t-[6px] font-heading uppercase tracking-[.08em]">
+              <span className="absolute -top-0 left-1/2 -translate-x-1/2 -translate-y-full bg-s-ink text-white text-[13px] font-[600] leading-[18px] px-2 py-0.5 rounded-t-[6px] font-heading">
                 {t("compareRecommendation")}
               </span>
             )}
-            <p className="text-xs font-heading text-s-ink truncate">{s.name}</p>
+            <p className="text-[14px] font-[500] leading-5 font-heading text-s-ink truncate">{s.name}</p>
             <div className="flex items-center justify-center gap-0.5 mt-1.5">
               <Star className="w-3 h-3 fill-s-star text-s-star" />
-              <span className="text-xs data-text text-s-ink">{s.rating}</span>
+              <span className="text-[14px] leading-5 data-text text-s-ink">{s.rating}</span>
             </div>
-            <p className="text-sm data-text font-semibold text-s-ink mt-1">{formatCurrency(s.price)}</p>
-            <p className="text-[12px] text-s-ink-2">Balayage</p>
+            <p className="text-[14px] leading-5 data-text font-[500] text-s-ink mt-1">{formatCurrency(s.price)}</p>
+            <p className="text-[14px] leading-5 text-s-ink-2">Balayage</p>
           </div>
         ))}
       </div>
@@ -168,7 +168,7 @@ function MockMap() {
       {/* Pins — all ink, no decorative accent (§1.5) */}
       {pins.map((pin, i) => (
         <div key={i} className="absolute flex flex-col items-center" style={{ left: pin.left, top: pin.top }}>
-          <span className="px-2 py-0.5 rounded-full text-[12px] data-text font-semibold text-white whitespace-nowrap mb-1 bg-s-ink">
+          <span className="px-2 py-0.5 rounded-full text-[13px] leading-[18px] data-text !font-[600] text-white whitespace-nowrap mb-1 bg-s-ink">
             {pin.price}
           </span>
           <MapPin className="w-4 h-4 text-s-ink" />
@@ -198,15 +198,15 @@ export default function WarumSolenPage() {
           + tracking normalized: 600→700, -0.03→-0.02, leading 1.0→1.1. */}
       <section className="relative overflow-hidden py-20 sm:py-32 bg-s-bg-sunken">
         <div className="relative max-w-3xl mx-auto px-4 sm:px-6 text-center">
-          <h1 className="font-heading text-[clamp(26px,7vw,30px)] md:text-[46px] font-bold text-s-ink leading-[1.1] tracking-[-0.02em]">
+          <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
             {t("heroTitle1")} Solen {t("heroTitle2")}
           </h1>
-          <p className="mt-4 text-xl sm:text-2xl text-s-ink-2 font-body font-normal max-w-xl mx-auto leading-relaxed">
+          <p className="mt-4 text-[14px] leading-5 text-s-ink-2 font-body font-normal max-w-xl mx-auto">
             {t("heroSubtitle")}
           </p>
           <button
             onClick={() => document.getElementById("section-chat")?.scrollIntoView({ behavior: "smooth" })}
-            className="mt-8 inline-flex items-center gap-2 px-7 py-3.5 rounded-btn bg-s-ink text-white text-[15px] font-medium tracking-[-0.005em] active:scale-[0.97] transition-[transform,filter]"
+            className="mt-8 inline-flex items-center gap-2 px-7 py-3.5 rounded-btn bg-s-ink text-white text-[15px] font-[600] tracking-[-0.005em] active:scale-[0.97] transition-[transform,filter]"
           >
             {t("heroCta")}
           </button>
@@ -228,7 +228,7 @@ export default function WarumSolenPage() {
                   <MessageCircle size={14} strokeWidth={1.6} className="text-s-ink-2" />
                   <SolenExclusiveBadge featureDescription="Chatten Sie direkt mit Ihrem Salon, nur bei Solen." />
                 </div>
-                <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.25] tracking-[-0.01em] text-s-ink">
+                <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
                   {t("chatTitle")}
                 </h2>
               </div>
@@ -262,14 +262,14 @@ export default function WarumSolenPage() {
                 {/* Photo frame */}
                 <div className="animate-photo-upload w-48 h-48 rounded-[12px] border-2 border-dashed border-s-border bg-s-bg-sunken flex flex-col items-center justify-center gap-2">
                   <Camera className="w-8 h-8 text-s-ink-2" />
-                  <p className="text-xs font-heading text-s-ink-2">Foto hochgeladen</p>
+                  <p className="text-[14px] leading-5 font-heading text-s-ink-2">Foto hochgeladen</p>
                 </div>
                 {/* Price offer card */}
-                <div className="animate-price-appear absolute -bottom-4 -right-4 bg-white rounded-[12px] border border-s-border px-4 py-3 w-44 shadow-elevation-2">
+                <div className="animate-price-appear absolute -bottom-4 -right-4 bg-white rounded-[12px] border border-s-border px-4 py-3 w-44">
                   {/* V3-D330: "Preisangebot" stays as Tag/Status role (semantic "this is a quote"). Tracking 0.16 → 0.08 canonical. "Balayage + Pflege" text-s-accent → text-s-ink-2 per §1.5 forbidden. */}
-                  <p className="text-[12px] md:text-[12px] font-body font-semibold uppercase tracking-[0.08em] text-s-ink-2">Preisangebot</p>
-                  <p className="data-text font-bold text-xl text-s-ink">CHF 120</p>
-                  <p className="text-xs font-heading text-s-ink-2">Balayage + Pflege</p>
+                  <p className="text-[14px] leading-5 font-body font-normal text-s-ink-2">Preisangebot</p>
+                  <p className="data-text font-[500] text-[14px] leading-5 text-s-ink">CHF 120</p>
+                  <p className="text-[14px] leading-5 font-heading text-s-ink-2">Balayage + Pflege</p>
                 </div>
               </div>
             </div>
@@ -280,7 +280,7 @@ export default function WarumSolenPage() {
                   <Camera size={14} strokeWidth={1.6} className="text-s-ink-2" />
                   <SolenExclusiveBadge featureDescription="Schick ein Foto und erhalte einen individuellen Preis." />
                 </div>
-                <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.25] tracking-[-0.01em] text-s-ink">
+                <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
                   {t("photoTitle")}
                 </h2>
               </div>
@@ -312,7 +312,7 @@ export default function WarumSolenPage() {
               <BarChart3 size={14} strokeWidth={1.6} className="text-s-ink-2" />
               <SolenExclusiveBadge featureDescription="Vergleiche bis zu 3 Salons, nur bei Solen." /> {/* psych-ok: fixed compare-tool cap (max 3 salons), pre-existing product limit, not a live/fabricated count */}
             </div>
-            <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
               {t("compareTitle")}
             </h2>
             <p className="text-s-ink-2 font-body font-normal max-w-md mx-auto">
@@ -334,7 +334,7 @@ export default function WarumSolenPage() {
                   <Star size={14} strokeWidth={1.6} className="text-s-ink-2" />
                   <SolenExclusiveBadge featureDescription="Sammle Stempel bei jedem Besuch." />
                 </div>
-                <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.25] tracking-[-0.01em] text-s-ink">
+                <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
                   {t("loyaltyTitle")}
                 </h2>
               </div>
@@ -378,7 +378,7 @@ export default function WarumSolenPage() {
                   <MapPin size={14} strokeWidth={1.6} className="text-s-ink-2" />
                   <SolenExclusiveBadge featureDescription="Sieh Preise direkt auf der Karte." />
                 </div>
-                <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.25] tracking-[-0.01em] text-s-ink">
+                <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
                   {t("mapTitle")}
                 </h2>
               </div>
@@ -408,24 +408,24 @@ export default function WarumSolenPage() {
           (Uber CTAs don't carry shadow, they sit naturally inside container). */}
       <section className="relative py-20 sm:py-28 overflow-hidden bg-s-ink">
         <div className="relative max-w-xl mx-auto px-4 sm:px-6">
-          <div className="relative rounded-[20px] bg-white p-8 sm:p-10 text-center shadow-elevation-3">
-            <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
+          <div className="relative rounded-[20px] bg-white p-8 sm:p-10 text-center border border-s-border">
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
               {t("ctaTitle")}
             </h2>
-            <p className="text-s-ink-2 font-body font-normal mb-8 text-sm leading-relaxed">
+            <p className="text-s-ink-2 font-body font-normal mb-8 text-[14px] leading-5">
               {t("ctaDesc")}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 href={`/${locale}`}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-btn bg-s-ink text-white text-[15px] font-medium tracking-[-0.005em] active:scale-[0.97] transition-[transform,filter]"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-btn bg-s-ink text-white text-[15px] font-[600] tracking-[-0.005em] active:scale-[0.97] transition-[transform,filter]"
               >
                 {t("ctaBtn")}
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href={`/${locale}/partner`}
-                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-btn border border-s-border text-[15px] font-medium tracking-[-0.005em] text-s-ink hover:border-s-ink transition-colors"
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-btn border border-s-border text-[15px] font-[600] tracking-[-0.005em] text-s-ink hover:border-s-ink transition-colors"
               >
                 {t("ctaSalonBtn")}
               </Link>

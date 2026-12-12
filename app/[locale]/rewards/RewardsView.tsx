@@ -56,7 +56,7 @@ function LadderNode({
         : "bg-s-bg-sunken text-s-ink-2";
   const labelCls =
     state === "now"
-      ? "text-s-ink font-bold"
+      ? "text-s-ink font-[600]"
       : state === "done"
         ? "text-s-ink-2"
         : "text-s-ink-2";
@@ -83,7 +83,7 @@ function LadderNode({
           <Icon size={13} strokeWidth={2.5} aria-hidden />
         </span>
       )}
-      <span className={`text-[10.5px] font-semibold ${labelCls}`}>{label}</span>
+      <span className={`text-[13px] font-[600] leading-[18px] ${labelCls}`}>{label}</span>
     </div>
   );
 }
@@ -109,27 +109,21 @@ export default function RewardsView({ status, locale }: { status: LoyaltyStatus;
       variants={container}
       initial="hidden"
       animate="show"
-      className="mx-auto max-w-2xl px-4 pt-2 pb-10 sm:px-6"
+      className="mx-auto max-w-2xl px-4 pt-2 pb-10"
     >
       {/* Hero status card */}
       <motion.section
         variants={item}
-        className="relative overflow-hidden rounded-card border border-s-border bg-white p-[18px] shadow-elevation-1"
+        className="relative overflow-hidden rounded-card border border-s-border bg-white p-[18px]"
       >
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -bottom-9 -right-3 font-display text-[150px] font-bold leading-none text-s-ink/[0.04]"
-        >
-          +
-        </span>
-        <div className="font-display text-[16px] font-bold tracking-[-0.02em] text-s-ink">
-          solen<span className="align-top text-[11px] font-bold text-s-ink">+</span>
+        <div className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
+          solen<span className="align-top text-[13px] font-[600] text-s-ink">+</span>
         </div>
-        <p className="relative mt-3.5 text-[10.5px] font-semibold uppercase tracking-[0.16em] text-s-ink-2">
+        <p className="relative mt-3.5 text-[14px] font-normal leading-5 text-s-ink-2">
           {t("yourStatus")}
         </p>
         <div className="relative mt-1 flex items-center gap-2">
-          <span className="font-display text-[34px] font-bold leading-none tracking-[-0.02em] text-s-ink">
+          <span className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
             {tierLabel(status.tier)}
           </span>
           {status.tier === "platinum" ? (
@@ -143,7 +137,7 @@ export default function RewardsView({ status, locale }: { status: LoyaltyStatus;
         <div className="relative mt-5">
           <div className="absolute left-[26px] right-[26px] top-[7px] h-2.5 overflow-hidden rounded-full bg-s-bg-sunken">
             <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-s-ink to-s-ink/60"
+              className="h-full rounded-full bg-s-ink"
               initial={{ width: reduce ? `${pct}%` : 0 }}
               animate={{ width: `${pct}%` }}
               transition={{ duration: 1.05, ease: EASE, delay: 0.45 }}
@@ -163,18 +157,18 @@ export default function RewardsView({ status, locale }: { status: LoyaltyStatus;
 
         {/* Next + window */}
         <div className="relative mt-[18px] flex items-baseline justify-between">
-          <span className="text-[13.5px] font-semibold text-s-ink">
+          <span className="text-[14px] font-[600] leading-5 text-s-ink">
             {status.toNext !== null && status.nextTier
               ? t("toNext", { n: status.toNext, tier: tierLabel(status.nextTier) })
               : t("topTier")}
           </span>
-          <span className="text-[12.5px] tabular-nums text-s-ink-2">
+          <span className="text-[14px] font-normal leading-5 tabular-nums text-s-ink-2">
             {status.nextThreshold !== null
               ? t("ofVisits", { n: status.visits, total: status.nextThreshold })
               : t("visitsCount", { n: status.visits })}
           </span>
         </div>
-        <p className="relative mt-2.5 flex items-center gap-1.5 text-[11.5px] text-s-ink-2">
+        <p className="relative mt-2.5 flex items-center gap-1.5 text-[14px] font-normal leading-5 text-s-ink-2">
           <Clock size={13} aria-hidden />{" "}
           {status.validThrough
             ? t("validThrough", {
@@ -185,7 +179,7 @@ export default function RewardsView({ status, locale }: { status: LoyaltyStatus;
       </motion.section>
 
       {/* Perks */}
-      <motion.h2 variants={item} className="mb-3 mt-[18px] font-display text-[15px] font-semibold tracking-[-0.01em] text-s-ink">
+      <motion.h2 variants={item} className="mb-3 mt-[18px] font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {t("perksTitle")}
       </motion.h2>
       <div className="flex flex-col gap-2.5">
@@ -205,17 +199,17 @@ export default function RewardsView({ status, locale }: { status: LoyaltyStatus;
                 <p.Icon size={18} aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
-                <div className={`text-[13.5px] font-semibold ${active ? "text-s-ink" : "text-s-ink-2"}`}>
+                <div className={`text-[14px] font-[600] leading-5 ${active ? "text-s-ink" : "text-s-ink-2"}`}>
                   {t(`perk_${p.key}_t`)}
                 </div>
-                <div className="mt-0.5 text-[11.5px] text-s-ink-2">{t(`perk_${p.key}_s`)}</div>
+                <div className="mt-0.5 text-[14px] font-normal leading-5 text-s-ink-2">{t(`perk_${p.key}_s`)}</div>
               </div>
               {active ? (
-                <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-s-success">
+                <span className="flex shrink-0 items-center gap-1 text-[13px] font-[600] leading-[18px] text-s-success">
                   <Check size={13} aria-hidden /> {t("active")}
                 </span>
               ) : (
-                <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-s-ink-2">
+                <span className="flex shrink-0 items-center gap-1 text-[13px] font-[600] leading-[18px] text-s-ink-2">
                   <Lock size={12} aria-hidden /> {tierLabel(p.min)}
                 </span>
               )}
@@ -226,8 +220,8 @@ export default function RewardsView({ status, locale }: { status: LoyaltyStatus;
 
       {/* How it works */}
       <motion.div variants={item} className="mt-[18px] rounded-card bg-s-bg-sunken p-4">
-        <div className="mb-1.5 font-display text-[15px] font-semibold tracking-[-0.01em] text-s-ink">{t("howTitle")}</div>
-        <p className="text-[12.5px] leading-relaxed text-s-ink-2">
+        <div className="mb-1.5 font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{t("howTitle")}</div>
+        <p className="text-[14px] font-normal leading-5 text-s-ink-2">
           {t("howBody", { gold: LOYALTY.thresholds.gold, platinum: LOYALTY.thresholds.platinum })}
         </p>
       </motion.div>
@@ -236,7 +230,7 @@ export default function RewardsView({ status, locale }: { status: LoyaltyStatus;
       <motion.div variants={item} className="mt-4">
         <Link
           href={`/${locale}/search`}
-          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink text-[15.5px] font-bold text-white transition-transform active:scale-[0.985]"
+          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink text-[15px] font-[600] text-white transition-transform active:scale-[0.985]"
         >
           <Search size={16} strokeWidth={1.9} aria-hidden /> {t("cta")}
         </Link>

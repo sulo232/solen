@@ -73,23 +73,22 @@ export default function LoyaltyStampPage() {
 
         {status === "ready" && (
           <div
-            className="rounded-card bg-white p-8 text-center"
-            style={{ boxShadow: "0 2px 4px rgba(26,18,9,.06), 0 8px 28px rgba(26,18,9,.08)" }}
+            className="rounded-card border border-s-border bg-white p-8 text-center"
           >
             {/* Icon box — icons are content, not actions: sunken + ink (1.5 v3, 2026-06-11) */}
             <Award size={56} strokeWidth={1.25} className="mx-auto mb-5 text-s-ink" />
-            <p className="text-[12px] font-heading tracking-[0.08em] text-s-ink-2 mb-2">
+            <p className="text-[14px] font-normal leading-5 font-heading text-s-ink-2 mb-2">
               Stempelkarte
             </p>
-            <h1 className="font-heading text-xl text-s-ink mb-2">
+            <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-2">
               Stempel hinzufügen?
             </h1>
-            <p className="text-sm font-body text-s-ink-2 mb-6 leading-relaxed">
+            <p className="text-[14px] font-normal leading-5 font-body text-s-ink-2 mb-6">
               Tippe auf den Button, um einen Stempel zu vergeben.
             </p>
             <button
               onClick={handleStamp}
-              className="w-full rounded-pill bg-s-ink text-white text-xs font-heading uppercase tracking-[.04em] py-3.5 hover:brightness-[1.06] active:scale-[0.97] transition-[transform,filter] shadow-elevation-2"
+              className="w-full rounded-pill bg-s-ink text-white text-[15px] font-[600] font-heading py-3.5 hover:brightness-[1.06] active:scale-[0.97] transition-[transform,filter]"
             >
               Stempel vergeben
             </button>
@@ -98,8 +97,7 @@ export default function LoyaltyStampPage() {
 
         {status === "stamped" && (
           <div
-            className="rounded-card bg-white p-8 text-center"
-            style={{ boxShadow: "0 2px 4px rgba(26,18,9,.06), 0 8px 28px rgba(26,18,9,.08)" }}
+            className="rounded-card border border-s-border bg-white p-8 text-center"
           >
             {/* ✅ NO scale animation — opacity+translateY only */}
             <div
@@ -111,19 +109,19 @@ export default function LoyaltyStampPage() {
             >
               <Check size={28} className="text-s-success" />
             </div>
-            <p className="text-[12px] font-heading tracking-[0.08em] text-s-success mb-2">
+            <p className="text-[14px] font-normal leading-5 font-heading text-s-success mb-2">
               Gestempelt
             </p>
-            <h1 className="font-heading text-xl text-s-ink mb-3">
+            <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-3">
               Gestempelt!
             </h1>
-            <p className="text-sm font-heading text-s-ink-2">
+            <p className="text-[14px] font-[500] leading-5 tabular-nums font-heading text-s-ink-2">
               {result.stamps_collected}/{result.stamps_required} Stempel
             </p>
             {result.is_complete && (
               /* Reward unlocked = success: semantic green, normal case (universal-color + A21) */
               <div className="mt-4 px-4 py-2.5 rounded-[10px] inline-block bg-s-success-bg">
-                <p className="text-[13px] font-heading font-semibold text-s-success">
+                <p className="text-[14px] font-heading font-[600] leading-5 text-s-success">
                   Belohnung freigeschaltet
                 </p>
               </div>
@@ -133,17 +131,16 @@ export default function LoyaltyStampPage() {
 
         {status === "error" && (
           <div
-            className="rounded-card bg-white p-8 text-center"
-            style={{ boxShadow: "0 2px 4px rgba(26,18,9,.06), 0 8px 28px rgba(26,18,9,.08)" }}
+            className="rounded-card border border-s-border bg-white p-8 text-center"
           >
             {/* Error = red semantic (universal-color); was wrongly blue */}
             <div className="w-16 h-16 rounded-[18px] bg-s-error-bg flex items-center justify-center mx-auto mb-5">
               <AlertCircle size={28} className="text-s-error" />
             </div>
-            <h1 className="font-heading text-xl text-s-ink mb-2">
+            <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-2">
               Etwas ist schiefgelaufen
             </h1>
-            <p className="text-sm font-body text-s-ink-2">
+            <p className="text-[14px] font-normal leading-5 font-body text-s-ink-2">
               {result.error}
             </p>
           </div>

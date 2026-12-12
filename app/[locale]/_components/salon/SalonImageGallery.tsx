@@ -196,10 +196,10 @@ export function SalonImageGallery({
           className="-ml-1 shrink-0"
         />
         <div className="min-w-0">
-          <div className="font-display text-[16px] font-semibold leading-tight tracking-[-0.01em] text-s-ink">
+          <div className="font-display text-[16px] font-[500] leading-[22px] text-s-ink">
             Galerie
           </div>
-          <div className="truncate font-body text-[12px] text-s-ink-2">{salonName}</div>
+          <div className="truncate font-body text-[14px] leading-5 text-s-ink-2">{salonName}</div>
         </div>
       </div>
 
@@ -275,20 +275,20 @@ export function SalonImageGallery({
                     ) : (
                       <span
                         className={cn(
-                          "grid h-[75px] w-[75px] place-items-center rounded-full bg-s-bg-sunken font-display text-[26px] font-semibold text-s-ink-2",
+                          "grid h-[75px] w-[75px] place-items-center rounded-full bg-s-bg-sunken font-display text-[20px] font-[700] text-s-ink-2",
                           on ? "opacity-100" : "opacity-60",
                         )}
                       >
                         {s.name.charAt(0)}
                       </span>
                     )}
-                    <span className="absolute -bottom-0.5 -right-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-s-border bg-white px-1.5 text-[12px] font-semibold tabular-nums text-s-ink">
+                    <span className="absolute -bottom-0.5 -right-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-s-border bg-white px-1.5 text-[13px] font-[600] leading-[18px] tabular-nums text-s-ink">
                       {portfolios[s.id]?.length ?? 0}
                     </span>
                   </span>
                   <span
                     className={cn(
-                      "font-body mt-2 truncate text-[13px] leading-tight",
+                      "font-body mt-2 truncate text-[14px] leading-5",
                       on ? "font-semibold text-s-ink" : "font-medium text-s-ink-2",
                     )}
                   >
@@ -417,7 +417,7 @@ function Pill({
       className={cn(
         // mockup-ok: the LOCKED neutral filter-pill grammar (design contract "filter pill"
         // row): selected = gray sunken fill, never ink/black.
-        "font-body shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors",
+        "font-body shrink-0 rounded-full px-4 py-2 text-[13px] font-[600] leading-[18px] transition-colors",
         active
           ? "bg-s-bg-sunken text-s-ink"
           : "border border-s-border bg-white text-s-ink-2 hover:bg-s-bg-sunken",

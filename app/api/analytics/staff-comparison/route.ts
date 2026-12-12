@@ -55,6 +55,7 @@ export async function GET(request: NextRequest) {
       .from("reviews")
       .select("staff_member_id, rating")
       .eq("salon_id", salonId)
+      .eq("is_hidden", false)
       .in("staff_member_id", staffIds)
       .gte("created_at", periodStart),
   ]);

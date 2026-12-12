@@ -75,13 +75,13 @@ export default function EmptyState({
         </div>
       </div>
       {eyebrow && (
-        <p className="text-[12px] font-body font-bold uppercase tracking-[.22em] text-s-ink/30 mb-2">
+        <p className="text-[13px] font-[600] leading-[18px] text-s-ink-2 mb-2">
           {eyebrow}
         </p>
       )}
-      <h3 className="font-heading text-s-ink text-lg mb-1.5">{title}</h3>
+      <h3 className="font-display text-s-ink text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] mb-1.5">{title}</h3>
       {message && (
-        <p className="font-body text-s-ink-2 text-sm max-w-xs leading-relaxed">{message}</p>
+        <p className="font-body text-s-ink-2 text-[14px] font-[400] leading-5 max-w-xs">{message}</p>
       )}
       {action && <div className="mt-5">{action}</div>}
     </motion.div>

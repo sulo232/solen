@@ -122,7 +122,7 @@ export default async function ProfileStampsPage({
       .order("average_rating", { ascending: false })
       .limit(6);
     return (
-      <main className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-8">
+      <main className="max-w-2xl mx-auto px-4 pt-4 pb-8">
         {/* Title lives in the global header beside the back tile */}
         <div className="mt-2">
           <EmptyStateDiscovery
@@ -145,8 +145,8 @@ export default async function ProfileStampsPage({
   }
 
   return (
-    <main className="max-w-2xl mx-auto px-4 sm:px-6 pt-4 pb-8">
-      <p className="font-body text-[13px] text-s-ink-2">{t("cardsCount", { count: allCards.length })}</p>
+    <main className="max-w-2xl mx-auto px-4 pt-4 pb-8">
+      <p className="font-body text-[14px] font-normal leading-5 text-s-ink-2">{t("cardsCount", { count: allCards.length })}</p>
 
       {heroCard && heroCard.salons && (
         <div className="mt-2">
@@ -163,7 +163,7 @@ export default async function ProfileStampsPage({
 
       {otherActive.length > 0 && (
         <section className="mt-8">
-          <h2 className="font-body text-[12px] font-bold uppercase tracking-[.22em] text-s-ink/40 mb-3">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
             {t("sectionActive")}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -187,7 +187,7 @@ export default async function ProfileStampsPage({
 
       {redeemed.length > 0 && (
         <section className="mt-8 opacity-70">
-          <h2 className="font-body text-[12px] font-bold uppercase tracking-[.22em] text-s-ink/40 mb-3">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
             {t("sectionCompleted", { count: redeemed.length })}
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -206,7 +206,7 @@ export default async function ProfileStampsPage({
                   <span
                     // V3-D289: was hardcoded rgba(22,163,74,0.10) + #16A34A → s-success token (matches the literal hex but via LOCKFILE §1 token)
                     // V3-D330 (Section E lock): retired check-mark (U+2713) emoji per V3-D203 → lucide Check icon
-                    className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-[2px] rounded-full text-[12px] font-body font-bold tabular-nums uppercase tracking-[.08em] bg-s-success/10 text-s-success"
+                    className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-[2px] rounded-full text-[13px] leading-[18px] font-body font-[600] tabular-nums bg-s-success/10 text-s-success"
                   >
                     <Check size={9} strokeWidth={2.5} aria-hidden /> {t("rewardAvailable")}
                   </span>

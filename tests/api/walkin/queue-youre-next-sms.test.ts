@@ -83,7 +83,7 @@ function ok<T>(data: T): StubResult<T> {
 
 // One .from(table) call, one scripted result, consumed strictly in the
 // order the PATCH handler issues them for a "completed" transition with no
-// linked payment and no assigned chair: entry, salon(owner), staffMember,
+// linked payment and no assigned chair: entry, salon(owner, via requireSalonAccess),
 // CAS-update, prevFront, newFront, profile, salonRow(name).
 function makeAdminStub(results: StubResult[]) {
   let i = 0;
@@ -121,8 +121,7 @@ describe("walkin queue PATCH, you're-next SMS", () => {
   it("fires barberYoureNextSMS + sendSMS for the new front of the waiting line when SMS is allowed", async () => {
     adminStub = makeAdminStub([
       ok(ENTRY), // entry lookup
-      ok({ owner_id: "owner-1" }), // salon (owner match, no staff-member lookup needed)
-      ok(null), // staff_members (skipped by owner check, but the code still queries it)
+      ok({ owner_id: "owner-1" }), // salon (requireSalonAccess: owner match, returns before the staff lookup)
       ok({ ...ENTRY, id: "queue-1", status: "completed" }), // CAS update result
       ok({ id: "prev-front-id" }), // prevFront (front of line before resequence)
       ok({ id: "next-front-id", customer_id: "cust-1", customer_name: "Maria Rossi", customer_phone: "+41791234567" }), // newFront
@@ -151,7 +150,6 @@ describe("walkin queue PATCH, you're-next SMS", () => {
     adminStub = makeAdminStub([
       ok(ENTRY),
       ok({ owner_id: "owner-1" }),
-      ok(null),
       ok({ ...ENTRY, id: "queue-1", status: "completed" }),
       ok({ id: "prev-front-id" }),
       ok({ id: "next-front-id", customer_id: "cust-1", customer_name: "Maria Rossi", customer_phone: "+41791234567" }),

@@ -139,16 +139,16 @@ export default function OnboardingFlow({ locale, redirect, customerPreferences }
         {/* 15 success moment (mockup 15, 2026-06-11): SuccessMark + staggered rise,
             consistent with booking / walk-in / gift-card celebrations. */}
         <SuccessMark size={58} className="mb-5" />
-        <h1 className="celebrate-rise text-[24px] font-semibold tracking-[-0.02em] text-s-ink" style={{ animationDelay: "0.46s" }}>Alles bereit</h1>
-        <p className="celebrate-rise text-[15px] text-s-ink-2 mt-2 max-w-[300px] leading-[1.4]" style={{ animationDelay: "0.56s" }}>Ihre Solen-Startseite ist auf das zugeschnitten, was Sie gewählt haben.</p>
+        <h1 className="celebrate-rise font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink" style={{ animationDelay: "0.46s" }}>Alles bereit</h1>
+        <p className="celebrate-rise text-[14px] font-normal leading-5 text-s-ink-2 mt-2 max-w-[300px]" style={{ animationDelay: "0.56s" }}>Ihre Solen-Startseite ist auf das zugeschnitten, was Sie gewählt haben.</p>
         {picks.length > 0 && (
           <div className="flex flex-wrap justify-center gap-2 mt-5">
             {picks.map((p) => (
-              <span key={p} className="h-[34px] px-3.5 inline-flex items-center rounded-pill bg-s-bg-sunken text-[13px] font-medium text-s-ink">{p}</span>
+              <span key={p} className="h-[34px] px-3.5 inline-flex items-center rounded-pill bg-s-bg-sunken text-[13px] font-[600] leading-[18px] text-s-ink">{p}</span>
             ))}
           </div>
         )}
-        <button type="button" onClick={go} className="w-full max-w-sm h-12 rounded-btn bg-s-ink text-white text-[15px] font-medium mt-7 active:scale-[0.99] transition-transform">
+        <button type="button" onClick={go} className="w-full max-w-sm h-12 rounded-btn bg-s-ink text-white text-[15px] font-[600] mt-7 active:scale-[0.99] transition-transform">
           Solen entdecken
         </button>
       </div>
@@ -165,13 +165,13 @@ export default function OnboardingFlow({ locale, redirect, customerPreferences }
           <div className="h-[5px] rounded-pill bg-s-bg-sunken overflow-hidden">
             <div className="h-full rounded-pill bg-s-ink transition-[width] duration-300 ease-out" style={{ width: `${progress}%` }} />
           </div>
-          <p className="text-[12px] text-s-ink-2 mt-1.5">Schritt {i + 1} von {TOTAL}</p>
+          <p className="text-[14px] font-normal leading-5 text-s-ink-2 mt-1.5">Schritt {i + 1} von {TOTAL}</p>
         </div>
-        <button type="button" onClick={next} className="text-[13px] font-medium text-s-ink-2 hover:text-s-ink transition-colors">Überspringen</button>
+        <button type="button" onClick={next} className="text-[14px] font-[500] leading-5 text-s-ink-2 hover:text-s-ink transition-colors">Überspringen</button>
       </div>
 
-      <h1 className="text-[24px] font-semibold tracking-[-0.02em] leading-[1.15] text-s-ink">{step.q}</h1>
-      {step.sub && <p className="text-[14px] text-s-ink-2 mt-1.5 leading-[1.4]">{step.sub}</p>}
+      <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{step.q}</h1>
+      {step.sub && <p className="text-[14px] font-normal leading-5 text-s-ink-2 mt-1.5">{step.sub}</p>}
 
       {/* CHIPS — single select (gender/hair/skin) */}
       {step.kind === "chips" && (
@@ -182,9 +182,9 @@ export default function OnboardingFlow({ locale, redirect, customerPreferences }
               <button key={o.value} type="button"
                 onClick={() => setSingle((s) => ({ ...s, [step.field]: o.value }))}
                 aria-pressed={on}
-                className={`h-[46px] px-5 rounded-pill text-[14.5px] font-medium transition-colors ${
+                className={`h-[46px] px-5 rounded-pill text-[14px] font-[500] leading-5 transition-colors ${
                   // mockup-ok: locked selected-state contract (CLAUDE.md design contract, gate no-black-selected), gray sunken, never ink fill
-                  on ? "bg-s-bg-sunken text-s-ink font-semibold border border-s-border" : "border border-s-border bg-white text-s-ink hover:bg-s-bg-sunken"
+                  on ? "bg-s-bg-sunken text-s-ink font-[600] border border-s-border" : "border border-s-border bg-white text-s-ink hover:bg-s-bg-sunken"
                 }`}>
                 {o.label}
               </button>
@@ -202,7 +202,7 @@ export default function OnboardingFlow({ locale, redirect, customerPreferences }
               <button key={o.value} type="button" onClick={() => toggleMulti("categories", o.value)} aria-pressed={on}
                 className={`relative text-left rounded-card border bg-white p-[15px] transition-colors ${on ? "border-s-ink shadow-[inset_0_0_0_1px_var(--s-ink,#0A0A0A)]" : "border-s-border hover:bg-s-bg-sunken"}`}>
                 <span className="grid place-items-center w-[38px] h-[38px] rounded-[11px] bg-s-bg-sunken text-s-ink"><CatIcon name={o.value} /></span>
-                <span className="block text-[14.5px] font-medium text-s-ink mt-3">{o.label}</span>
+                <span className="block text-[14px] font-[500] leading-5 text-s-ink mt-3">{o.label}</span>
                 {on && <span className="absolute top-3 right-3 grid place-items-center w-5 h-5 rounded-full bg-s-ink text-white"><Check size={12} aria-hidden /></span>}
               </button>
             );
@@ -220,8 +220,8 @@ export default function OnboardingFlow({ locale, redirect, customerPreferences }
                 className={`flex items-center gap-3.5 rounded-card border bg-white p-[13px] transition-colors ${on ? "border-s-ink shadow-[inset_0_0_0_1px_var(--s-ink,#0A0A0A)]" : "border-s-border hover:bg-s-bg-sunken"}`}>
                 <span className={`grid place-items-center w-[38px] h-[38px] rounded-[11px] shrink-0 bg-s-bg-sunken ${o.cls}`}>{INTEREST_ICON[o.value]}</span>
                 <span className="flex-1 text-left">
-                  <span className="block text-[15px] font-medium text-s-ink">{o.label}</span>
-                  {o.note && <span className="block text-[12px] text-s-ink-2 mt-0.5">{o.note}</span>}
+                  <span className="block text-[16px] font-[500] leading-[22px] text-s-ink">{o.label}</span>
+                  {o.note && <span className="block text-[14px] font-normal leading-5 text-s-ink-2 mt-0.5">{o.note}</span>}
                 </span>
                 <span className={`grid place-items-center w-[22px] h-[22px] rounded-full shrink-0 ${on ? "bg-s-ink border border-s-ink text-white" : "border-[1.5px] border-s-border"}`}>{on && <Check size={13} aria-hidden />}</span>
               </button>
@@ -232,12 +232,12 @@ export default function OnboardingFlow({ locale, redirect, customerPreferences }
 
       <div className="mt-7 flex flex-col gap-3">
         <button type="button" onClick={next} disabled={saving}
-          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-medium disabled:opacity-50 active:scale-[0.99] transition-transform flex items-center justify-center gap-2">
+          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-[600] disabled:opacity-50 active:scale-[0.99] transition-transform flex items-center justify-center gap-2">
           {saving && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />}
           {i === TOTAL - 1 ? "Fertig" : "Weiter"}
         </button>
         <div className="text-center">
-          <button type="button" onClick={next} className="text-[13px] font-medium text-s-ink-2 hover:text-s-ink transition-colors">Später</button>
+          <button type="button" onClick={next} className="text-[14px] font-[500] leading-5 text-s-ink-2 hover:text-s-ink transition-colors">Später</button>
         </div>
       </div>
     </div>

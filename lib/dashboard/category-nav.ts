@@ -30,7 +30,7 @@ interface CategoryNavGroup {
  * already renders it as "Warteschlange" (RAIL_NAV `queue`, barbershopOnly), so
  * listing it again would show the icon twice for barbershop owners.
  */
-const CATEGORY_NAV_REGISTRY: Record<SalonCategory, CategoryNavGroup> = {
+const CATEGORY_NAV_REGISTRY: Partial<Record<SalonCategory, CategoryNavGroup>> = {
   barbershop: {
     label: "Barbershop",
     category: "barbershop",
@@ -72,7 +72,7 @@ const CATEGORY_NAV_REGISTRY: Record<SalonCategory, CategoryNavGroup> = {
 export function getCategoryNavGroups(categories: SalonCategory[]): CategoryNavGroup[] {
   return categories
     .map(cat => CATEGORY_NAV_REGISTRY[cat])
-    .filter(Boolean);
+    .filter((g): g is CategoryNavGroup => !!g);
 }
 
 /**

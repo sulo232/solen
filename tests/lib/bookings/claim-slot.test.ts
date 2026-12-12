@@ -14,6 +14,7 @@ function makeAdminStub(result: { data: unknown; error: unknown }) {
   const builder: any = {
     update: vi.fn(() => builder),
     eq: vi.fn(() => builder),
+    is: vi.fn(() => builder),
     select: vi.fn(() => Promise.resolve(result)),
   };
   return { admin: { from: vi.fn(() => builder) }, builder };
@@ -48,5 +49,24 @@ describe("claimSlot", () => {
 
     expect(result.claimed).toBe(false);
     expect(result.error).toEqual(pgError);
+  });
+
+  it("claims only the unchanged observed slot, including nullable staff and price", async () => {
+    const expected = { salon_id: 'salon', service_id: 'service', staff_member_id: null, starts_at: '2030-01-01T09:00:00Z', ends_at: '2030-01-01T09:30:00Z', price_override: null };
+    const makeAdmin = (row: Record<string, unknown>) => {
+      const filters: [string, unknown][] = [];
+      const q: any = {
+        update: () => q,
+        eq: (key: string, value: unknown) => { filters.push([key, value]); return q; },
+        is: (key: string, value: unknown) => { filters.push([key, value]); return q; },
+        select: async () => ({ data: filters.every(([key, value]) => row[key] === value) ? [{ id: row.id }] : [], error: null }),
+      };
+      return { from: () => q };
+    };
+    const original = { id: 'slot', status: 'available', ...expected };
+    expect((await claimSlot(makeAdmin(original) as any, 'slot', {}, expected)).claimed).toBe(true);
+    for (const changed of [{ starts_at: '2030-01-01T09:05:00Z' }, { ends_at: '2030-01-01T10:00:00Z' }, { staff_member_id: 'other' }, { price_override: 5 }, { service_id: 'other' }, { salon_id: 'other' }]) {
+      expect((await claimSlot(makeAdmin({ ...original, ...changed }) as any, 'slot', {}, expected)).claimed).toBe(false);
+    }
   });
 });

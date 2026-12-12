@@ -227,7 +227,7 @@ module.exports = {
         // SUPERSEDED — yellow stars are the universal rating signal (Airbnb/Google/
         // Yelp/TripAdvisor) and shipping code already uses yellow inline. This
         // unfucks the drift between token + reality.
-        "s-star":     "#FFC32B",  // V3-D200 — yellow rating signal (universal convention)
+        "s-star":     "#EFBC51",  // owner 2026-10-07: the yellow measured from his "4.7 ★ (15)" screenshot (was #FFC32B, V3-D200)
 
         // V3-D192 (2026-05-26): Royal blue activated as THE Solen accent.
         // Supersedes V3-D189 "no accent" lock. Reserved per palette-pivot memory
@@ -436,6 +436,8 @@ module.exports = {
         // V4 additions
         "v4-reveal": "v4-reveal 0.5s cubic-bezier(0.23, 1, 0.32, 1) forwards",
         "v4-scale-in": "v4-scale-in 0.4s cubic-bezier(0.23, 1, 0.32, 1) forwards",
+        // BottomNav: the tab that lights up pops its icon in (snap tier, glide, no overshoot; MOTION.md).
+        "nav-pop": "nav-pop 150ms cubic-bezier(0.16, 1, 0.3, 1)",
       },
       keyframes: {
         "shimmer": {
@@ -458,6 +460,10 @@ module.exports = {
         "v4-scale-in": {
           from: { opacity: "0", transform: "scale(0.96)" },
           to: { opacity: "1", transform: "scale(1)" },
+        },
+        "nav-pop": {
+          from: { transform: "scale(0.88)" },
+          to: { transform: "scale(1)" },
         },
       },
     },

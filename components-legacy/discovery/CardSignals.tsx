@@ -32,19 +32,19 @@ export default function CardSignals({ item }: { item: DiscoveryItem }) {
     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
       {hasRating && (
         // B15: star+count, the same locked "(N)" review-count pattern used everywhere else. mockup-ok
-        <span className="inline-flex items-center gap-[3px] font-body text-[12px] font-normal text-s-ink-2 tabular-nums">
-          <Star size={11} fill="#FFC32B" stroke="none" aria-hidden />
+        <span className="inline-flex items-center gap-[3px] font-body text-[14px] font-[400] leading-5 text-s-ink-2 tabular-nums">
+          <Star size={11} fill="#EFBC51" stroke="none" aria-hidden />
           {item.rating!.toFixed(1)}
           <span className="text-s-accent">({item.review_count})</span>
         </span>
       )}
       {hasPrice && (
-        <span className="font-body text-[12px] font-normal text-s-ink-2">
+        <span className="font-body text-[14px] font-[400] leading-5 text-s-ink-2">
           {t("priceFrom", { amount: item.price_min! })}
         </span>
       )}
       {hasAvailability && (
-        <span className="inline-flex items-center gap-1.5 font-body text-[12px] font-medium text-s-ink">
+        <span className="inline-flex items-center gap-1.5 font-body text-[14px] font-[500] leading-5 text-s-ink">
           <Clock size={12} strokeWidth={2} className="text-s-ink-2" aria-hidden />
           {item.availability_label}
         </span>

@@ -51,7 +51,7 @@ export default function ComingSoonPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center px-6">
+    <div className="min-h-screen bg-white flex flex-col items-center justify-center px-4">
       {/* V3-D307: bg-[--base]/bg-[--raised] CSS vars → bg-white/bg-white; retired s-coral CTA → bg-s-ink primary (LOCKFILE §0 rule 2); retired s-sage success → s-success (universal-color convention LOCKFILE §1); arbitrary s-ink/X opacities → canonical s-ink-2; H1 normalized to Salon-PDP H1 spec (LOCKFILE §2) */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}
@@ -63,10 +63,10 @@ export default function ComingSoonPage() {
             the glyph carries itself at 64. "i never want this anywhere". */}
         <FeatureIcon size={64} strokeWidth={1.25} className="mx-auto mb-6 text-s-ink" aria-hidden />
 
-        <h1 className="font-display text-3xl md:text-[40px] font-semibold tracking-tight text-s-ink leading-[1.05] mb-2">
+        <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-2">
           {t("title")}
         </h1>
-        <p className="text-sm text-s-ink-2 mb-8 leading-relaxed">
+        <p className="text-[14px] leading-5 text-s-ink-2 mb-8">
           {description}
         </p>
 
@@ -78,12 +78,12 @@ export default function ComingSoonPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t("emailPlaceholder")}
               aria-label={t("emailPlaceholder")}
-              className="min-w-0 flex-1 px-4 py-3 text-sm font-body text-s-ink placeholder:text-s-ink-2" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+              className="min-w-0 flex-1 px-4 py-3 text-[16px] font-body text-s-ink placeholder:text-s-ink-2" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
             />
             <button
               onClick={handleNotify}
               aria-label={t("notify")}
-              className="px-5 py-3 rounded-btn bg-s-ink text-white text-sm font-body font-semibold hover:brightness-110 active:scale-[0.97] transition-[transform,filter] duration-200 flex items-center gap-2"
+              className="px-5 py-3 rounded-btn bg-s-ink text-white text-[15px] font-body font-[600] hover:brightness-110 active:scale-[0.97] transition-[transform,filter] duration-200 flex items-center gap-2"
             >
               <Bell size={14} strokeWidth={1.6} />
               {t("notify")}

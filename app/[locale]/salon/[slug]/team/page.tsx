@@ -86,7 +86,7 @@ export default async function SalonTeamPage({
           label={tBack("back")}
         />
 
-        <h1 className="mt-5 font-display text-[28px] font-semibold tracking-[-0.02em] text-s-ink">
+        <h1 className="mt-5 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
           {t("title")}
         </h1>
 
@@ -96,12 +96,12 @@ export default async function SalonTeamPage({
               <Shuffle size={22} strokeWidth={2.2} aria-hidden className="text-s-accent" />
             </span>
             <div className="min-w-0 flex-1">
-              <div className="font-body text-[17px] font-semibold text-s-ink">{tStep("any")}</div>
-              <div className="font-body mt-0.5 text-[13px] text-s-ink-2">{tStep("maxAvailability")}</div>
+              <div className="font-body text-[16px] font-[500] leading-[22px] text-s-ink">{tStep("any")}</div>
+              <div className="font-body mt-0.5 text-[14px] font-normal leading-5 text-s-ink-2">{tStep("maxAvailability")}</div>
             </div>
             <Link
               href={bookHref()}
-              className="inline-flex h-11 shrink-0 items-center rounded-full border border-s-border bg-white px-5 font-body text-[14px] font-semibold text-s-ink shadow-whisper transition-[colors,transform] active:scale-[0.97] active:duration-[80ms] active:ease-glide hover:bg-s-bg-sunken"
+              className="inline-flex h-11 shrink-0 items-center rounded-full border border-s-border bg-white px-5 font-body text-[15px] font-[600] text-s-ink transition-[colors,transform] active:scale-[0.97] active:duration-[80ms] active:ease-glide hover:bg-s-bg-sunken"
             >
               {tStep("choose")}
             </Link>
@@ -159,7 +159,7 @@ function TeamCard({
           {showRating && (
             // Same enlarged pill grammar as SalonTeam.tsx (C3): 24px tall, ~10px horizontal
             // padding, 13px star, 14px/600 tabular value, white + hairline.
-            <span className="absolute -bottom-1 left-1/2 inline-flex h-6 -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-s-border bg-white px-2.5 text-[14px] font-semibold leading-none tabular-nums text-s-ink shadow-elevation-1">
+            <span className="absolute -bottom-1 left-1/2 inline-flex h-6 -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-s-border bg-white px-2.5 text-[13px] font-[600] leading-none tabular-nums text-s-ink shadow-elevation-1">
               <Star size={13} stroke="none" aria-hidden className="fill-s-star" />
               {(rating as number).toFixed(1)}
             </span>
@@ -167,9 +167,9 @@ function TeamCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="font-body text-[17px] font-semibold text-s-ink">{member.name}</div>
+          <div className="font-body text-[16px] font-[500] leading-[22px] text-s-ink">{member.name}</div>
           {(languages || role) && (
-            <div className="font-body mt-1 truncate whitespace-nowrap text-[13px] text-s-ink-2">
+            <div className="font-body mt-1 truncate whitespace-nowrap text-[14px] font-normal leading-5 text-s-ink-2">
               {languages}
               {languages && role && <MetaDot />}
               {role}
@@ -177,7 +177,7 @@ function TeamCard({
           )}
           <Link
             href={`/${locale}/salon/${slug}/staff/${member.id}`}
-            className="font-body mt-1.5 inline-block text-[13px] font-semibold text-s-accent hover:opacity-80"
+            className="font-body mt-1.5 inline-block text-[14px] font-[600] leading-5 text-s-accent hover:opacity-80"
           >
             {viewProfileLabel}
           </Link>
@@ -185,7 +185,7 @@ function TeamCard({
 
         <Link
           href={bookHref(member.id)}
-          className="inline-flex h-11 shrink-0 items-center rounded-full border border-s-border bg-white px-5 font-body text-[14px] font-semibold text-s-ink shadow-whisper transition-[colors,transform] active:scale-[0.97] active:duration-[80ms] active:ease-glide hover:bg-s-bg-sunken"
+          className="inline-flex h-11 shrink-0 items-center rounded-full border border-s-border bg-white px-5 font-body text-[15px] font-[600] text-s-ink transition-[colors,transform] active:scale-[0.97] active:duration-[80ms] active:ease-glide hover:bg-s-bg-sunken"
         >
           {chooseLabel}
         </Link>

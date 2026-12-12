@@ -90,7 +90,7 @@ Every API route MUST include ALL 6 layers in order:
 ## Design System Tokens (NEVER deviate)
 - Ink: #0A0A0A (s-ink), primary text + the ONE commit CTA (bg-s-ink)
 - Accent: blue #276EF1 (s-accent), SPARSE: text links + small clickable bits only, never big CTAs
-- Semantic: success #16A34A, error #DC2626, star #FFC32B, saved-heart #FF3366
+- Semantic: success #16A34A, error #DC2626, star #EFBC51, saved-heart #FF3366
 - Surfaces: white + cool sunken #F4F4F5 (s-bg-sunken); hairline #E4E4E7 (s-border). No warm cream.
 - Fonts: Inter Tight (display + headings) + Inter (body). Never Geist, Bebas Neue, Syne, DM Sans.
 - Radii: rounded-card (16px), rounded-pill (9999px), input (16px)

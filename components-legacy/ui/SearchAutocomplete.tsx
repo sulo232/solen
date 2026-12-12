@@ -46,7 +46,7 @@ const categoryLabels: Record<SalonCategory, string> = {
   coiffeur: "Coiffeur",
   barbershop: "Barbershop",
   nails: "Nails",
-  spa: "Spa & Massage",
+  spa: "Spa & Massage", physio: "Physiotherapie", fitness: "Fitness",
 };
 
 interface SearchAutocompleteProps {

@@ -66,15 +66,15 @@ export function SalonTeam({
       id="section-team"
       // mockup-ok: drift fix to the LOCKED §427 grouped list-card grammar, byte-identical to
       // SalonServices.tsx's already-shipped `<ul>` wrapper class string (rounded-[24px] border
-      // border-s-border bg-white shadow-whisper), no new appearance introduced.
-      className="overflow-hidden rounded-[24px] border border-s-border bg-white shadow-whisper p-5 md:p-7"
+      // border-s-border bg-white), no new appearance introduced.
+      className="overflow-hidden rounded-[24px] border border-s-border bg-white p-5 md:p-7"
     >
       {/* Title row + the see-all control → the real stylist picker.
           items-center, not items-baseline: a circle has no baseline to sit on, so with
           items-baseline the 44px cell aligns its own text baseline to the heading's and hangs
           below the row. Same note the home page's SectionTitle carries for the same reason. */}
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {t("team")}
         </h2>
         {/* mockup-ok: owner 2026-08-15, verbatim, pointing at the home page: "I want, like, the
@@ -85,13 +85,15 @@ export function SalonTeam({
             the home page already ships, composed from the SeeAllButton primitive rather than
             redrawn here (FLOORS LAW 9). The label survives as the accessible name.
             href , 2026-07-24 PORT (T5): the real "Select professional" picker, unchanged. */}
-        <SeeAllButton label="Alle ansehen" href={`/${locale}/salon/${slug}/team`} variant="circle" />
+        <SeeAllButton label={t("viewAllServices")} href={`/${locale}/salon/${slug}/team`} variant="circle" />
       </div>
 
       {/* Horizontal carousel — tapping a stylist opens their individual profile
           (Fresha); "Alle ansehen" above opens the booking flow. Cards clip at the
           panel's rounded edge as a subtle "scroll for more" cue. */}
-      <div className="mt-5 flex gap-5 overflow-x-auto pt-2 pb-3 snap-x snap-proximity [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Owner 2026-10-07: the row clipped at the panel's inner padding, so avatars vanished
+          mid-panel. The scroller now spans the panel and pads itself; the panel's rounded edge clips. */}
+      <div className="-mx-5 mt-5 flex gap-5 overflow-x-auto px-5 pt-2 pb-3 scroll-px-5 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:-mx-7 md:px-7 md:scroll-px-7">
         {staff.map((s) => (
           <button
             key={s.id}
@@ -139,7 +141,7 @@ function TeamMember({
       <div className="relative transition-transform duration-150 group-hover:scale-[1.04]">
         <Avatar src={member.avatar_url} name={member.name} size={88} />
         {showRating && (
-          <span className="absolute -bottom-1 left-1/2 inline-flex h-6 -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-s-border bg-white px-2.5 text-[14px] font-semibold leading-none tabular-nums text-s-ink shadow-elevation-1">
+          <span className="absolute -bottom-1 left-1/2 inline-flex h-6 -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-s-border bg-white px-2.5 text-[13px] font-[600] leading-none tabular-nums text-s-ink shadow-elevation-1">
             <Star size={13} stroke="none" aria-hidden className="fill-s-star" />
             {(displayRating as number).toFixed(1)}
           </span>
@@ -147,13 +149,13 @@ function TeamMember({
       </div>
 
       {/* Name */}
-      <div className={`font-body text-[14px] font-medium leading-tight text-s-ink md:text-[15px] ${showRating ? "mt-4" : "mt-2.5"}`}>
+      <div className={`font-body text-[14px] font-medium leading-5 text-s-ink ${showRating ? "mt-4" : "mt-2.5"}`}>
         {member.name}
       </div>
 
       {/* Spoken languages — owner 2026-07-24, reverses V3-D234's specialty subtitle */}
       {languages && (
-        <div className="font-body mt-1 text-[12px] leading-snug text-s-ink-2 md:text-[13px]">
+        <div className="font-body mt-1 text-[14px] leading-5 text-s-ink-2">
           {languages}
         </div>
       )}

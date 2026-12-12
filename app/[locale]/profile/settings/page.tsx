@@ -108,11 +108,11 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
         {/* Sign out, quiet text row (form POST so it works without client JS; same
             pattern as /profile's footer sign-out). */}
         <form action="/api/auth/logout" method="post">
-          <button type="submit" className="block w-full border-0 bg-white px-4 py-[14px] text-left font-body text-[15px] font-medium text-s-error transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide">
+          <button type="submit" className="block w-full border-0 bg-white px-4 py-[14px] text-left font-body text-[15px] font-[600] text-s-error transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide">
             {t("signOut")}
           </button>
         </form>
-        <Link href={p("/delete")} className="block w-full bg-white px-4 py-[14px] text-[15px] font-medium text-s-error transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide">
+        <Link href={p("/delete")} className="block w-full bg-white px-4 py-[14px] text-[15px] font-[600] text-s-error transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide">
           {t("hubDeleteAccount")}
         </Link>
 
@@ -128,7 +128,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ local
 }
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
-  return <div className="px-4 pb-1.5 pt-[18px] text-[12.5px] font-semibold text-s-ink-2">{children}</div>;
+  return <div className="px-4 pb-1.5 pt-[18px] text-[14px] font-normal leading-5 text-s-ink-2">{children}</div>;
 }
 
 function Hairline() {
@@ -140,10 +140,10 @@ function Row({ href, icon: Icon, label, sub, value }: { href: string; icon: Luci
     <Link href={href} className="flex items-center gap-[14px] bg-white px-4 py-[13px] transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide">
       <Icon size={22} strokeWidth={2.2} className="shrink-0 text-s-ink" aria-hidden />
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-medium text-s-ink">{label}</span>
-        {sub ? <span className="mt-px block text-[12.5px] text-s-ink-2">{sub}</span> : null}
+        <span className="block text-[16px] font-[500] leading-[22px] text-s-ink">{label}</span>
+        {sub ? <span className="mt-px block text-[14px] font-normal leading-5 text-s-ink-2">{sub}</span> : null}
       </span>
-      {value ? <span className="mr-0.5 text-[13.5px] text-s-ink-2">{value}</span> : null}
+      {value ? <span className="mr-0.5 text-[14px] font-normal leading-5 text-s-ink-2">{value}</span> : null}
       <ChevronRight size={16} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
     </Link>
   );
@@ -158,7 +158,7 @@ function Row({ href, icon: Icon, label, sub, value }: { href: string; icon: Luci
 function ExternalRow({ href, label }: { href: string; label: string }) {
   return (
     <Link href={href} className="flex items-center gap-[14px] bg-white px-4 py-[13px] transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide">
-      <span className="min-w-0 flex-1 text-[15px] font-medium text-s-ink">{label}</span>
+      <span className="min-w-0 flex-1 text-[16px] font-[500] leading-[22px] text-s-ink">{label}</span>
       <ArrowUpRight size={16} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
     </Link>
   );
@@ -176,21 +176,21 @@ function IdentityBlock({ locale, name, avatarSrc, subtitle, viewLabel, editLabel
             // eslint-disable-next-line @next/next/no-img-element -- arbitrary user-supplied avatar URL; next/image remote config not guaranteed
             <img src={avatarSrc} alt="" className="absolute inset-0 h-full w-full object-cover" />
           ) : (
-            <span className="grid h-full w-full place-items-center text-[24px] font-semibold text-s-ink-2" aria-hidden>
+            <span className="grid h-full w-full place-items-center font-display text-[20px] font-[700] leading-[1.25] text-s-ink-2" aria-hidden>
               {initial}
             </span>
           )}
         </div>
         <div className="min-w-0">
-          <div className="truncate text-[20px] font-bold tracking-[-0.02em] text-s-ink">{name}</div>
-          <div className="mt-px text-[13px] text-s-ink-2">{subtitle}</div>
+          <div className="truncate font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{name}</div>
+          <div className="mt-px text-[14px] font-normal leading-5 text-s-ink-2">{subtitle}</div>
         </div>
       </div>
       <div className="mt-[14px] flex gap-[10px]">
-        <Link href={`/${locale}/profile`} className="flex-1 rounded-full border border-s-border bg-white py-[11px] text-center text-[14px] font-semibold text-s-ink transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide">
+        <Link href={`/${locale}/profile`} className="flex-1 rounded-full border border-s-border bg-white py-[11px] text-center text-[15px] font-[600] text-s-ink transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide">
           {viewLabel}
         </Link>
-        <Link href={`/${locale}/profile/edit`} className="flex-1 rounded-full border border-s-border bg-white py-[11px] text-center text-[14px] font-semibold text-s-ink transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide">
+        <Link href={`/${locale}/profile/edit`} className="flex-1 rounded-full border border-s-border bg-white py-[11px] text-center text-[15px] font-[600] text-s-ink transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide">
           {editLabel}
         </Link>
       </div>

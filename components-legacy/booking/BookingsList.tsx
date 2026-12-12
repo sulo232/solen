@@ -145,31 +145,31 @@ export default function BookingsList({ userId }: BookingsListProps) {
       <div className="flex gap-2 border-b border-s-border mb-6">
         <button
           onClick={() => setTab('upcoming')}
-          className={`px-4 py-3 font-semibold text-sm border-b-2 transition-colors ${
-            tab === 'upcoming'
-              ? 'border-s-ink text-s-ink'
-              : 'border-transparent text-s-ink-2 hover:text-s-ink'
-          }`}
+          className={`px-4 py-3 text-[14px] font-[600] leading-5 border-b-2 transition-colors ${
+ tab === 'upcoming'
+ ? 'border-s-ink text-s-ink'
+ : 'border-transparent text-s-ink-2 hover:text-s-ink'
+ }`}
         >
           {t('upcoming')}
         </button>
         <button
           onClick={() => setTab('past')}
-          className={`px-4 py-3 font-semibold text-sm border-b-2 transition-colors ${
-            tab === 'past'
-              ? 'border-s-ink text-s-ink'
-              : 'border-transparent text-s-ink-2 hover:text-s-ink'
-          }`}
+          className={`px-4 py-3 text-[14px] font-[600] leading-5 border-b-2 transition-colors ${
+ tab === 'past'
+ ? 'border-s-ink text-s-ink'
+ : 'border-transparent text-s-ink-2 hover:text-s-ink'
+ }`}
         >
           {t('past')}
         </button>
         <button
           onClick={() => setTab('cancelled')}
-          className={`px-4 py-3 font-semibold text-sm border-b-2 transition-colors ${
-            tab === 'cancelled'
-              ? 'border-s-ink text-s-ink'
-              : 'border-transparent text-s-ink-2 hover:text-s-ink'
-          }`}
+          className={`px-4 py-3 text-[14px] font-[600] leading-5 border-b-2 transition-colors ${
+ tab === 'cancelled'
+ ? 'border-s-ink text-s-ink'
+ : 'border-transparent text-s-ink-2 hover:text-s-ink'
+ }`}
         >
           {t('cancelled')}
         </button>
@@ -184,7 +184,7 @@ export default function BookingsList({ userId }: BookingsListProps) {
           {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
-              className="bg-[--raised] rounded-card border border-s-border p-4 shadow-elevation-1"
+              className="bg-[--raised] rounded-card border border-s-border p-4"
               aria-hidden="true"
             >
               <div className="flex items-start gap-3">

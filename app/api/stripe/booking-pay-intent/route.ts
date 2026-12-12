@@ -14,6 +14,7 @@ import { bookingPayIntentSchema } from "@/lib/validations";
 import { createHash } from "crypto";
 import type { Database } from "@/lib/database.types";
 import { localizedField, type AppLocale } from "@/lib/i18n/localized-field";
+import { verifyAccessToken } from "@/lib/bookings/guest-access";
 
 // POST /api/stripe/booking-pay-intent
 // FULL PREPAY at booking (the Fresha model). Creates an automatic-capture
@@ -68,20 +69,42 @@ export async function POST(req: NextRequest) {
   //    service, slot, time, staff, and — for guests — guest_email/name.
   const { data: booking } = await admin
     .from("bookings")
-    .select("id, user_id, salon_id, service_id, slot_id, starts_at, staff_member_id, status, payment_status, guest_email, guest_name, extras_addons, promo_code, bundle_id")
+    .select("id, user_id, salon_id, service_id, slot_id, starts_at, staff_member_id, status, payment_status, payment_intent_id, guest_email, guest_name, extras_addons, promo_code, bundle_id, price_paid, updated_at, cancellation_reason, access_token_hash, access_token_expires_at")
     .eq("id", booking_id)
     .single();
   if (!booking) return NextResponse.json({ error: "Booking not found", code: "NOT_FOUND" }, { status: 404 });
 
-  // Authorize: a logged-in user may only pay their OWN booking. A guest booking
-  // (user_id IS NULL) is payable without a session — the booking row is the
-  // authorization anchor here (SP-2's hashed-token resolveBookingActor is the
-  // stronger gate and lands later). Reject a guest trying to pay a user's booking.
+  // An account booking belongs to its authenticated customer; a guest booking
+  // requires its own scoped access token, even when a session is present.
   if (booking.user_id) {
     if (!userId || userId !== booking.user_id) {
       return NextResponse.json({ error: "Not authorized for this booking", code: "FORBIDDEN" }, { status: 403 });
     }
+  } else if (!verifyAccessToken(parsedBody.data.access_token ?? "", booking.access_token_hash, booking.access_token_expires_at)) {
+    return NextResponse.json({ error: "Not authorized for this booking", code: "FORBIDDEN" }, { status: 403 });
   }
+
+  if (booking.status === "cancelled" && booking.cancellation_reason === "checkout_price_changed" &&
+      booking.payment_status === "none" && !booking.payment_intent_id) {
+    return NextResponse.json({ error: "Booking price changed", code: "PRICE_CHANGED", released: true }, { status: 409 });
+  }
+
+  const priceRefusal = async (error: string, code: "PRICE_CHANGED" | "INVALID_PRICE", status: number) => {
+    let released = false;
+    if (booking.status === "pending" && booking.payment_status === "none" && !booking.payment_intent_id && booking.slot_id) {
+      try {
+        const { data, error: releaseError } = await admin.rpc("release_unpaid_booking", {
+          p_booking_id: booking.id, p_user_id: booking.user_id ?? null,
+          p_slot_id: booking.slot_id, p_updated_at: booking.updated_at ?? null,
+        });
+        if (releaseError) console.error("[booking-pay-intent] unpaid booking release failed:", releaseError.message);
+        else released = data === booking.id;
+      } catch (releaseError) {
+        console.error("[booking-pay-intent] unpaid booking release failed:", releaseError);
+      }
+    }
+    return NextResponse.json({ error, code, ...(released ? { released: true } : {}) }, { status });
+  };
 
   // Don't re-charge an already-paid booking (idempotent at the booking level).
   if (booking.payment_status === "paid") {
@@ -124,13 +147,16 @@ export async function POST(req: NextRequest) {
   // 3. Server-trusted price — from the service row, NEVER the client.
   //    (price_paid on the booking is server-set too, but the unit contract is
   //    explicit: derive CHF from services.price and convert via toRappen only.)
-  const { data: service } = await admin
+  const { data: service, error: serviceError } = await admin
     .from("services")
     .select("price, salon_id, is_active, name_de, name_en, name_fr, name_it")
     .eq("id", booking.service_id)
     .single();
+  if (serviceError && serviceError.code !== "PGRST116") {
+    return NextResponse.json({ error: "Service lookup failed", code: "DB_ERROR" }, { status: 503 });
+  }
   if (!service || service.salon_id !== booking.salon_id || service.is_active === false) {
-    return NextResponse.json({ error: "Service not found for this salon", code: "NOT_FOUND" }, { status: 404 });
+    return priceRefusal("Service no longer available", "PRICE_CHANGED", 409);
   }
 
   // Booking customer's own locale (A9-email-locale pattern, mirrors lib/bookings/notify-refund.ts):
@@ -151,9 +177,11 @@ export async function POST(req: NextRequest) {
     const ex = (booking as { extras_addons?: string | null }).extras_addons
       ? JSON.parse((booking as { extras_addons?: string }).extras_addons as string)
       : [];
-    if (Array.isArray(ex)) extrasChf = ex.reduce((s: number, a: { price?: number }) => s + (Number(a?.price) || 0), 0);
+    if (!Array.isArray(ex) || ex.some(a => !Number.isFinite(a?.price))) throw new Error("Invalid booking extras");
+    extrasChf = ex.reduce((sum, item) => sum + item.price, 0);
   } catch (e) {
     console.error("[booking-pay-intent] failed to parse extras_addons:", e);
+    return priceRefusal("Invalid booking price", "INVALID_PRICE", 409);
   }
   let priceChf = Number(service.price) + extrasChf;
 
@@ -184,14 +212,20 @@ export async function POST(req: NextRequest) {
       selectedServiceIds: [...new Set(selectedIds)],
     });
     if (!bundleResult.ok) {
-      // Stale/inactive/mismatched bundle: refuse rather than charge the wrong (full-sum) amount.
-      return NextResponse.json({ error: "Bundle no longer available", code: bundleResult.code }, { status: 400 });
+      if (bundleResult.code === "BUNDLE_READ_FAILED") {
+        return NextResponse.json({ error: "Bundle lookup failed", code: "DB_ERROR" }, { status: 503 });
+      }
+      return priceRefusal("Bundle no longer available", "PRICE_CHANGED", 409);
     }
     priceChf = bundleResult.bundle.priceChf; // the bundle price becomes the charge base
   }
 
+  // Reconcile with the server-side quote before creating an intent or using stored value.
+  if (booking.price_paid != null && Math.round(Number(booking.price_paid) * 100) !== Math.round(priceChf * 100)) {
+    return priceRefusal("Booking price changed", "PRICE_CHANGED", 409);
+  }
   if (!Number.isFinite(priceChf) || priceChf < 0.5) {
-    return NextResponse.json({ error: "Service has no valid price", code: "INVALID_PRICE" }, { status: 400 });
+    return priceRefusal("Service has no valid price", "INVALID_PRICE", 400);
   }
   // Charge per the salon's payment_mode (was: always the full price, ignoring the setting):
   //   prepay → full price now;  deposit → deposit_percent% now (rest paid at the salon);
@@ -494,9 +528,29 @@ export async function POST(req: NextRequest) {
     .update(`booking-pay:${booking.id}:${baseAmountRappen}`)
     .digest("hex");
 
+  // A matching key makes Stripe replay the ORIGINAL create response, so a PI this route cancelled
+  // after a failed payment_intent_id stamp (below) still looks live in the replay. Re-read it, and
+  // when it is dead mint a fresh PI under a key derived from the dead PI's id: stable for a
+  // double-click of the retry, different from the cancelled one. Bounded; a PI still dead after
+  // 3 attempts throws into the catch, which releases reservations and returns 500 without a secret.
+  const isCancelled = async (pi: { id: string; status?: string }) => {
+    if (pi.status === "canceled") return true;
+    try {
+      return (await stripe.paymentIntents.retrieve(pi.id)).status === "canceled";
+    } catch (e) {
+      console.error("[booking-pay-intent] PaymentIntent status re-read failed; treating as live:", e);
+      return false;
+    }
+  };
   let paymentIntent;
   try {
-    paymentIntent = await stripe.paymentIntents.create(intentParams, { idempotencyKey });
+    let key = idempotencyKey;
+    for (let attempt = 0; ; attempt++) {
+      paymentIntent = await stripe.paymentIntents.create(intentParams, { idempotencyKey: key });
+      if (!(await isCancelled(paymentIntent))) break;
+      if (attempt >= 2) throw new Error(`PaymentIntent ${paymentIntent.id} is cancelled and no fresh one could be created`);
+      key = createHash("sha256").update(`${key}:${paymentIntent.id}`).digest("hex");
+    }
   } catch (err) {
     console.error("[booking-pay-intent] PaymentIntent create failed:", err);
     // The PI was never created, so neither discount will ever be charged , release any
@@ -721,7 +775,57 @@ export async function POST(req: NextRequest) {
   if (voucherCodeApplied) {
     bookingPatch.voucher_code = voucherCodeApplied;
   }
-  await admin.from("bookings").update(bookingPatch).eq("id", booking.id);
+  let stamp = admin.from("bookings").update(bookingPatch).eq("id", booking.id).eq("status", booking.status!);
+  stamp = booking.payment_status === null ? stamp.is("payment_status", null) : stamp.eq("payment_status", booking.payment_status);
+  stamp = booking.payment_intent_id === null ? stamp.is("payment_intent_id", null) : stamp.eq("payment_intent_id", booking.payment_intent_id);
+  const { data: stamped, error: stampError } = await stamp.select("id").maybeSingle();
+  let sameLiveStamp = false;
+  let safeToCancel = true;
+  if (stampError || stamped?.id !== booking.id) {
+    try {
+      const { data: current, error: readError } = await admin.from("bookings")
+        .select("id, status, payment_status, payment_intent_id").eq("id", booking.id).maybeSingle();
+      if (readError) throw readError;
+      if (current?.payment_intent_id === paymentIntent.id) {
+        sameLiveStamp = current.status === booking.status && current.payment_status === booking.payment_status &&
+          ["pending", "pending_approval", "confirmed"].includes(current.status ?? "") && current.payment_status !== "paid";
+        // A paid or still-live pointer can belong to a successful concurrent request.
+        safeToCancel = !sameLiveStamp && current.status === "cancelled" && current.payment_status !== "paid";
+      }
+    } catch (readError) {
+      console.error("[booking-pay-intent] failed to verify intent stamp:", readError);
+      safeToCancel = false;
+    }
+  }
+  if ((stampError || stamped?.id !== booking.id) && !sameLiveStamp) {
+    // Without the pointer the webhook's .eq("payment_intent_id") confirm matches 0 rows, so a customer who
+    // pays would be charged while abandon-sweep cancels the booking. Refuse to hand out the client_secret:
+    // cancel the PI and undo every reservation/redemption keyed to it when readback
+    // establishes that this cannot be a live concurrent stamp. An uncertain read
+    // leaves the intent untouched for reconciliation, and never returns its secret.
+    console.error("[booking-pay-intent] payment_intent_id stamp failed; cancelling PaymentIntent:", stampError?.message ?? "booking changed");
+    if (safeToCancel) {
+      try {
+        await stripe.paymentIntents.cancel(paymentIntent.id);
+      } catch (cancelErr) {
+        console.error("[booking-pay-intent] PaymentIntent cancel after failed stamp failed:", cancelErr);
+      }
+      const undo: [string, Record<string, string>][] = [];
+      if (reserved) undo.push(["release_promo_use", { p_booking: booking.id }]);
+      if (memberReserved) undo.push(["release_member_discount", { p_booking: booking.id }]);
+      if (creditAppliedRappen > 0) undo.push(["restore_user_credits", { p_pi: paymentIntent.id }]);
+      if (voucherAppliedRappen > 0) undo.push(["restore_voucher", { p_pi: paymentIntent.id }]);
+      for (const [fn, args] of undo) {
+        try {
+          const { error } = await (admin.rpc as any)(fn, args);
+          if (error) console.error(`[booking-pay-intent] ${fn} after failed stamp returned error:`, error.message);
+        } catch (e) {
+          console.error(`[booking-pay-intent] ${fn} after failed stamp failed:`, e);
+        }
+      }
+    }
+    return NextResponse.json({ error: "Could not create payment", code: "PAYMENT_INIT_FAILED" }, { status: 500 });
+  }
 
   const piChargeChf = finalChargeRappen / 100;
   const creditAppliedChf = creditAppliedRappen ? creditAppliedRappen / 100 : 0;
@@ -731,7 +835,9 @@ export async function POST(req: NextRequest) {
     : 0;
   // Persist the discount-aware at-salon remainder so the confirmation screen can display it (deposit only).
   if (paymentMode === "deposit") {
-    await admin.from("bookings").update({ remaining_at_salon: remainingAtSalonChf }).eq("id", booking.id);
+    // Display-only (pointer already stamped, charge is correct), so log instead of failing the payment.
+    const { error: remainingError } = await admin.from("bookings").update({ remaining_at_salon: remainingAtSalonChf }).eq("id", booking.id);
+    if (remainingError) console.error("[booking-pay-intent] remaining_at_salon write failed:", remainingError.message);
   }
   return NextResponse.json({
     client_secret: paymentIntent.client_secret,

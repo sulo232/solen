@@ -238,6 +238,21 @@ describe("booking draft persistence", () => {
     }).services).toEqual([]);
   });
 
+  it("persists option identity and restores only a matching live option's current price and duration", () => {
+    const storage = new MemoryStorage();
+    const now = Date.now();
+    persistBookingDraft("salon-1", formData({ services: [{ ...service("s", 50), optionId: "o" }] }), storage, now);
+    const draft = readFreshDraft("salon-1", storage, now)!;
+    expect(draft.services[0].optionId).toBe("o");
+    const args = { draft, knownServices: [service("s", 100)], knownStaffIds: [], hasInitialServices: false, hasInitialStaff: false, hasInitialDate: false };
+    const live = restoredDraftPatch({ ...args, knownOptions: [{ id: "o", service_id: "s", price: 135, duration_minutes: 75 }] });
+    expect(live.services?.[0]).toMatchObject({ optionId: "o", price: 135, duration_minutes: 75 });
+    expect(live.totalPrice).toBe(135);
+    const foreign = restoredDraftPatch({ ...args, knownOptions: [{ id: "o", service_id: "other", price: 1, duration_minutes: 5 }] });
+    expect(foreign.services?.[0]).toEqual(service("s", 100));
+    expect(restoredDraftPatch({ ...args, hasInitialServices: true, knownOptions: [] }).services).toBeUndefined();
+  });
+
   it("keeps live URL selections authoritative and clears on explicit reset", () => {
     const storage = new MemoryStorage();
     const draft: StoredBookingDraft = {

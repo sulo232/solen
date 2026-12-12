@@ -28,6 +28,7 @@ export function SalonPortfolio({
   urls,
   staff = [],
   onOpen,
+  onOpenAll,
   layout = "grid-3",
   salonName,
   categoryLabel,
@@ -37,7 +38,11 @@ export function SalonPortfolio({
    *  when the venue's own gallery_urls are short of 9. Optional (defaults to none)
    *  so a caller with no staff list on hand degrades to venue photos only. */
   staff?: StaffMember[];
-  onOpen: (index: number) => void;
+  /** Opens the tapped photo itself, with the grid's own photo list (venue + team photos). */
+  onOpen: (index: number, urls: string[]) => void;
+  /** The "+N" tile: opens the full gallery. Owner 2026-10-07: tapping a photo opened the gallery
+   *  grid instead of the photo; only the last tile is meant to open "all of them". */
+  onOpenAll?: () => void;
   layout?: "grid-3" | "grid-2" | "hero-filmstrip";
   /** imagery-icons-03 (2026-07-27): threaded through for a real per-tile alt
    *  (matching SalonImageGallery's accessibility-06 convention) instead of alt="".
@@ -99,18 +104,18 @@ export function SalonPortfolio({
     <section id="section-portfolio">
       {/* mockup-ok: V3-D202 (A10) heading className is byte-identical to the pre-existing
           shipped markup, font-body → font-display + Scale B. */}
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {t("portfolio")}
-        <span className="ml-2 text-[14px] font-normal text-s-ink-2 md:text-[15px]">
+        <span className="ml-2 text-[14px] font-normal text-s-ink-2">
           {totalReal}
         </span>
       </h2>
 
       {/* mockup-ok: 3x3 UniformGrid unconditionally, per the approved fix. */}
-      <UniformGrid urls={combined} onOpen={onOpen} salonName={salonName} categoryLabel={categoryLabel} />
+      <UniformGrid urls={combined} onOpen={(i) => onOpen(i, combined)} onOpenAll={onOpenAll} salonName={salonName} categoryLabel={categoryLabel} />
 
       {showFootnote && (
-        <p className="mt-3 font-body text-[12px] text-s-ink-2">Zeigt {totalReal} echte Fotos.</p>
+        <p className="mt-3 font-body text-[14px] leading-5 text-s-ink-2">{t("realPhotoCount", { count: totalReal })}</p>
       )}
     </section>
   );
@@ -135,11 +140,13 @@ export function SalonPortfolio({
 function UniformGrid({
   urls,
   onOpen,
+  onOpenAll,
   salonName,
   categoryLabel,
 }: {
   urls: string[];
   onOpen: (i: number) => void;
+  onOpenAll?: () => void;
   salonName?: string;
   categoryLabel?: string | null;
 }) {
@@ -155,7 +162,7 @@ function UniformGrid({
           <button
             key={u}
             type="button"
-            onClick={() => onOpen(i)}
+            onClick={() => (showOverlay && onOpenAll ? onOpenAll() : onOpen(i))}
             className="relative aspect-square overflow-hidden rounded-md bg-s-bg-sunken transition-transform hover:scale-[0.99] active:scale-[0.98] active:duration-[80ms] active:ease-glide md:rounded-lg"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -186,7 +193,7 @@ function UniformGrid({
               <span
                 aria-hidden
                 style={FROST_GLASS}
-                className="absolute bottom-1.5 right-1.5 rounded-full px-2 py-0.5 font-body text-[12px] font-semibold tabular-nums text-s-ink md:bottom-2 md:right-2 md:px-2.5 md:py-1"
+                className="absolute bottom-1.5 right-1.5 rounded-full px-2 py-0.5 font-body text-[13px] font-[600] leading-[18px] tabular-nums text-s-ink md:bottom-2 md:right-2 md:px-2.5 md:py-1"
               >
                 +{overflow}
               </span>

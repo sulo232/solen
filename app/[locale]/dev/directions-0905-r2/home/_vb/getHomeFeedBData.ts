@@ -3,7 +3,7 @@
 // functions app/[locale]/page.tsx calls once per render). This file only shapes their output
 // into ordered feed sections; it runs no query of its own.
 //
-// reinvent-ok: CATEGORY_LABEL below is a zip of two already-canonical sources (SALON_CATEGORY_SLUGS
+// reinvent-ok: CATEGORY_LABEL below is a zip of two already-canonical sources (SALON_CARD_CATEGORIES
 // from lib/validations.ts and CATEGORIES from app/[locale]/_components/homepage/searchCategories.ts,
 // same array order, both imported not re-typed), not a third copy of the category name strings.
 //
@@ -39,7 +39,7 @@
 // candidate into the slot. Scoped to this file only: the live salon row, other round-2 home
 // variants and lib/category-photos.ts's own use of the same URL are untouched.
 
-import type { SalonCardCategory } from "@/app/[locale]/_components/salon/_shared";
+import { SALON_CARD_CATEGORIES, type SalonCardCategory } from "@/app/[locale]/_components/salon/_shared";
 import {
   getSalonCardDataMap,
   getTopSalonIds,
@@ -47,7 +47,6 @@ import {
   type SalonCardDataMap,
 } from "@/app/[locale]/_components/homepage/salonCardData";
 import { nameForLocale } from "@/lib/min-price-service";
-import { SALON_CATEGORY_SLUGS } from "@/lib/validations";
 import { CATEGORIES } from "@/app/[locale]/_components/homepage/searchCategories";
 
 export interface HomeFeedSalon {
@@ -75,7 +74,7 @@ export interface HomeFeedSection {
 
 // Canonical category slug order (lib/validations.ts) zipped with the canonical display labels
 // (searchCategories.ts CATEGORIES, same order), so this file declares no label string of its own.
-const CATEGORY_ORDER = SALON_CATEGORY_SLUGS as SalonCardCategory[];
+const CATEGORY_ORDER: readonly SalonCardCategory[] = SALON_CARD_CATEGORIES;
 const CATEGORY_LABEL: Record<SalonCardCategory, string> = Object.fromEntries(
   CATEGORY_ORDER.map((slug, i) => [slug, CATEGORIES[i]?.label ?? slug]),
 ) as Record<SalonCardCategory, string>;

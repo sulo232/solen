@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
-import { unstable_setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import SearchTemplate from "@/app/[locale]/_components/search/SearchTemplate";
 import type { SalonCategory } from "@/lib/types";
-import { getActiveCityBySlug, getActiveCities, getCityName, type CitySlug } from "@/lib/cities";
+import { getActiveCityBySlug, getCityName, type CitySlug } from "@/lib/cities";
 import { getFilterAvailability } from "@/lib/search/filter-availability";
 import { buildAlternates, generateBreadcrumbSchema, safeJsonLd } from "@/lib/seo";
 
@@ -26,21 +26,6 @@ const CATEGORY_NAMES: Record<string, Record<string, string>> = {
   barbershop: { de: "Barbershop", en: "Barbershop", fr: "Barbershop", it: "Barbershop" },
   spa: { de: "Spa", en: "Spa", fr: "Spa", it: "Spa" },
 };
-
-export async function generateStaticParams(): Promise<Params[]> {
-  // Pre-render the currently-active set for build-time SSG; NOT the gate (dynamicParams
-  // above handles a city enabled after this build without a rebuild).
-  const active = await getActiveCities();
-  const params: Params[] = [];
-  for (const locale of ["de", "en", "fr", "it"]) {
-    for (const c of active) {
-      for (const category of CATEGORIES) {
-        params.push({ locale, city: c.slug, category });
-      }
-    }
-  }
-  return params;
-}
 
 export async function generateMetadata({
   params,
@@ -173,9 +158,9 @@ function CityCategoryFaq({
   const items = copy.items(cityName, categoryName);
 
   return (
-    <section className="px-5 md:px-6 lg:px-10 xl:px-20 py-12 border-t border-s-border max-w-[800px] mx-auto">
+    <section className="px-4 md:px-6 lg:px-10 xl:px-20 py-12 border-t border-s-border max-w-[800px] mx-auto">
       {/* V3-D262 (W4, 2026-05-27): FAQ h2 to LOCKFILE Section spec (20-24px / 600 / -0.02em) */}
-      <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink mb-6">
+      <h2 className="font-heading text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-6">
         {copy.heading}
       </h2>
       {/* mockup-ok: S1 fix, one grouped list card (rounded-card + border-s-border), rows share
@@ -184,8 +169,8 @@ function CityCategoryFaq({
       <div className="rounded-card border border-s-border bg-white overflow-hidden">
         {items.map((item) => (
           <details key={item.q} className="border-t border-s-border p-4 cursor-pointer first:border-t-0">
-            <summary className="font-body font-semibold text-base text-s-ink">{item.q}</summary>
-            <p className="font-body text-sm text-s-ink-2 mt-3">{item.a}</p>
+            <summary className="font-body font-medium text-[16px] leading-[22px] text-s-ink">{item.q}</summary>
+            <p className="font-body text-[14px] leading-5 text-s-ink-2 mt-3">{item.a}</p>
           </details>
         ))}
       </div>
@@ -199,7 +184,7 @@ export default async function Page({
   params: Promise<Params>;
 }) {
   const { locale, city, category } = await params;
-  unstable_setRequestLocale(locale);
+  setRequestLocale(locale);
 
   const row = await getActiveCityBySlug(city);
   if (!row || !(CATEGORIES as readonly string[]).includes(category)) {

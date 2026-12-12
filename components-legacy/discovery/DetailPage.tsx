@@ -216,7 +216,7 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
       className="object-cover animate-in fade-in duration-500"
     />
   ) : (
-    <div className="absolute inset-0 grid place-items-center text-sm text-white/30">{t.noMedia}</div>
+    <div className="absolute inset-0 grid place-items-center text-[14px] font-[400] leading-5 text-white/30">{t.noMedia}</div>
   );
 
   return (
@@ -314,19 +314,19 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
         <div className="flex items-center gap-2">
           {creator && (
             item.author_url ? (
-              <a href={item.author_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full bg-s-bg-sunken px-3 py-1 text-[12.5px] font-semibold tracking-[-0.01em] text-s-ink no-underline transition-colors hover:bg-s-border">@{creator}</a>
+              <a href={item.author_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full bg-s-bg-sunken px-3 py-1 text-[13px] font-[600] leading-[18px] text-s-ink no-underline transition-colors hover:bg-s-border">@{creator}</a>
             ) : (
-              <span className="inline-flex items-center rounded-full bg-s-bg-sunken px-3 py-1 text-[12.5px] font-semibold tracking-[-0.01em] text-s-ink">{item.source === "tiktok" ? `@${creator}` : `Foto: ${creator}`}</span>
+              <span className="inline-flex items-center rounded-full bg-s-bg-sunken px-3 py-1 text-[13px] font-[600] leading-[18px] text-s-ink">{item.source === "tiktok" ? `@${creator}` : `Foto: ${creator}`}</span>
             )
           )}
-          <span className="inline-flex items-center gap-1.5 text-[12px] text-s-ink-2">
+          <span className="inline-flex items-center gap-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">
             <CalendarDays size={13} /> {formatDate(item.created_at, locale)}
           </span>
         </div>
 
         {/* Title */}
         {item.style_name && (
-          <h1 className="mt-2.5 font-heading text-[25px] font-bold leading-[1.16] tracking-[-0.022em] text-s-ink">{item.style_name}</h1>
+          <h1 className="mt-2.5 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{item.style_name}</h1>
         )}
 
         {/* Tags , tappable: each jumps into the searched feed (owner: "search based on this look"). */}
@@ -336,7 +336,7 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
               <Link
                 key={tag}
                 href={`/${locale}/inspo?search=${encodeURIComponent(tag)}`}
-                className="rounded-full bg-s-bg-sunken px-2.5 py-1 text-[12px] text-s-ink-2 transition-colors duration-150 hover:bg-s-border hover:text-s-ink"
+                className="rounded-full bg-s-bg-sunken px-2.5 py-1 text-[14px] font-[400] leading-5 text-s-ink-2 transition-colors duration-150 hover:bg-s-border hover:text-s-ink"
               >
                 {tag}
               </Link>
@@ -347,11 +347,11 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
         {/* Description — clamps to 2 lines + "Mehr lesen" */}
         {description && (
           <div className="mt-[18px]">
-            <p className={`m-0 text-[14.5px] leading-[1.62] text-s-ink-2 ${descOpen ? "" : "line-clamp-2"}`}>{description}</p>
+            <p className={`m-0 text-[14px] font-[400] leading-5 text-s-ink-2 ${descOpen ? "" : "line-clamp-2"}`}>{description}</p>
             <button
               type="button"
               onClick={() => setDescOpen((o) => !o)}
-              className="mt-2 inline-flex items-center gap-1 text-[13.5px] font-medium text-s-accent"
+              className="mt-2 inline-flex items-center gap-1 text-[14px] font-[500] leading-5 text-s-accent"
             >
               {descOpen ? t.less : t.more}
               <ChevronDown size={15} strokeWidth={1.9} className={`transition-transform duration-200 ${descOpen ? "rotate-180" : ""}`} />
@@ -368,7 +368,7 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
               aria-expanded={detailsOpen}
               className="flex w-full items-center justify-between px-0.5 py-4"
             >
-              <span className="font-heading text-[15px] font-semibold tracking-[-0.01em] text-s-ink">{t.details}</span>
+              <span className="font-heading text-[14px] font-[600] leading-5 text-s-ink">{t.details}</span>
               <ChevronDown size={18} strokeWidth={1.9} className={`text-s-ink-2 transition-transform duration-200 ${detailsOpen ? "rotate-180" : ""}`} />
             </button>
             {detailsOpen && (
@@ -378,8 +378,8 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
                 {products && <DetailRow k={t.products} v={products} />}
                 {item.cut_guide && (
                   <div className="border-t border-s-border py-2.5">
-                    <p className="mb-1.5 text-[13.5px] text-s-ink-2">{t.cutGuide}</p>
-                    <p className="m-0 whitespace-pre-line font-mono text-[12.5px] leading-relaxed text-s-ink-2">{item.cut_guide}</p>
+                    <p className="mb-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">{t.cutGuide}</p>
+                    <p className="m-0 whitespace-pre-line font-mono text-[14px] font-[400] leading-5 text-s-ink-2">{item.cut_guide}</p>
                   </div>
                 )}
               </div>
@@ -390,7 +390,7 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
         {/* Book this look — soft, honest salon list */}
         {salons.length > 0 && (
           <section className="mt-[30px]">
-            <h2 className="mb-1.5 font-heading text-[17px] font-semibold tracking-[-0.01em] text-s-ink">{t.bookThis}</h2>
+            <h2 className="mb-1.5 font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{t.bookThis}</h2>
             <div>
               {salons.map((s) => (
                 <Link
@@ -398,12 +398,12 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
                   href={bookHref(s.slug, s.serviceId)}
                   className="flex items-center gap-3 border-t border-s-border py-3 first:border-t-0"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-s-bg-sunken font-heading text-[14px] font-bold tracking-[-0.02em] text-s-ink-2">{initials(s.name)}</span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-s-bg-sunken font-heading text-[14px] font-[600] leading-5 text-s-ink-2">{initials(s.name)}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14.5px] font-semibold tracking-[-0.01em] text-s-ink">{s.name}</span>
+                    <span className="block truncate text-[14px] font-[600] leading-5 text-s-ink">{s.name}</span>
                     {/* B15: star+count, the same locked "(N)" review-count pattern used everywhere else. mockup-ok */}
                     {s.rating != null && s.reviewCount != null && s.reviewCount > 0 && (
-                      <span className="mt-0.5 inline-flex items-center gap-1 text-[12.5px] font-medium text-s-ink-2">
+                      <span className="mt-0.5 inline-flex items-center gap-1 text-[14px] font-[500] leading-5 text-s-ink-2">
                         <Star size={13} className="text-s-star" fill="currentColor" /> {s.rating.toFixed(2)}
                         <span className="text-s-accent">({s.reviewCount})</span>
                       </span>
@@ -414,16 +414,16 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
                     {s.priceFrom != null && (
                       s.priceExact ? (
                         <span>
-                          <span className="block font-heading text-[14.5px] font-bold tracking-[-0.01em] text-s-ink">CHF {s.priceFrom}</span>
+                          <span className="block font-heading text-[14px] font-[600] leading-5 text-s-ink">CHF {s.priceFrom}</span>
                           {s.exactServiceName && (
-                            <span className="block truncate text-[12px] font-normal text-s-ink-2">{s.exactServiceName}</span>
+                            <span className="block truncate text-[14px] font-[400] leading-5 text-s-ink-2">{s.exactServiceName}</span>
                           )}
                         </span>
                       ) : (
-                        <span className="font-heading text-[14.5px] font-bold tracking-[-0.01em] text-s-ink">ab CHF {s.priceFrom}</span>
+                        <span className="font-heading text-[14px] font-[600] leading-5 text-s-ink">ab CHF {s.priceFrom}</span>
                       )
                     )}
-                    <span className="rounded-full border border-s-border bg-s-bg-sunken px-4 py-2 text-[13px] font-semibold text-s-ink">{t.book}</span>
+                    <span className="rounded-full border border-s-border bg-s-bg-sunken px-4 py-2 text-[13px] font-[600] leading-[18px] text-s-ink">{t.book}</span>
                   </span>
                 </Link>
               ))}
@@ -431,7 +431,7 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
             {salonTotal > salons.length && (
               <Link
                 href={seeAllSalonsHref}
-                className="mt-3.5 block w-full rounded-full border border-s-border bg-white py-3 text-center text-[14.5px] font-semibold text-s-ink"
+                className="mt-3.5 block w-full rounded-full border border-s-border bg-white py-3 text-center text-[14px] font-[600] leading-5 text-s-ink"
               >
                 {t.seeAll} {salonTotal} Stores
               </Link>
@@ -443,9 +443,9 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
         {(similarLoading || similar.length > 0) && (
           <section className="mt-[30px]">
             <div className="mb-1.5 flex items-center justify-between">
-              <h2 className="font-heading text-[17px] font-semibold tracking-[-0.01em] text-s-ink">{t.moreLikeThis}</h2>
+              <h2 className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{t.moreLikeThis}</h2>
               {similar.length > 0 && (
-                <Link href={moreLikeThisHref} className="text-[13px] font-semibold text-s-accent">{t.seeAll}</Link>
+                <Link href={moreLikeThisHref} className="text-[13px] font-[600] leading-[18px] text-s-accent">{t.seeAll}</Link>
               )}
             </div>
             {similarLoading ? (
@@ -475,7 +475,7 @@ export default function DetailPage({ item, locale, isAuthenticated, salons, salo
 
 function DetailRow({ k, v }: { k: string; v: string }) {
   return (
-    <div className="flex gap-3.5 border-t border-s-border py-2.5 text-[13.5px]">
+    <div className="flex gap-3.5 border-t border-s-border py-2.5 text-[14px] font-[400] leading-5">
       <span className="w-[108px] shrink-0 text-s-ink-2">{k}</span>
       <span className="flex-1 text-s-ink">{v}</span>
     </div>

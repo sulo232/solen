@@ -30,7 +30,7 @@ function PillGroup({
 }: { label: string; opts: Choice[]; value: string; onSelect: (v: string) => void }) {
   return (
     <div className="mt-4 first:mt-0">
-      <p className="text-[13px] font-semibold text-s-ink">{label}</p>
+      <p className="text-[13px] font-[600] leading-[18px] text-s-ink">{label}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {opts.map((o) => {
           const on = value === o.value;
@@ -40,10 +40,10 @@ function PillGroup({
               type="button"
               onClick={() => onSelect(on ? "" : o.value)}
               aria-pressed={on}
-              className={`rounded-full border px-4 py-2 text-[13.5px] font-medium transition-colors duration-150 ${
-                // mockup-ok: locked selected-state contract (CLAUDE.md design contract, gate no-black-selected), gray sunken, never ink fill
-                on ? "border-s-border bg-s-bg-sunken text-s-ink font-semibold" : "border-s-border bg-white text-s-ink hover:border-s-ink/30"
-              }`}
+              className={`rounded-full border px-4 py-2 text-[13px] font-[600] leading-[18px] transition-colors duration-150 ${
+ // mockup-ok: locked selected-state contract (CLAUDE.md design contract, gate no-black-selected), gray sunken, never ink fill
+ on ? "border-s-border bg-s-bg-sunken text-s-ink " : "border-s-border bg-white text-s-ink hover:border-s-ink/30"
+ }`}
             >
               {o.label}
             </button>
@@ -67,6 +67,20 @@ export default function HairStep({
   showBeard: boolean;
 }) {
   const t = useTranslations("booking");
+  const common = useTranslations("common");
+  const localize = (opts: Choice[], group: "hair" | "length" | "thickness" | "beard") => opts.map((option) => ({
+    ...option,
+    label: group === "length" && option.value === "very_long" ? t("hairOptionVeryLong")
+      : group === "thickness" && option.value === "thin" ? t("hairOptionThin")
+      : group === "thickness" && option.value === "thick" ? t("hairOptionThick")
+      : group === "beard" && option.value === "none" ? t("hairOptionNoBeard")
+      : group === "beard" && option.value === "full" ? t("hairOptionFullBeard")
+      : common(option.value as "straight" | "wavy" | "curly" | "coily" | "short" | "medium" | "long"),
+  }));
+  const hairOptions = localize(HAIR_OPTS.filter((o) => o.value !== "unknown"), "hair");
+  const lengthOptions = localize(HAIR_LENGTH_OPTS, "length");
+  const thicknessOptions = localize(HAIR_THICKNESS_OPTS, "thickness");
+  const beardOptions = localize(HAIR_BEARD_OPTS, "beard");
   const { formData, goToStep, updateFormData } = useBooking();
 
   const [hairType, setHairType] = React.useState("");
@@ -100,8 +114,8 @@ export default function HairStep({
           if (hb) setBeard(hb);
           if (ht || hl || hd) setPrefilled(true);
         })
-        .catch(() => { /* offline — picker still usable, nothing persisted */ });
-    });
+        .catch((err) => console.error("[HairStep] profile load failed:", err));
+    }).catch((err) => console.error("[HairStep] session load failed:", err));
     return () => { alive = false; };
   }, []);
 
@@ -111,7 +125,7 @@ export default function HairStep({
   const mismatch =
     (impliesShort && (hairLength === "long" || hairLength === "very_long")) ||
     (impliesLong && hairLength === "short");
-  const lengthLabel = HAIR_LENGTH_OPTS.find((o) => o.value === hairLength)?.label ?? "";
+  const lengthLabel = lengthOptions.find((o) => o.value === hairLength)?.label ?? "";
 
   const advance = () => goToStep("pay-confirm");
 
@@ -146,12 +160,12 @@ export default function HairStep({
 
   return (
     <div className="pb-32">
-      <p className="text-[14px] text-s-ink-2">{t("hairSub")}</p>
+      <p className="text-[14px] font-[400] leading-5 text-s-ink-2">{t("hairSub")}</p>
 
       {/* Card 1, hair facts. mockup-ok: approved /dev/motion-recipe ENTER RECIPE */}
-      <motion.div {...cardOneMotion} className="mt-4 rounded-card border border-s-border bg-white p-4 shadow-elevation-1">
+      <motion.div {...cardOneMotion} className="mt-4 rounded-card border border-s-border bg-white p-4">
         {prefilled && (
-          <div className="mb-4 flex items-center gap-2.5 rounded-[12px] bg-s-bg-sunken px-3 py-2.5 text-[13px] text-s-ink-2">
+          <div className="mb-4 flex items-center gap-2.5 rounded-[12px] bg-s-bg-sunken px-3 py-2.5 text-[14px] font-[400] leading-5 text-s-ink-2">
             <span>
               {t.rich("hairFromProfile", {
                 b: (chunks) => <span className="font-semibold text-s-ink">{chunks}</span>,
@@ -160,36 +174,36 @@ export default function HairStep({
             <Check size={14} strokeWidth={1.6} className="ml-auto shrink-0 text-s-success" aria-hidden />
           </div>
         )}
-        <PillGroup label={t("hairTypeLabel")} opts={HAIR_OPTS.filter((o) => o.value !== "unknown")} value={hairType} onSelect={setHairType} />
-        <PillGroup label={t("hairLengthLabel")} opts={HAIR_LENGTH_OPTS} value={hairLength} onSelect={setHairLength} />
-        <PillGroup label={t("hairThicknessLabel")} opts={HAIR_THICKNESS_OPTS} value={hairThickness} onSelect={setHairThickness} />
+        <PillGroup label={t("hairTypeLabel")} opts={hairOptions} value={hairType} onSelect={setHairType} />
+        <PillGroup label={t("hairLengthLabel")} opts={lengthOptions} value={hairLength} onSelect={setHairLength} />
+        <PillGroup label={t("hairThicknessLabel")} opts={thicknessOptions} value={hairThickness} onSelect={setHairThickness} />
       </motion.div>
 
       {/* Card 2, for the barber: beard (barbershop carts) + the one-line note. mockup-ok: approved /dev/motion-recipe ENTER RECIPE */}
-      <motion.div {...cardTwoMotion} className="mt-3 rounded-card border border-s-border bg-white p-4 shadow-elevation-1">
+      <motion.div {...cardTwoMotion} className="mt-3 rounded-card border border-s-border bg-white p-4">
         <div className="flex items-center gap-2.5">
           {staff ? (
             <>
               <Avatar src={staff.avatar_url} name={staff.name} size={38} />
               <div className="min-w-0">
-                <p className="truncate font-heading text-[15px] font-semibold text-s-ink">{t("hairForStaff", { name: staff.name })}</p>
-                <p className="text-[12.5px] text-s-ink-2">{t("hairYourStylist")}</p>
+                <p className="truncate font-heading text-[14px] font-[600] leading-5 text-s-ink">{t("hairForStaff", { name: staff.name })}</p>
+                <p className="text-[14px] font-[400] leading-5 text-s-ink-2">{t("hairYourStylist")}</p>
               </div>
             </>
           ) : (
-            <p className="font-heading text-[15px] font-semibold text-s-ink">{t("hairForSalon")}</p>
+            <p className="font-heading text-[14px] font-[600] leading-5 text-s-ink">{t("hairForSalon")}</p>
           )}
         </div>
 
         {showBeard && (
-          <PillGroup label={t("hairBeardLabel")} opts={HAIR_BEARD_OPTS} value={beard} onSelect={setBeard} />
+          <PillGroup label={t("hairBeardLabel")} opts={beardOptions} value={beard} onSelect={setBeard} />
         )}
 
         {/* Notiz — the standard textarea primitive (globals.css input base:
             filled grey, no bespoke shell/icon), short placeholder + counter.
             Owner 2026-06-12 (3rd ask): the pencil-disc one-liner was off-system. */}
         <div className="mt-4">
-          <label htmlFor="booking-note" className="text-[13px] font-semibold text-s-ink">
+          <label htmlFor="booking-note" className="text-[13px] font-[600] leading-[18px] text-s-ink">
             {t("hairNoteLabel")}
           </label>
           {/* 500 (was 140): the note doubles as the discovery "how to cut it" instruction, which is auto-filled
@@ -203,7 +217,7 @@ export default function HairStep({
             placeholder={t("hairNotePlaceholder")}
             className="mt-2 w-full"
           />
-          <p className="mt-1 text-right text-[11.5px] tabular-nums text-s-ink-2">{note.length}/500</p>
+          <p className="mt-1 text-right text-[14px] font-[400] leading-5 tabular-nums text-s-ink-2">{note.length}/500</p>
         </div>
       </motion.div>
 
@@ -211,7 +225,7 @@ export default function HairStep({
       {mismatch && (
         <div className="mt-3 flex items-start gap-2.5 rounded-[12px] bg-s-warning/10 px-3.5 py-2.5">
           <AlertTriangle size={15} strokeWidth={1.9} className="mt-0.5 shrink-0 text-s-warning" aria-hidden />
-          <p className="text-[12.5px] leading-relaxed text-s-ink-2">
+          <p className="text-[14px] font-[400] leading-5 text-s-ink-2">
             <span className="font-semibold text-s-ink">{t("hairMismatchTitle")}</span>{" "}
             {t("hairMismatchBody", { length: lengthLabel })}{" "}
             <button type="button" onClick={() => goToStep("services-staff")} className="font-semibold text-s-accent">
@@ -228,14 +242,14 @@ export default function HairStep({
             type="button"
             onClick={handleNext}
             disabled={saving}
-            className="h-[52px] w-full rounded-btn bg-s-ink text-[15px] font-semibold text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-60"
+            className="h-[52px] w-full rounded-btn bg-s-ink text-[15px] font-[600] text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-60"
           >
             {t("hairNext")}
           </button>
           <button
             type="button"
             onClick={advance}
-            className="mt-2.5 block w-full text-center text-[13.5px] font-medium text-s-ink-2"
+            className="mt-2.5 block w-full text-center text-[14px] font-[500] leading-5 text-s-ink-2"
           >
             {t("hairSkip")}
           </button>

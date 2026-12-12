@@ -128,7 +128,7 @@ export function MapSalonDetail({
       <button
         type="button"
         onClick={onBack}
-        className="mb-3 inline-flex items-center gap-1 rounded-full border border-s-border bg-white px-3 py-1.5 text-[12.5px] font-medium text-s-ink transition-transform duration-150 active:scale-95 active:duration-[80ms] active:ease-glide"
+        className="mb-3 inline-flex items-center gap-1 rounded-full border border-s-border bg-white px-3 py-1.5 text-[13px] font-[600] leading-[18px] text-s-ink transition-transform duration-150 active:scale-95 active:duration-[80ms] active:ease-glide"
       >
         <ChevronLeft size={15} strokeWidth={1.9} aria-hidden /> {backLabel}
       </button>
@@ -143,7 +143,7 @@ export function MapSalonDetail({
             className="object-cover"
           />
         ) : (
-          <span className="absolute inset-0 grid place-items-center font-display font-bold leading-none text-[64px] tracking-[-0.03em] text-s-ink-2" aria-hidden>
+          <span className="absolute inset-0 grid place-items-center font-display font-[700] leading-9 text-[30px] tracking-[-0.03em] text-s-ink-2" aria-hidden>
             {(salon.name ?? "").trim().charAt(0).toUpperCase() || "?"}
           </span>
         )}
@@ -160,19 +160,19 @@ export function MapSalonDetail({
       </div>
 
       <div className="flex items-start justify-between gap-2 pt-2.5">
-        <CardName as="p" className="truncate font-heading text-[18px] font-bold">
+        <CardName as="p" className="truncate font-heading text-[16px] font-medium leading-[22px]">
           {salon.name}
         </CardName>
         {salon.average_rating != null && salon.review_count != null && salon.review_count > 0 && (
-          <span className="flex shrink-0 items-center gap-1 text-[14px] font-semibold text-s-ink tabular-nums">
+          <span className="flex shrink-0 items-center gap-1 text-[14px] leading-5 font-[500] text-s-ink tabular-nums">
             <RatingStars value={salon.average_rating} count={salon.review_count} size="md" />
           </span>
         )}
       </div>
-      {line1 && <p className="mt-0.5 truncate text-[13px] text-s-ink-2">{line1}</p>}
-      {line2 && <p className="truncate text-[13px] text-s-ink-2">{line2}</p>}
+      {line1 && <p className="mt-0.5 truncate text-[14px] leading-5 text-s-ink-2">{line1}</p>}
+      {line2 && <p className="truncate text-[14px] leading-5 text-s-ink-2">{line2}</p>}
       {salon.avg_price != null && (
-        <CardMeta as="p" className="mt-1 text-[13px] leading-[1.35]">
+        <CardMeta as="p" className="mt-1 text-[14px] leading-5">
           <PriceFrom amount={salon.avg_price} label={fromLabel} emphasis />
         </CardMeta>
       )}
@@ -186,20 +186,20 @@ export function MapSalonDetail({
               <Link
                 key={s.id}
                 href={href}
-                className="flex items-center justify-between gap-3 rounded-xl bg-s-bg-sunken px-3.5 py-2.5 text-[13.5px] active:opacity-80"
+                className="flex items-center justify-between gap-3 rounded-xl bg-s-bg-sunken px-3.5 py-2.5 text-[14px] leading-5 active:opacity-80"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-s-ink">{svcName}</span>
-                  {dur && <span className="text-[12px] text-s-ink-2">{dur}</span>}
+                  {dur && <span className="text-[14px] leading-5 text-s-ink-2">{dur}</span>}
                 </span>
-                <span className="shrink-0 font-semibold tabular-nums text-s-ink">{s.price} CHF</span>
+                <span className="shrink-0 font-[500] tabular-nums text-s-ink">{s.price} CHF</span>
               </Link>
             );
           })}
         </div>
       )}
 
-      <Link href={href} className="mt-3 block text-[13.5px] font-semibold text-s-accent">
+      <Link href={href} className="mt-3 block text-[14px] leading-5 font-[500] text-s-accent">
         {viewStoreLabel}
       </Link>
     </div>

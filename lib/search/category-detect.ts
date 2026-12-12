@@ -2,10 +2,9 @@ import { getGeminiModel } from "@/lib/ai/gemini";
 import type { SalonCategory } from "@/lib/types";
 import { getServerEnv } from "@/lib/env";
 import { wrapUntrustedInput } from "@/lib/ai/untrusted";
+import { salonCategory } from "@/lib/validations";
 
-const VALID_CATEGORIES: SalonCategory[] = [
-  "coiffeur", "barbershop", "nails", "spa"
-];
+const VALID_CATEGORIES: readonly SalonCategory[] = salonCategory.options;
 
 /**
  * Use Gemini to detect which category a search query belongs to.
@@ -19,11 +18,12 @@ export async function detectCategory(
 
   const model = getGeminiModel(apiKey, { model: "gemini-2.0-flash" });
 
-  const prompt = `You are a beauty/wellness category classifier for a Swiss booking platform.
+  const prompt = `You are a beauty, wellness, physiotherapy and fitness category classifier for a Swiss booking platform.
 Given a user search query, return ONLY the single most likely category from this list:
-coiffeur, barbershop, nails, spa
+${VALID_CATEGORIES.join(", ")}
+Massage and wellness are spa. Physiotherapy, rehab and injury treatment are physio. Gym, personal training and workout classes are fitness.
 
-If the query is ambiguous or not related to beauty, return "unknown".
+If the query is ambiguous or not related to these categories, return "unknown".
 
 ${wrapUntrustedInput("SEARCH_QUERY", query)}
 

@@ -6,6 +6,7 @@ import { getStripe } from "@/lib/stripe";
 import { getServerEnv } from "@/lib/env";
 import { verifyCronSecret } from "@/lib/cron-auth";
 import { withCronRun } from "@/lib/cron-run";
+import type Stripe from "stripe";
 
 // Cron: Release (capture) payments 24h after booking completion. Every 6 hours
 // (.github/workflows/cron-jobs.yml, the "0 */6 * * *" job shared with release-deposits).
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
   const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
   // Find completed bookings with uncaptured payments
-  const { data: bookings } = await admin
+  const { data: bookings, error: readError } = await admin
     .from("bookings")
     .select("id, payment_intent_id, paid_amount, salon_id")
     .eq("status", "completed")
@@ -31,6 +32,7 @@ export async function GET(req: NextRequest) {
     .lt("completed_at", twentyFourHoursAgo)
     .neq("paid_via", "walk_in")
     .limit(50);
+  if (readError) return { released: 0, processed: 0, errors: [`booking read failed: ${readError.message}`] };
 
   let released = 0;
   let failed = 0;
@@ -41,7 +43,17 @@ export async function GET(req: NextRequest) {
     // always present here; this narrows the type to match.
     if (!booking.payment_intent_id) continue;
     try {
-      await getStripe().paymentIntents.capture(booking.payment_intent_id);
+      // Stripe is the source of truth: a PI already captured (earlier run whose CAS/audit write
+      // failed, or an overlapping run) is reconciled below, never captured again.
+      const pi = await getStripe().paymentIntents.retrieve(booking.payment_intent_id, { expand: ["latest_charge"] });
+      if (pi.status === "succeeded") {
+        // Fully refunded at Stripe: not a release. Leave the booking for a human (release-deposits guard).
+        if ((pi.latest_charge as Stripe.Charge | null)?.refunded) throw new Error("PI succeeded but charge is refunded, not marking paid");
+      } else if (pi.status === "requires_capture") {
+        await getStripe().paymentIntents.capture(booking.payment_intent_id);
+      } else {
+        throw new Error(`PI status ${pi.status} is not capturable`);
+      }
 
       const { data: claimRow, error: updateErr } = await admin
         .from("bookings")

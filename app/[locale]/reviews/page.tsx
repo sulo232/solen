@@ -84,13 +84,13 @@ export default async function ReviewsPage({
         {/* 2026-06-11: was a BLUE tracked-uppercase eyebrow — double violation
             (blue on non-interactive text + banned eyebrow). Normal-case grey kicker. */}
         {/* mockup-ok: owner decision 5A (2026-08-09) , eyebrow at card-meta size. Was 13px. */}
-        <span className="block font-body text-[12px] font-semibold text-s-ink-2">
+        <span className="block font-body text-[14px] leading-5 text-s-ink-2">
           {t("eyebrow")}
         </span>
-        <h1 className="mt-2 font-display text-[clamp(26px,4vw,38px)] font-semibold leading-[1.1] tracking-[-0.02em] text-s-ink">
+        <h1 className="mt-2 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
           {t("heading")}
         </h1>
-        <p className="mt-3 font-body text-[15px] leading-relaxed text-s-ink-2">
+        <p className="mt-3 font-body text-[14px] leading-5 text-s-ink-2">
           {t("subtitle")}
         </p>
       </header>
@@ -101,10 +101,10 @@ export default async function ReviewsPage({
             <div className="grid h-12 w-12 place-items-center rounded-full bg-s-bg-sunken text-s-ink">
               <MessageSquare size={22} strokeWidth={2.2} aria-hidden />
             </div>
-            <h2 className="mt-4 font-display text-[18px] font-semibold text-s-ink">
+            <h2 className="mt-4 font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
               {t("emptyTitle")}
             </h2>
-            <p className="mt-1.5 max-w-sm font-body text-[14px] text-s-ink-2">
+            <p className="mt-1.5 max-w-sm font-body text-[14px] leading-5 text-s-ink-2">
               {t("emptyMessage")}
             </p>
           </div>

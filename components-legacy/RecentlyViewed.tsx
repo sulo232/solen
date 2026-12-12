@@ -124,11 +124,11 @@ export default function RecentlyViewed() {
               <div className="relative w-[180px] h-[120px] rounded-[12px] overflow-hidden mb-2">
                 <ImageFallback salonName={salon.name} className="absolute inset-0" />
               </div>
-              <p className="text-sm font-medium text-s-ink truncate group-hover:text-s-accent transition-colors">
+              <p className="text-[14px] font-[500] leading-5 text-s-ink truncate group-hover:text-s-accent transition-colors">
                 {salon.name}
               </p>
               {salon.average_rating > 0 && (
-                <RatingStars value={salon.average_rating} size="sm" className="text-xs text-s-ink/40" />
+                <RatingStars value={salon.average_rating} size="sm" className="text-[14px] font-[400] leading-5 text-s-ink/40" />
               )}
             </Link>
           </motion.div>

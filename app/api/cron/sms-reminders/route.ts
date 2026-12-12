@@ -8,6 +8,7 @@ import { resolveSwissLocale } from "@/lib/format";
 import { getServerEnv } from "@/lib/env";
 import { verifyCronSecret } from "@/lib/cron-auth";
 import { withCronRun } from "@/lib/cron-run";
+import { readAllPages } from "@/lib/db/read-all-pages";
 import { getTranslations } from "next-intl/server";
 import { locales, defaultLocale, type Locale } from "@/lib/locale-constants";
 
@@ -22,6 +23,13 @@ const SERVICE_NAME_COL: Record<EmailLocale, "name_de" | "name_en" | "name_fr" | 
 function capErrors(errs: string[], max = 20): string[] {
   if (errs.length <= max) return errs;
   return [...errs.slice(0, max), `...and ${errs.length - max} more`];
+}
+
+// Guest bookings (no profile) fall back to the contact given at booking time.
+function contactOf(b: any): { phone?: string; email?: string } {
+  // Same +41 rule as sendSMS: an anonymised guest ("[redacted]") has no phone, so no claim/revert/error.
+  const raw: string | undefined = b.profiles?.phone_number ?? b.guest_phone;
+  return { phone: raw?.startsWith("+41") ? raw : undefined, email: b.profiles?.email ?? b.guest_email };
 }
 
 /**
@@ -73,21 +81,29 @@ export async function GET(req: NextRequest) {
   // single `.eq("sms_sent_24h", false)`. A booking whose SMS already went out (or was
   // skipped) but whose email hasn't must still be fetched, or the email channel would
   // never get a chance to fire once the SMS side claims the row.
-  const { data: bookings24h } = await supabase
+  // A due booking missed here is gone for good: the window is 1h wide and a run every 30 min,
+  // so a hard .limit(100) silently dropped the overflow once its window passed. Page through
+  // (read ALL pages before the loop claims anything, so offsets stay stable) and report a read
+  // failure or a hit page bound into `errors`.
+  const read24h = await readAllPages((from, to) => supabase
     .from("bookings")
     .select(
-      "id, starts_at, profiles!bookings_user_id_fkey(display_name, phone_number, notification_sms, notification_email, email, locale), salons!bookings_salon_id_fkey(name, address, sms_reminder_24h), services(name_de, name_en, name_fr, name_it)"
+      "id, starts_at, guest_phone, guest_email, profiles!bookings_user_id_fkey(display_name, phone_number, notification_sms, notification_email, email, locale), salons!bookings_salon_id_fkey(name, address, sms_reminder_24h), services(name_de, name_en, name_fr, name_it)"
     )
     .eq("status", "confirmed")
     .or("sms_sent_24h.eq.false,email_sent_24h.eq.false")
     .gte("starts_at", win24hStart)
     .lte("starts_at", win24hEnd)
-    .limit(100);
+    .order("starts_at")
+    .order("id")
+    .range(from, to));
+  if (read24h.error) errorMsgs.push(`24h reminder read failed: ${read24h.error}`);
+  if (read24h.truncated) errorMsgs.push(`24h reminder read hit the page bound (${read24h.rows.length} rows), more may be due`);
 
-  for (const booking of bookings24h ?? []) {
+  for (const booking of read24h.rows) {
     const profile = booking.profiles as any;
     const salon = booking.salons as any;
-    const phone = profile?.phone_number;
+    const { phone, email } = contactOf(booking);
 
     // SMS channel: unchanged behavior, now scoped to its own claim so it does not block
     // the email channel below when the SMS side is already sent/skipped/disqualified.
@@ -103,6 +119,7 @@ export async function GET(req: NextRequest) {
         .select("id");
       if (claim24hErr) {
         console.error(`[sms-reminders] booking ${booking.id}: 24h SMS claim update failed:`, claim24hErr);
+        errorMsgs.push(`booking ${booking.id}: 24h SMS claim update failed: ${claim24hErr.message}`);
       } else if (claimed24h && claimed24h.length > 0) {
         const locale = locales.includes(profile?.locale) ? profile.locale as Locale : defaultLocale;
         const t = await getTranslations({ locale, namespace: "api.smsReminder" });
@@ -130,10 +147,8 @@ export async function GET(req: NextRequest) {
 
     // Email channel (seo-comms-10, new). Independent of the salon's SMS toggles by
     // design (task #4: sms_reminder_24h/1h keep gating SMS only, never silently email
-    // too). A guest booking has no profile row, so `profile` is null and this is
-    // skipped, same as the SMS branch above always was for guests (no live code path
-    // here ever read bookings.guest_email/guest_phone), unchanged guest behavior.
-    if (profile?.email && profile?.notification_email !== false) {
+    // too). A guest booking has no profile row; it uses bookings.guest_email.
+    if (email && profile?.notification_email !== false) {
       const { data: claimedEmail24h, error: claimEmailErr } = await supabase
         .from("bookings")
         .update({ email_sent_24h: true })
@@ -142,8 +157,9 @@ export async function GET(req: NextRequest) {
         .select("id");
       if (claimEmailErr) {
         console.error(`[sms-reminders] booking ${booking.id}: 24h email claim update failed:`, claimEmailErr);
+        errorMsgs.push(`booking ${booking.id}: 24h email claim update failed: ${claimEmailErr.message}`);
       } else if (claimedEmail24h && claimedEmail24h.length > 0) {
-        const locale = (profile.locale as EmailLocale) ?? "de";
+        const locale = (profile?.locale as EmailLocale) ?? "de";
         const swissLocale = resolveSwissLocale(locale);
         const date = new Date(booking.starts_at).toLocaleDateString(swissLocale, { timeZone: "Europe/Zurich" });
         const time = new Date(booking.starts_at).toLocaleTimeString(swissLocale, {
@@ -151,7 +167,7 @@ export async function GET(req: NextRequest) {
         });
         const serviceName = booking.services?.[SERVICE_NAME_COL[locale] ?? "name_de"] ?? "Service";
         const emailData = bookingReminder(
-          profile.email,
+          email,
           {
             service: serviceName,
             salon: salon?.name ?? "Solen",
@@ -175,21 +191,25 @@ export async function GET(req: NextRequest) {
 
   // -- 1h reminders --
   // seo-comms-10: same `.or(...)` widening as the 24h query above, same reason.
-  const { data: bookings1h } = await supabase
+  const read1h = await readAllPages((from, to) => supabase
     .from("bookings")
     .select(
-      "id, starts_at, profiles!bookings_user_id_fkey(display_name, phone_number, notification_sms, notification_email, email, locale), salons!bookings_salon_id_fkey(name, sms_reminder_1h), services(name_de, name_en, name_fr, name_it)"
+      "id, starts_at, guest_phone, guest_email, profiles!bookings_user_id_fkey(display_name, phone_number, notification_sms, notification_email, email, locale), salons!bookings_salon_id_fkey(name, sms_reminder_1h), services(name_de, name_en, name_fr, name_it)"
     )
     .eq("status", "confirmed")
     .or("sms_sent_1h.eq.false,email_sent_1h.eq.false")
     .gte("starts_at", win1hStart)
     .lte("starts_at", win1hEnd)
-    .limit(100);
+    .order("starts_at")
+    .order("id")
+    .range(from, to));
+  if (read1h.error) errorMsgs.push(`1h reminder read failed: ${read1h.error}`);
+  if (read1h.truncated) errorMsgs.push(`1h reminder read hit the page bound (${read1h.rows.length} rows), more may be due`);
 
-  for (const booking of bookings1h ?? []) {
+  for (const booking of read1h.rows) {
     const profile = booking.profiles as any;
     const salon = booking.salons as any;
-    const phone = profile?.phone_number;
+    const { phone, email } = contactOf(booking);
 
     if (phone && profile?.notification_sms !== false && salon?.sms_reminder_1h) {
       // Claim before send: flip the flag with a conditional update so a second concurrent
@@ -203,6 +223,7 @@ export async function GET(req: NextRequest) {
         .select("id");
       if (claim1hErr) {
         console.error(`[sms-reminders] booking ${booking.id}: 1h SMS claim update failed:`, claim1hErr);
+        errorMsgs.push(`booking ${booking.id}: 1h SMS claim update failed: ${claim1hErr.message}`);
       } else if (claimed1h && claimed1h.length > 0) {
         const locale = locales.includes(profile?.locale) ? profile.locale as Locale : defaultLocale;
         const t = await getTranslations({ locale, namespace: "api.smsReminder" });
@@ -228,8 +249,8 @@ export async function GET(req: NextRequest) {
     }
 
     // Email channel (seo-comms-10, new). Same rules as the 24h block above: independent
-    // of the salon SMS toggle, skipped for guests (no profile row), claim-before-send.
-    if (profile?.email && profile?.notification_email !== false) {
+    // of the salon SMS toggle, guests use guest_email, claim-before-send.
+    if (email && profile?.notification_email !== false) {
       const { data: claimedEmail1h, error: claimEmail1hErr } = await supabase
         .from("bookings")
         .update({ email_sent_1h: true })
@@ -238,8 +259,9 @@ export async function GET(req: NextRequest) {
         .select("id");
       if (claimEmail1hErr) {
         console.error(`[sms-reminders] booking ${booking.id}: 1h email claim update failed:`, claimEmail1hErr);
+        errorMsgs.push(`booking ${booking.id}: 1h email claim update failed: ${claimEmail1hErr.message}`);
       } else if (claimedEmail1h && claimedEmail1h.length > 0) {
-        const locale = (profile.locale as EmailLocale) ?? "de";
+        const locale = (profile?.locale as EmailLocale) ?? "de";
         const swissLocale = resolveSwissLocale(locale);
         const date = new Date(booking.starts_at).toLocaleDateString(swissLocale, { timeZone: "Europe/Zurich" });
         const time = new Date(booking.starts_at).toLocaleTimeString(swissLocale, {
@@ -247,7 +269,7 @@ export async function GET(req: NextRequest) {
         });
         const serviceName = booking.services?.[SERVICE_NAME_COL[locale] ?? "name_de"] ?? "Service";
         const emailData = bookingReminder(
-          profile.email,
+          email,
           {
             service: serviceName,
             salon: salon?.name ?? "Solen",

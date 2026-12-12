@@ -31,14 +31,6 @@
 export const REPORT_STATUSES = ["pending", "reviewed", "action_taken", "dismissed"] as const;
 export type ReportStatus = (typeof REPORT_STATUSES)[number];
 
-/** Which of the brief's "open / reviewing / actioned / dismissed" lifecycle stages a live DB status value represents. */
-export const REPORT_STATUS_STAGE: Record<ReportStatus, "open" | "reviewing" | "actioned" | "dismissed"> = {
-  pending: "open",
-  reviewed: "reviewing",
-  action_taken: "actioned",
-  dismissed: "dismissed",
-};
-
 /**
  * Legal status transitions. `pending` is the DB column default (every new report starts
  * here). `action_taken` and `dismissed` are normally terminal, but both can move back to

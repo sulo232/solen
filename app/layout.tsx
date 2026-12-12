@@ -3,6 +3,7 @@ import { ViewTransitions } from "next-view-transitions";
 import { Inter_Tight, Inter } from "next/font/google";
 import { headers } from "next/headers";
 import { locales, defaultLocale } from "@/i18n";
+import { BASE_URL } from "@/lib/seo";
 import InputModality from "@/app/_components/InputModality";
 import "@/app/globals.css";
 
@@ -61,6 +62,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(BASE_URL),
   title: "solen.ch — Salons in Basel", // em-dash-ok: pre-existing title dash, unrelated to this edit
   description: "Finde und buche die besten Salons in Basel. Coiffeur, Barbershop, Nails, Spa und mehr.",
 };

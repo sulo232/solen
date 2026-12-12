@@ -80,6 +80,7 @@ export default async function ProfileFavoritesPage({
           variant: "service" as const,
           priceFromCHF: d.priceFromCHF,
           priceFromService: nameForLocale(d.priceFromServiceNames, locale),
+          priceVaries: d.priceVaries,
           address: d.address ?? undefined,
           postalCode: d.postalCode ?? undefined,
           city: d.city ?? undefined,

@@ -70,17 +70,9 @@ export function Skeleton({
       aria-hidden="true"
       style={style}
       className={cn(
-        // §10.1 — token-aligned gradient + animation. We use Tailwind's
-        // `animate-shimmer` (defined in tailwind.config.js keyframes) instead of
-        // the legacy `.skeleton-shimmer` CSS class, because that class hardcodes
-        // its own gradient + border-radius which would override our tokens.
-        // The animation here only drives `background-position`. Gradient stops
-        // resolve to s-bg-sunken (#F5F5F4) → white → s-bg-sunken — canonical per
-        // SOURCE.md §10.1. `prefers-reduced-motion` is handled globally in
-        // globals.css line 681.
-        "bg-gradient-to-r from-s-bg-sunken via-white to-s-bg-sunken",
-        "bg-[length:200%_100%]",
-        "animate-shimmer",
+        // Fill and sweep live in globals.css `.s-skeleton` (owner 2026-10-07): the radius stays
+        // here as an inline style, so the class carries none. Reduced motion holds the flat fill.
+        "s-skeleton", // globals.css: flat-ended sweep, holds an even fill when it stops
         aspect && aspectClass[aspect],
         className,
       )}

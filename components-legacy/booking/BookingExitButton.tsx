@@ -122,23 +122,23 @@ export default function BookingExitButton({ slug }: { slug: string }) {
               </button>
             </div>
 
-            <h2 className="mt-6 font-heading text-[28px] font-bold leading-tight text-s-ink">
+            <h2 className="mt-6 font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
               {t('title')}
             </h2>
-            <p className="mt-3 text-[15px] text-s-ink-2">{t('subtitle')}</p>
+            <p className="mt-3 text-[14px] font-[400] leading-5 text-s-ink-2">{t('subtitle')}</p>
 
             <div className="mt-auto flex gap-3">
               <button
                 type="button"
                 onClick={() => setConfirming(false)}
-                className="flex-1 rounded-btn border border-s-border bg-white py-3.5 font-heading text-[15px] font-semibold text-s-ink transition-[colors,transform] hover:border-s-ink/30 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
+                className="flex-1 rounded-btn border border-s-border bg-white py-3.5 font-heading text-[15px] font-[600] text-s-ink transition-[colors,transform] hover:border-s-ink/30 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
               >
                 {t('cancel')}
               </button>
               <button
                 type="button"
                 onClick={() => { resetForm(); router.replace(exitTo); }}
-                className="flex-1 rounded-btn bg-s-ink py-3.5 font-heading text-[15px] font-semibold text-white transition-[filter,transform] hover:brightness-[1.06] active:scale-[0.97] active:duration-[80ms] active:ease-glide"
+                className="flex-1 rounded-btn bg-s-ink py-3.5 font-heading text-[15px] font-[600] text-white transition-[filter,transform] hover:brightness-[1.06] active:scale-[0.97] active:duration-[80ms] active:ease-glide"
               >
                 {t('exit')}
               </button>

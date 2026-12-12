@@ -359,7 +359,7 @@ function ToastItem({ toast: t }: { toast: InternalToast }) {
           {t.title}
         </div>
         {t.description && (
-          <div className="mt-0.5 font-body font-normal text-[13px] leading-[1.4] text-s-ink-2">
+          <div className="mt-0.5 font-body font-normal text-[14px] leading-5 text-s-ink-2">
             {t.description}
           </div>
         )}

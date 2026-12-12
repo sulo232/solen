@@ -58,7 +58,7 @@ function LoadingSkeleton() {
   return (
     <div aria-hidden="true">
       <Skeleton height={26} width="70%" rounded={6} />
-      <div className="mt-4 rounded-card bg-white p-4 shadow-elevation-1">
+      <div className="mt-4 rounded-card border border-s-border bg-white p-4">
         <div className="flex items-center gap-3">
           <Skeleton width={44} height={44} rounded="full" />
           <Skeleton height={15} width="50%" rounded={4} />
@@ -76,7 +76,7 @@ function LoadingSkeleton() {
         </div>
       </div>
       <Skeleton height={13} width="90%" rounded={4} className="mt-3" />
-      <div className="mt-4 rounded-card bg-white p-4 shadow-elevation-1">
+      <div className="mt-4 rounded-card border border-s-border bg-white p-4">
         <Skeleton height={160} rounded={12} />
         <Skeleton height={56} rounded={99} className="mt-4" />
       </div>
@@ -151,12 +151,12 @@ function PayInner({
         options={{ layout: "tabs", wallets: { link: "never" } }}
         onChange={handleChange}
       />
-      {payError && <p className="text-[13px] text-s-error">{payError}</p>}
+      {payError && <p className="text-[14px] leading-5 text-s-error">{payError}</p>}
       <button
         type="button"
         onClick={handlePay}
         disabled={!stripe || !complete || submitting}
-        className="flex h-14 w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-body text-[15px] font-medium text-white transition-[transform,filter] active:scale-[0.98] disabled:opacity-50"
+        className="flex h-14 w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-body text-[15px] font-[600] text-white transition-[transform,filter] active:scale-[0.98] disabled:opacity-50"
       >
         {payLabel}
         {submitting && <Spinner size="sm" invert />}
@@ -308,17 +308,17 @@ export default function FeePayClient({ bookingId }: { bookingId: string }) {
 
           {step === "ready" && intent && (
             <>
-              <h1 className="px-1 font-heading text-[22px] font-medium leading-[1.15] tracking-[-.02em] text-s-ink">
+              <h1 className="px-1 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
                 {heading}
               </h1>
 
             {/* Trust floor (FLOORS LAW 8), rendered above the button: who, what/when, the total. */}
-            <div className="mt-4 rounded-card bg-white p-4 shadow-elevation-1">
+            <div className="mt-4 rounded-card border border-s-border bg-white p-4">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-s-bg-sunken">
                   <Store size={20} strokeWidth={2} className="text-s-ink-2" aria-hidden />
                 </div>
-                <div className="min-w-0 flex-1 truncate font-heading text-[15px] text-s-ink">
+                <div className="min-w-0 flex-1 truncate font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
                   {intent.salon_name}
                 </div>
               </div>
@@ -327,19 +327,19 @@ export default function FeePayClient({ bookingId }: { bookingId: string }) {
                   <Scissors size={20} strokeWidth={2} className="text-s-ink-2" aria-hidden />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-heading text-[15px] text-s-ink">{intent.service_name}</div>
-                  <div className="mt-0.5 text-[13px] text-s-ink-2">{dateLabel}</div>
+                  <div className="truncate font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{intent.service_name}</div>
+                  <div className="mt-0.5 text-[14px] leading-5 text-s-ink-2">{dateLabel}</div>
                 </div>
               </div>
               <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-s-border pt-3">
-                <span className="font-heading text-[15px] text-s-ink">{t("totalLabel")}</span>
-                <span className="font-body text-[22px] font-medium tabular-nums text-s-ink">{amountStr}</span>
+                <span className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{t("totalLabel")}</span>
+                <span className="font-body text-[14px] font-[500] leading-5 tabular-nums text-s-ink">{amountStr}</span>
               </div>
             </div>
 
-            <p className="mt-3 text-[13px] leading-relaxed text-s-ink-2">{t("termsSentence")}</p>
+            <p className="mt-3 text-[14px] leading-5 text-s-ink-2">{t("termsSentence")}</p>
 
-            <div className="mt-4 rounded-card bg-white p-4 shadow-elevation-1">
+            <div className="mt-4 rounded-card border border-s-border bg-white p-4">
               <Elements
                 stripe={stripePromise}
                 options={{
@@ -412,13 +412,13 @@ export default function FeePayClient({ bookingId }: { bookingId: string }) {
             <>
               <SuccessMark size={58} />
               <h2
-                className="celebrate-rise mt-5 font-heading text-[18px] font-medium text-s-ink"
+                className="celebrate-rise mt-5 font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink"
                 style={{ animationDelay: "0.46s" }}
               >
                 {t("successTitle")}
               </h2>
               <p
-                className="celebrate-rise mt-1.5 max-w-[280px] font-body text-[13px] leading-relaxed text-s-ink-2"
+                className="celebrate-rise mt-1.5 max-w-[280px] font-body text-[14px] leading-5 text-s-ink-2"
                 style={{ animationDelay: "0.56s" }}
               >
                 {t("successReceipt")}

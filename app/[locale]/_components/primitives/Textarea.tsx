@@ -98,7 +98,7 @@ export function TextareaCounter({ current, max, className }: TextareaCounterProp
     <p
       aria-live="polite"
       className={cn(
-        "font-body font-normal text-[12px] tabular-nums text-right mt-[6px]",
+        "font-body font-normal text-[14px] leading-5 tabular-nums text-right mt-[6px]",
         isWarn ? "text-s-ink font-medium" : "text-s-ink-2",
         className,
       )}

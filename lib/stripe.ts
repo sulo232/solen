@@ -3,6 +3,16 @@ import Stripe from "stripe";
 // Server-side Stripe singleton — lazily initialized to avoid build-time crash
 let _stripe: Stripe | null = null;
 
+/** Server only. A seller preference alone does not establish that a charge can be routed. */
+export function canTakeOnlinePayment(salon: { accepts_online_payment?: boolean | null; stripe_account_id?: string | null }) {
+  if (!salon.accepts_online_payment) return false;
+  if (process.env.NODE_ENV !== "production") return true;
+  return !!salon.stripe_account_id &&
+    /^sk_live_[a-zA-Z0-9]+$/.test(process.env.STRIPE_SECRET_KEY ?? "") &&
+    /^pk_live_[a-zA-Z0-9]+$/.test(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? "") &&
+    /^whsec_[a-zA-Z0-9]+$/.test(process.env.STRIPE_WEBHOOK_SECRET ?? "");
+}
+
 export function getStripe(): Stripe {
   if (!_stripe) {
     const key = process.env.STRIPE_SECRET_KEY;

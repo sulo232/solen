@@ -115,7 +115,7 @@ export function SalonSidebar({
     <div className="rounded-2xl border border-s-border bg-white p-5 md:p-6">
       {/* 1. Salon name — V3-D230: 22 → clamp(32,3vw,40) per Fresha 40px */}
       {/* V3-D335 (T3): tracking -0.03em → -0.02em (canonical Salon-PDP H1 per LOCKFILE §2.5). */}
-      <h2 className="font-display text-[clamp(22px,2.8vw,26px)] font-semibold leading-[1.1] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {salon.name}
       </h2>
 
@@ -123,7 +123,7 @@ export function SalonSidebar({
              Star + value via <RatingStars> (compact, no count: the count stays a
              separate clickable accent button → #section-reviews). */}
       <div className="mt-3 flex items-center gap-2">
-        <strong className="font-body text-[20px] font-semibold leading-none text-s-ink md:text-[22px]">
+        <strong className="font-body text-[14px] font-[500] leading-5 tabular-nums text-s-ink">
           {salon.average_rating != null ? (
             <RatingStars value={salon.average_rating} size="lg" />
           ) : (
@@ -134,7 +134,7 @@ export function SalonSidebar({
           type="button"
           onClick={scrollToReviews}
           // 2026-05-30: links → saturated blue (s-accent), no underline (user direction; reverses V3-D335).
-          className="font-body text-[18px] font-medium leading-none text-s-accent transition-[colors,transform] hover:text-s-accent-deep active:scale-[0.98] active:duration-[80ms] active:ease-glide md:text-[20px]"
+          className="font-body text-[14px] font-medium leading-5 text-s-accent transition-[colors,transform] hover:text-s-accent-deep active:scale-[0.98] active:duration-[80ms] active:ease-glide"
         >
           {formatCount(salon.review_count, locale)}
         </button>
@@ -143,7 +143,7 @@ export function SalonSidebar({
       {/* 3. Primary CTA — match Fresha: ink bg + white text + 48 height + 999 radius */}
       <Link
         href={bookingHref}
-        className="font-body mt-5 inline-flex w-full items-center justify-center rounded-full bg-s-ink py-3.5 text-[15px] font-semibold text-white transition-[colors,transform] hover:bg-black active:bg-black active:scale-[0.97] active:duration-[80ms] active:ease-glide"
+        className="font-body mt-5 inline-flex w-full items-center justify-center rounded-full bg-s-ink py-3.5 text-[15px] font-[600] text-white transition-[colors,transform] hover:bg-black active:bg-black active:scale-[0.97] active:duration-[80ms] active:ease-glide"
       >
         {t("bookNow")}
       </Link>
@@ -156,7 +156,7 @@ export function SalonSidebar({
       <button
         type="button"
         onClick={() => setShowHours((v) => !v)}
-        className="font-body -mx-2 flex w-[calc(100%+1rem)] items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[15px] transition-[colors,transform] hover:bg-s-bg-sunken active:scale-[0.98] active:duration-[80ms] active:ease-glide"
+        className="font-body -mx-2 flex w-[calc(100%+1rem)] items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[14px] leading-5 transition-[colors,transform] hover:bg-s-bg-sunken active:scale-[0.98] active:duration-[80ms] active:ease-glide"
         aria-expanded={showHours}
       >
         <StatusInline isOpen={status.isOpen} label={status.label} />
@@ -181,7 +181,7 @@ export function SalonSidebar({
               <li
                 key={day}
                 className={cn(
-                  "font-body flex items-center justify-between text-[12px]",
+                  "font-body flex items-center justify-between text-[14px] leading-5",
                   isToday ? "font-semibold text-s-ink" : "text-s-ink-2",
                 )}
               >
@@ -194,7 +194,7 @@ export function SalonSidebar({
       )}
 
       {/* 6. Address + Route */}
-      <div className="font-body mt-3 flex items-start gap-2 text-[15px] text-s-ink-2">
+      <div className="font-body mt-3 flex items-start gap-2 text-[14px] leading-5 text-s-ink-2">
         <MapPin size={16} className="mt-0.5 shrink-0 text-s-ink-2" strokeWidth={1.9} />
         <div className="min-w-0 flex-1">
           <span>{fullAddress}</span>
@@ -249,16 +249,16 @@ function BuyRow({ title, subtitle, href }: { title: string; subtitle: string; hr
   return (
     <div className="flex items-start gap-3">
       <div className="min-w-0 flex-1">
-        <div className="font-body text-[15px] font-medium text-s-ink md:text-[16px]">
+        <div className="font-body text-[16px] font-[500] leading-[22px] text-s-ink">
           {title}
         </div>
-        <div className="font-body mt-1 text-[13px] leading-snug text-s-ink-2 md:text-[14px]">
+        <div className="font-body mt-1 text-[14px] leading-5 text-s-ink-2">
           {subtitle}
         </div>
       </div>
       <Link
         href={href}
-        className="font-body shrink-0 rounded-full border border-s-ink bg-white px-5 py-2 text-[13px] font-semibold text-s-ink transition-colors hover:bg-s-ink hover:text-white md:px-6"
+        className="font-body shrink-0 rounded-full border border-s-ink bg-white px-5 py-2 text-[15px] font-[600] text-s-ink transition-colors hover:bg-s-ink hover:text-white md:px-6"
       >
         Kaufen
       </Link>

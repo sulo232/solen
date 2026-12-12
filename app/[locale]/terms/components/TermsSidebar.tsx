@@ -106,7 +106,7 @@ export default function TermsSidebar() {
       {/* Desktop Sidebar */}
       <div className="hidden md:block print:hidden w-64 shrink-0">
         <div className="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto custom-scrollbar pr-4">
-          <h3 className="font-body text-s-ink-2 mb-4 text-xs font-bold tracking-[0.16em] uppercase">
+          <h3 className="font-body text-s-ink-2 mb-4 text-[14px] font-[500] leading-5">
             Inhalt / Contents
           </h3>
           <nav className="flex flex-col gap-1">

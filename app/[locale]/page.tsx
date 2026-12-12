@@ -32,11 +32,10 @@ import ForYouSalonRows from "./_components/homepage/ForYouSalonRows";
 // NEARBY_SALON_IDS) plus the live top-rated ids (getTopSalonIds) feed ONE
 // server batch query, no per-salon round-trips, no client-side fetch waterfall.
 import { FORYOU_SALONS } from "./_components/homepage/forYouSalons";
-import { NEARBY_SALON_IDS } from "./_components/homepage/nearbySalonIds";
 import {
   getSalonCardDataMap,
   getTopSalonIds,
-  getNearbyTeaserCount,
+  getActiveSalonIds,
   getTopSalonIdsByCategory,
 } from "./_components/homepage/salonCardData";
 // I4/I5 (2026-08-01, home rails reconciliation with public/_mockups/home-v3/search-a.html): the
@@ -85,7 +84,9 @@ import RecentlyViewed from "./_components/homepage/RecentlyViewed";
 // `./_components/homepage/ArtistOfTheMonth.tsx` for easy revert — just
 // re-add the import + the <ArtistOfTheMonth /> usage in FeedZone below.
 // import ArtistOfTheMonth from "./_components/homepage/ArtistOfTheMonth";
-import Nearby from "./_components/homepage/Nearby";
+// Nearby (the "Basel, 15 salons" map teaser) unmounted 2026-10-07, owner: "remove the map thingy,
+// I don't really understand why we have that on the homepage". File kept on disk; see REMOVED.md.
+// import Nearby from "./_components/homepage/Nearby";
 // I3 (2026-08-01, home rails reconciliation with public/_mockups/home-v3/search-a.html): real
 // 7-day slot availability + the four per-category "Top X" rails, both new sections between Nearby
 // and WalkInBand. See salonCardData.ts / components/AvailableThisWeek.md / components/TopCategoryRails.md.
@@ -104,6 +105,7 @@ import TopCategoryRails from "./_components/homepage/TopCategoryRails";
 // V3-D348 (tweak #5): dark full-bleed feature band, breaks the run of
 // identical card carousels mid-feed + surfaces Walk-in.
 import WalkInBand from "./_components/homepage/WalkInBand";
+import AllSalons from "./_components/homepage/AllSalons";
 // V3-D150 (2026-05-25): CategoryPromos ("Stöber nach Kategorie." swipeable
 // promo cards) REMOVED from homepage per user. Browsing-by-category path
 // still lives via MobileCategoriesRow "Für dich" tiles (slot 3) + Header
@@ -139,7 +141,8 @@ import WalkInBand from "./_components/homepage/WalkInBand";
 // disk for revert / direct usage on /business.
 // import BentoBusiness from "./_components/homepage/BentoBusiness";
 import BusinessTeaser from "./_components/homepage/BusinessTeaser";
-import Reviews from "./_components/homepage/Reviews";
+// Reviews removed from home 2026-10-07 (owner: "remove the review section because that makes no
+// sense on a home page"). The component stays for the salon page; see _design-system/REMOVED.md.
 
 const TITLES: Record<string, string> = {
   de: "Solen — Finde & buche die besten Salons in der Schweiz", // em-dash-ok: pre-existing title dash, unrelated to this edit
@@ -224,19 +227,19 @@ export default async function Page({
   // I4's baselShopCount left this batch on 2026-08-15 with RecentlyViewedTiles, the only thing that
   // consumed it. Leaving the query in would have run getBaselShopCount() on every homepage render
   // for a value nothing reads.
-  const [topSalonIds, nearbyCount, topByCategory] = await Promise.all([
+  const [topSalonIds, topByCategory, allSalonIds] = await Promise.all([
     getTopSalonIds(4),
-    getNearbyTeaserCount(),
     getTopSalonIdsByCategory(10),
+    getActiveSalonIds(30),
   ]);
   // One combined batch fetch (2 bulk Supabase queries inside
   // getSalonCardDataMap, not one per salon) for every real salon id the
   // For-You + Nearby + Recently-Viewed homepage rows reference, deduped internally.
   const salonCardData = await getSalonCardDataMap([
     ...Object.values(FORYOU_SALONS).flatMap((list) => list.map((s) => s.id)),
-    ...NEARBY_SALON_IDS,
     ...topSalonIds,
     ...Object.values(topByCategory).flat(),
+    ...allSalonIds,
   ]);
   // P1-3 (gap-loop-2026-09-05): the home rendered zero application/ld+json blocks. WebSite +
   // SearchAction and Organization are both compile-time-literal-only payloads (no DB-sourced
@@ -275,14 +278,21 @@ export default async function Page({
           keeps): the pill's own `border border-s-border` + `shadow-[0_2px_8px_0_rgba(0,0,0,0.07)]`
           one level in, so the bar still reads as an object over the scrolled feed. The wrapper's
           opaque white fill is untouched, so nothing shows through. */}
+      {/* Pills first (owner 2026-10-11 on /dev/home-order: "pills first is better"): the row sits
+          above the sticky search band, so it scrolls away and the search pins. pt-2 adds to the
+          row's own pt-2; -mb-3 takes back the 12px the search band's own pt-3 repeats. */}
+      {/* Search first, pinned; the pill row scrolls away under it (owner 2026-10-22 "search bar on
+          the very top, the category row under it"; shipped 2026-11-17 with the /dev/search-sheet top,
+          "apply it everywhere"). Replaces 2026-10-11 "pills first". */}
       <div className="md:hidden sticky top-0 z-[55] bg-white"> {/* mockup-ok: owner-measured fix, literal instruction, tokens only */}
         <HomeSearchPill locale={locale} />
       </div>
-      {/* CategoryPillRow (2026-08-10, owner ask): renders directly after the search pill, in
-          normal document flow (NOT inside the sticky wrapper above, so it never pins). Sticky
-          elements keep their own flow-space, so this sibling sits right beneath it regardless of
-          scroll position, exactly the non-sticky "below the search bar" placement asked for. */}
-      <CategoryPillRow />
+      {/* -mb-3: the row keeps 12px under the pills for their shadow; pulling it back puts the first
+          heading 29.5px under the pills, the same rhythm as every heading under a divider (s45). */}
+      <div className="md:hidden relative z-[3] -mb-3"> {/* mockup-ok: /dev/search-sheet?v=s45; z-[3] over FeedZone (z-2), whose white rail box overlapped the 12px and cut the pill shadows flat */}
+        <CategoryPillRow />
+      </div>
+      {/* CategoryPillRow moved above the search band 2026-10-11, see there. */}
       <div className="relative overflow-hidden bg-white">
       {/* V3-D137 sunset halo SCRAPPED 2026-05-25, user ditched, reverted
           to pre-halo state. Mockup at public/solen-header-light-variants.html
@@ -312,8 +322,7 @@ export default async function Page({
             one entity wore two shapes on one screen. RecentlyViewed below keeps the job and renders
             the page's own card. Graveyard line filed in _design-system/REMOVED.md. */}
         <RecentlyViewed salonData={salonCardData} topSalonIds={topSalonIds} />
-        {/* A4 (owner 2026-08-05): map only, the SalonCard rail under it is gone. */}
-        <Nearby salonData={salonCardData} nearbyCount={nearbyCount} />
+        {/* Nearby map teaser removed 2026-10-07 (owner). */}
         {/* I3 (2026-08-01, home rails reconciliation with search-a.html): the four per-category
             Top rails, self-hiding on thin data. The "Bald frei" rail that used to lead this pair
             is unmounted, A6 above. */}
@@ -322,14 +331,15 @@ export default async function Page({
             position (after the rails, before Walk-in). */}
         <PopularLooksLazy />
         <WalkInBand />
+        {/* Owner 2026-10-22, Uber's "All stores": the feed ends on every active salon. */}
+        <AllSalons salonData={salonCardData} ids={allSalonIds} />
         {/* FeaturedStylists pulled (V3-D436) — its cards linked to a
             non-existent /stylist/[slug] route and its demo data has no salon
             context to repoint at the real /salon/[slug]/staff/[staffId] page.
             See the import-site comment for the /api/staff/featured wire-up path
             to bring it back. */}
         {/* Entdecken removed 2026-08-16: it and PopularLooks above rendered the same 8 look ids from one /api/discovery/feed?category=hair query. */}
-        <Reviews />
-        {/* Desktop only. The mobile home ends at Reviews: that is what the home-v3 mockup shows
+        {/* Desktop only. The mobile home ends at Walk-in now (Reviews left home 2026-10-07); ending without this is what the home-v3 mockup shows
             (`public/_mockups/home-v3/search-a.html`) and what HOME_INSPO_CHROME recorded as "business
             teaser + newsletter are correctly absent on mobile". HOME_V3_CATEGORY_MAP even lists this
             as delivered and verified at 390x844, and it never was: the section shipped unconditional

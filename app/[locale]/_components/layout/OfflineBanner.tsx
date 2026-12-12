@@ -82,7 +82,7 @@ export default function OfflineBanner() {
       aria-live="polite"
       className={[
         "fixed inset-x-0 bottom-0 z-[90] flex items-center justify-center gap-2 px-4 py-3",
-        "pb-[max(12px,env(safe-area-inset-bottom))] font-body text-[13.5px] font-medium text-white",
+        "pb-[max(12px,env(safe-area-inset-bottom))] font-body text-[14px] font-medium leading-5 text-white",
         offline ? "bg-s-ink" : "bg-s-success",
       ].join(" ")}
       style={{

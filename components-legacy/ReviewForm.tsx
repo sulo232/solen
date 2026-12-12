@@ -306,7 +306,7 @@ export default function ReviewForm({
             type="button"
             onClick={onClose}
             aria-label="Skip"
-            className="absolute top-2.5 right-5 text-[14px] font-medium text-s-ink-2 hover:text-s-ink transition-colors"
+            className="absolute top-2.5 right-5 text-[14px] font-[500] leading-5 text-s-ink-2 hover:text-s-ink transition-colors"
           >
             Skip
           </button>
@@ -334,7 +334,7 @@ export default function ReviewForm({
           {/* Title: 20px semibold */}
           <motion.h2
             variants={reducedItem}
-            className="font-display text-[20px] font-semibold leading-snug text-s-ink text-center"
+            className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink text-center"
           >
             {title}
           </motion.h2>
@@ -343,7 +343,7 @@ export default function ReviewForm({
           {subtitle && (
             <motion.p
               variants={reducedItem}
-              className="mt-1 text-[13px] text-s-ink-2 text-center"
+              className="mt-1 text-[14px] font-[400] leading-5 text-s-ink-2 text-center"
             >
               {subtitle}
             </motion.p>
@@ -369,7 +369,7 @@ export default function ReviewForm({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.2 }}
-                  className="text-[13px] text-s-ink-2"
+                  className="text-[14px] font-[400] leading-5 text-s-ink-2"
                 >
                   {t("tap_to_rate")}
                 </motion.span>
@@ -380,7 +380,7 @@ export default function ReviewForm({
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: -8, opacity: 0 }}
                   transition={{ duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
-                  className="text-[20px] font-semibold text-s-ink"
+                  className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink"
                 >
                   {ratingWords[rating]}
                 </motion.span>
@@ -407,7 +407,7 @@ export default function ReviewForm({
                     onChange={(e) => setComment(e.target.value)}
                     rows={3}
                     maxLength={500}
-                    className="w-full resize-none px-[14px] py-[14px] text-[15px] text-s-ink placeholder:text-s-ink-2 focus:outline-none transition-colors duration-150" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+                    className="w-full resize-none px-[14px] py-[14px] text-[14px] font-[400] leading-5 text-s-ink placeholder:text-s-ink-2 focus:outline-none transition-colors duration-150" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
                     style={{ minHeight: "84px" }}
                   />
 
@@ -461,7 +461,7 @@ export default function ReviewForm({
 
                   {/* Amenities , stage 2 (after a rating). */}
                     <div className="space-y-2.5">
-                      <p className="text-[13px] font-semibold text-s-ink">
+                      <p className="text-[13px] font-[600] leading-[18px] text-s-ink">
                         {t("amenities_label")}
                       </p>
                       <div className="flex flex-wrap gap-2">
@@ -475,7 +475,7 @@ export default function ReviewForm({
                               onClick={() => toggleAmenity(item.key)}
                               aria-pressed={selected}
                               className={[
-                                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] transition-colors",
+                                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[14px] font-[400] leading-5 transition-colors",
                                 selected
                                   ? "border-s-border bg-s-bg-sunken font-semibold text-s-ink"
                                   : "border-s-border bg-white font-normal text-s-ink-2 hover:bg-s-bg-sunken",
@@ -491,7 +491,7 @@ export default function ReviewForm({
                     </div>
 
                   {uploadProgress && (
-                    <p className="text-[13px] text-s-accent font-medium">
+                    <p className="text-[14px] font-[500] leading-5 text-s-accent">
                       {uploadProgress}
                     </p>
                   )}
@@ -499,7 +499,7 @@ export default function ReviewForm({
                   {error && (
                     <div
                       role="alert"
-                      className="rounded-[12px] bg-s-error-bg px-3 py-2 text-[13px] text-s-error"
+                      className="rounded-[12px] bg-s-error-bg px-3 py-2 text-[14px] font-[400] leading-5 text-s-error"
                     >
                       {error}
                     </div>
@@ -509,7 +509,7 @@ export default function ReviewForm({
                   <button
                     type="submit"
                     disabled={loading || rating === 0}
-                    className="w-full flex items-center justify-center gap-2 rounded-full bg-s-ink py-3.5 text-[15px] font-semibold text-white disabled:opacity-50 hover:brightness-[1.06] transition-[transform,opacity,filter] duration-150"
+                    className="w-full flex items-center justify-center gap-2 rounded-full bg-s-ink py-3.5 text-[15px] font-[600] text-white disabled:opacity-50 hover:brightness-[1.06] transition-[transform,opacity,filter] duration-150"
                     onPointerDown={(e) => {
                       (e.currentTarget as HTMLElement).style.transform = "scale(0.97)";
                     }}

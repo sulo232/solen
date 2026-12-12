@@ -8,8 +8,8 @@ import { validateBody, voucherConfirmSchema } from "@/lib/validations";
 
 /**
  * POST /api/vouchers/confirm
- * Called from checkout success page to finalize voucher purchase.
- * This should be called AFTER Stripe payment succeeds.
+ * Reports whether a paid voucher is finalized (the Stripe webhook's
+ * salon-voucher-handler sets remaining_amount and sends the email); writes nothing.
  *
  * Stays guest-accessible (no supabase.auth.getUser() gate): the voucher this route
  * finalizes is created by POST /api/vouchers, which explicitly allows an
@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
     // Get voucher details
     const { data: voucher, error: voucherError } = await supabase
       .from("vouchers")
-      .select("id, code, amount, stripe_payment_intent_id")
+      .select("id, code, amount, remaining_amount, stripe_payment_intent_id")
       .eq("id", voucher_id)
       .single();
 
@@ -65,28 +65,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Payment does not match voucher" }, { status: 403 });
     }
 
-    // Mark voucher as confirmed (created but not yet "redeemed" in the sense of used)
-    // remaining_amount is set equal to original amount since it hasn't been redeemed yet
-    const { error: updateError } = await supabase
-      .from("vouchers")
-      .update({ remaining_amount: voucher.amount })
-      .eq("id", voucher_id);
-
-    if (updateError) {
+    // Finalizing (remaining_amount = amount, recipient email) belongs to the Stripe webhook
+    // (salon-voucher-handler.ts). This session-client route cannot write it: RLS
+    // vouchers_update_redemption allows only admin/salon owner, so a buyer's update matched 0
+    // rows with no error. Report only what is true: finalized yet, or still pending.
+    if (voucher.remaining_amount == null) {
       return NextResponse.json(
-        { error: "Fehler beim Bestätigen des Gutscheins" },
-        { status: 500 }
+        { success: false, pending: true, message: "Payment received; voucher is being finalized." },
+        { status: 202 }
       );
     }
 
-    // TODO: Send Resend email to recipient with voucher code and details
-    // This will be implemented in the next phase once we set up Resend templates
-
-    return NextResponse.json({
-      success: true,
-      message: "Voucher confirmed. Email sent to recipient.",
-      voucher_code: voucher.code,
-    });
+    return NextResponse.json({ success: true, voucher_code: voucher.code });
   } catch (error) {
     console.error("[VoucherConfirm] error:", error);
     return NextResponse.json(

@@ -1,22 +1,25 @@
-import { Skeleton, SkeletonCard } from "@/app/[locale]/_components/primitives";
+import {
+  Skeleton,
+  SkeletonChipRow,
+  SkeletonRail,
+  SkeletonSearchBand,
+} from "@/app/[locale]/_components/primitives";
 
+// Home loading, owner 2026-10-07 ("skeleton loaders look wrong"): mirrors the live home, the
+// phone search band and chip row, the desktop title and search bar, then card rails.
 export default function Loading() {
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      {/* Hero section */}
-      <Skeleton className="w-full h-[400px] mb-8" rounded={12} />
-      {/* Category tiles */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-12">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-32" rounded={12} />
-        ))}
+    <div className="bg-white pb-16">
+      <SkeletonSearchBand />
+      <SkeletonChipRow />
+      <div aria-hidden="true" className="mx-auto hidden max-w-[1280px] px-6 pt-12 pb-10 md:block">
+        <Skeleton height={44} width="45%" rounded={8} />
+        <Skeleton height={16} width="30%" rounded={4} className="mt-4" />
+        <Skeleton height={64} width="70%" rounded="full" className="mt-8" />
       </div>
-      {/* Salon card grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <SkeletonCard key={i} />
-        ))}
-      </div>
+      <SkeletonRail />
+      <SkeletonRail className="mt-6" />
+      <SkeletonRail className="mt-6" />
     </div>
   );
 }

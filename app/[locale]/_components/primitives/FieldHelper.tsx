@@ -66,7 +66,7 @@ export function FieldHelper({
       role={tone === "error" ? "alert" : undefined}
       aria-live={ariaLive}
       className={cn(
-        "font-body leading-[1.4] text-[13px] flex items-start gap-[6px] mt-[6px]",
+        "font-body leading-5 text-[14px] flex items-start gap-[6px] mt-[6px]",
         tone === "default" && "font-normal text-s-ink-2",
         tone === "error" && "font-medium text-s-error",
         tone === "warning" && "font-medium text-s-warning",

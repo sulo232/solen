@@ -42,16 +42,29 @@ export async function GET(request: NextRequest) {
   const tasks: Task[] = [];
 
   for (const daysAgo of [0, 3, 7] as const) {
-    const targetDate = new Date(now);
-    targetDate.setDate(targetDate.getDate() - daysAgo);
-    const dateStr = targetDate.toISOString().split("T")[0];
+    // Day 0: the last 48h before this run, not the UTC calendar day of the run (the job runs at
+    // 10:00 UTC, so that would miss everyone who signed up after 10:00 yesterday). 48h rather
+    // than 24h because GitHub starts cron runs late: runs 10:05 and then 10:50 next day would
+    // leave a gap. The sent-once guard below absorbs the overlap. Day 3/7: that UTC day.
+    let from: string, to: string;
+    if (daysAgo === 0) {
+      from = new Date(now.getTime() - 48 * 60 * 60 * 1000).toISOString();
+      to = now.toISOString();
+    } else {
+      const targetDate = new Date(now);
+      targetDate.setDate(targetDate.getDate() - daysAgo);
+      const dateStr = targetDate.toISOString().split("T")[0];
+      from = `${dateStr}T00:00:00Z`;
+      to = `${dateStr}T23:59:59Z`;
+    }
 
-    const { data: profiles } = await admin
+    const { data: profiles, error: profilesError } = await admin
       .from("profiles")
       .select("id, display_name, locale, email, banned_at, is_suspended")
-      .gte("created_at", `${dateStr}T00:00:00Z`)
-      .lt("created_at", `${dateStr}T23:59:59Z`)
+      .gte("created_at", from)
+      .lt("created_at", to)
       .eq("role", "customer");
+    if (profilesError) { errorMsgs.push(`day${daysAgo} profile read failed: ${profilesError.message}`); continue; }
 
     if (!profiles?.length) continue;
 
@@ -60,10 +73,13 @@ export async function GET(request: NextRequest) {
 
     // RING 3a: batch the per-profile preference check + sent-once guard into
     // ONE IN-list query each per day-group, instead of one query per profile.
-    const [{ data: prefRows }, { data: alreadySentRows }] = await Promise.all([
+    const [{ data: prefRows, error: prefError }, { data: alreadySentRows, error: sentError }] = await Promise.all([
       admin.from("notification_preferences").select("user_id, deals_enabled").in("user_id", profileIds),
       admin.from("notifications").select("user_id").eq("type", notifType).in("user_id", profileIds),
     ]);
+    // A failed sent-once read would re-send the whole day-group, so skip it and turn the run red.
+    const guardError = prefError ?? sentError;
+    if (guardError) { errorMsgs.push(`day${daysAgo} guard read failed: ${guardError.message}`); continue; }
     const prefsByUser = new Map((prefRows ?? []).map((p) => [p.user_id, p.deals_enabled]));
     const alreadySent = new Set((alreadySentRows ?? []).map((r) => r.user_id));
 
@@ -129,7 +145,11 @@ export async function GET(request: NextRequest) {
   // Record the sends so the guard above suppresses a repeat of this stage.
   if (notifRows.length > 0) {
     const { error: insErr } = await admin.from("notifications").insert(notifRows);
-    if (insErr) console.error("[cron/welcome-series] notifications insert failed:", insErr.message);
+    if (insErr) {
+      // The sent-once guard depends on these rows, and day 0 windows now overlap: surface it.
+      console.error("[cron/welcome-series] notifications insert failed:", insErr.message);
+      errorMsgs.push(`notifications insert failed: ${insErr.message}`);
+    }
   }
 
   return { ...results, errors: capErrors(errorMsgs), processed: results.day0 + results.day3 + results.day7 };

@@ -33,10 +33,11 @@ export async function GET(req: NextRequest) {
 
   // Find profiles with birthday today
   // date_of_birth column is DATE type, extract month and day
-  const { data: profiles } = await admin
+  const { data: profiles, error: readError } = await admin
     .from("profiles")
     .select("id, display_name, date_of_birth, staff_salon_id, email, locale")
     .not("date_of_birth", "is", null);
+  if (readError) return { sent: 0, processed: 0, errors: [`profile read failed: ${readError.message}`] };
 
   const birthdayProfiles = (profiles ?? []).filter((p) => {
     if (!p.date_of_birth) return false;
@@ -60,10 +61,13 @@ export async function GET(req: NextRequest) {
   // day 3 / day 7 stages. This was previously an opt-out check (`!== false`), which sent
   // to every profile since nothing in the codebase ever writes that column to false.
   // Batched into the same IN-list query shape those crons use.
-  const [{ data: alreadySentRows }, { data: prefRows }] = await Promise.all([
+  const [{ data: alreadySentRows, error: sentError }, { data: prefRows, error: prefError }] = await Promise.all([
     admin.from("notifications").select("user_id").eq("type", "birthday_message").gte("created_at", yearStart).in("user_id", profileIds),
     admin.from("notification_preferences").select("user_id, deals_enabled").in("user_id", profileIds),
   ]);
+  // A failed sent-once read would re-send to everyone; a failed prefs read would silently send nobody.
+  const guardError = sentError ?? prefError;
+  if (guardError) return { sent: 0, processed: 0, errors: [`guard read failed: ${guardError.message}`] };
   const alreadySent = new Set((alreadySentRows ?? []).map((r) => r.user_id));
   const prefsByUser = new Map((prefRows ?? []).map((p) => [p.user_id, p.deals_enabled]));
 
@@ -107,7 +111,11 @@ export async function GET(req: NextRequest) {
 
   if (notifRows.length > 0) {
     const { error: insErr } = await admin.from("notifications").insert(notifRows);
-    if (insErr) console.error("[cron/birthday-messages] notifications insert failed:", insErr.message);
+    if (insErr) {
+      // Without the sent-once marker the next run re-sends, so this must turn the run red.
+      console.error("[cron/birthday-messages] notifications insert failed:", insErr.message);
+      errorMsgs.push(`sent-once marker insert failed: ${insErr.message}`);
+    }
   }
 
   return { sent, total_birthdays: birthdayProfiles.length, errors: capErrors(errorMsgs), processed: sent };

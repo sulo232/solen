@@ -134,8 +134,8 @@ export default function VouchersPage() {
               <Wallet size={20} strokeWidth={2.2} className="text-s-ink" aria-hidden />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] text-s-ink-2">{t("creditLabel")}</p>
-              <p className="font-heading text-[22px] font-bold tabular-nums text-s-ink">
+              <p className="text-[14px] font-normal leading-5 text-s-ink-2">{t("creditLabel")}</p>
+              <p className="text-[14px] font-[500] leading-5 tabular-nums text-s-ink">
                 {formatCurrency(creditChf ?? 0, locale)}
               </p>
             </div>
@@ -150,7 +150,7 @@ export default function VouchersPage() {
             action={
               <Link
                 href={`/${locale}/vouchers`}
-                className="inline-flex items-center gap-2 rounded-full bg-s-ink px-5 py-3 text-[14px] font-semibold text-white transition-[filter,transform] duration-150 hover:brightness-[1.06] active:scale-[0.98] active:duration-[80ms] active:ease-glide"
+                className="inline-flex items-center gap-2 rounded-full bg-s-ink px-5 py-3 text-[15px] font-[600] text-white transition-[filter,transform] duration-150 hover:brightness-[1.06] active:scale-[0.98] active:duration-[80ms] active:ease-glide"
               >
                 {t("buyNew")}
               </Link>
@@ -160,7 +160,7 @@ export default function VouchersPage() {
           <>
             {!!data?.active?.length && (
               <div className="space-y-2.5">
-                <h2 className="px-1 text-[13px] font-semibold text-s-ink">
+                <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
                   {t("active")} ({data.active.length})
                 </h2>
                 {data.active.map((v) => (
@@ -170,7 +170,7 @@ export default function VouchersPage() {
             )}
             {!!data?.used?.length && (
               <div className="space-y-2.5">
-                <h2 className="px-1 text-[13px] font-semibold text-s-ink">
+                <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
                   {t("used")} ({data.used.length})
                 </h2>
                 {data.used.map((v) => (
@@ -180,7 +180,7 @@ export default function VouchersPage() {
             )}
             {!!data?.expired?.length && (
               <div className="space-y-2.5">
-                <h2 className="px-1 text-[13px] font-semibold text-s-ink">
+                <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
                   {t("expired")} ({data.expired.length})
                 </h2>
                 {data.expired.map((v) => (
@@ -190,7 +190,7 @@ export default function VouchersPage() {
             )}
             <Link
               href={`/${locale}/vouchers`}
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-s-border bg-white px-5 py-3 text-[14px] font-semibold text-s-ink transition-colors duration-150 hover:bg-s-bg-sunken"
+              className="flex w-full items-center justify-center gap-2 rounded-full border border-s-border bg-white px-5 py-3 text-[15px] font-[600] text-s-ink transition-colors duration-150 hover:bg-s-bg-sunken"
             >
               {t("buyNew")}
             </Link>
@@ -234,26 +234,26 @@ function VoucherCard({
     <div className="rounded-card border border-s-border bg-white p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-[12px] text-s-ink-2">
+          <p className="text-[14px] font-normal leading-5 text-s-ink-2">
             {t("for")} {voucher.recipient_name}
           </p>
-          {salonName && <p className="mt-0.5 font-heading text-[15px] font-semibold text-s-ink">{salonName}</p>}
+          {salonName && <p className="mt-0.5 text-[14px] font-[600] leading-5 text-s-ink">{salonName}</p>}
           <div className="mt-2 flex items-baseline justify-between gap-3">
-            <span className="data-text text-[13px] text-s-ink-2">{voucher.code}</span>
-            <span className="font-heading text-[15px] font-semibold text-s-ink">{formatCurrency(voucher.amount, locale)}</span>
+            <span className="data-text text-[14px] font-normal leading-5 text-s-ink-2">{voucher.code}</span>
+            <span className="text-[14px] font-[500] leading-5 tabular-nums text-s-ink">{formatCurrency(voucher.amount, locale)}</span>
           </div>
           <div className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 ${statusBg}`}>
             <StatusIcon size={12} className={statusColor} aria-hidden />
-            <span className={`text-[12px] font-semibold ${statusColor}`}>{statusLabel}</span>
+            <span className={`text-[13px] font-[600] leading-[18px] ${statusColor}`}>{statusLabel}</span>
           </div>
           {voucher.message && (
-            <p className="mt-2 line-clamp-2 text-[12px] italic text-s-ink-2">&ldquo;{voucher.message}&rdquo;</p>
+            <p className="mt-2 line-clamp-2 text-[14px] font-normal leading-5 italic text-s-ink-2">&ldquo;{voucher.message}&rdquo;</p>
           )}
         </div>
         {status === "used" && voucher.remaining_amount > 0 && (
           <div className="shrink-0 text-right">
-            <p className="text-[12px] text-s-ink-2">{t("remaining")}</p>
-            <p className="font-heading text-[13px] font-semibold text-s-ink">{formatCurrency(voucher.remaining_amount, locale)}</p>
+            <p className="text-[14px] font-normal leading-5 text-s-ink-2">{t("remaining")}</p>
+            <p className="text-[14px] font-[500] leading-5 tabular-nums text-s-ink">{formatCurrency(voucher.remaining_amount, locale)}</p>
           </div>
         )}
       </div>

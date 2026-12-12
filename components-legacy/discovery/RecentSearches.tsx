@@ -106,12 +106,12 @@ export default function RecentSearches({ onSelect }: RecentSearchesProps) {
   return (
     <div className="mb-2">
       <div className="flex items-center justify-between px-1.5 pb-1">
-        <span className="text-[13px] font-heading font-bold text-s-ink">Zuletzt gesucht</span>
+        <span className="text-[13px] font-[600] leading-[18px] font-heading text-s-ink">Zuletzt gesucht</span>
         <button
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={clearAll}
-          className="text-[13px] font-body text-s-ink-2 transition-colors duration-150 hover:text-s-ink"
+          className="text-[14px] font-[400] leading-5 font-body text-s-ink-2 transition-colors duration-150 hover:text-s-ink"
         >
           Alle löschen
         </button>
@@ -134,7 +134,7 @@ export default function RecentSearches({ onSelect }: RecentSearchesProps) {
                   <Search size={18} strokeWidth={1.9} aria-hidden />
                 </span>
               )}
-              <span className="truncate font-heading text-[16px] font-semibold text-s-ink">{term}</span>
+              <span className="truncate font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{term}</span>
             </button>
             <button
               type="button"

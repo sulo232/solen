@@ -72,6 +72,8 @@ export async function GET(
     .from("reviews")
     .select("rating")
     .eq("staff_member_id", staffId)
+    .eq("salon_id", staff.salon_id)
+    .eq("is_hidden", false)
     .gte("created_at", periodStart);
 
   const avgRating = reviews?.length

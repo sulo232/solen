@@ -9,8 +9,8 @@ export default async function PrivacyPage() {
           long-form-prose sweep (globals.css:223-225, same utility as SalonAbout.tsx/SalonReviews.tsx,
           owner-approved law TASTE_LOG.md:187 2026-07-15). */}
       <article className="prose-measure mx-auto prose prose-sm">
-        <h1 className="font-display text-[25px] md:text-[40px] font-semibold tracking-tight text-s-ink leading-[1.05] mb-6">{t("privacy.title")}</h1>
-        <p className="text-s-ink-2 text-xs mb-8">{t("privacy.lastUpdated")}</p>
+        <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-6">{t("privacy.title")}</h1>
+        <p className="text-s-ink-2 text-[14px] leading-5 mb-8">{t("privacy.lastUpdated")}</p>
 
         <h2>{t("privacy.s1Title")}</h2>
         <p>{t("privacy.s1Body")}</p>

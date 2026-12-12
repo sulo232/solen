@@ -54,7 +54,7 @@ export default async function ProfileEditPage({ params }: { params: Promise<{ lo
 
   return (
     <main className="min-h-screen bg-white">
-      <div className="max-w-[560px] mx-auto px-5 pt-6 pb-20">
+      <div className="max-w-[560px] mx-auto px-4 pt-6 pb-20">
         <SettingsForm
           section="identity"
           locale={locale}

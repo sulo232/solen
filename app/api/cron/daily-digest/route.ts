@@ -42,8 +42,8 @@ export async function GET(req: NextRequest) {
   return withCronRun("daily-digest", async () => {
     const adminEmail = getServerEnv().ADMIN_EMAIL;
     if (!adminEmail) {
-      console.warn("[daily-digest] ADMIN_EMAIL not set, skipping");
-      return { skipped: true, reason: "no_admin_email" };
+      // A silent skip would leave the founder digest dead behind a green run.
+      return { errors: ["ADMIN_EMAIL not set, digest not sent"] };
     }
 
     const admin = createAdminSupabaseClient();

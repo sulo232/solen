@@ -37,7 +37,7 @@ export function generateBreadcrumbSchema(items: BreadcrumbItem[]) {
   };
 }
 
-const BASE_URL = "https://solen.ch";
+export const BASE_URL = "https://solen.ch";
 const LOCALES = ["de", "en", "fr", "it"] as const;
 
 /* ─── FAQPage schema ─── */
@@ -311,14 +311,9 @@ export function generateOrganizationSchema(locale: string = "de") {
   };
 }
 
-const categoryToSchemaType: Record<SalonCategory, string> = {
-  coiffeur: "HairSalon",
-  barbershop: "HairSalon",
-  nails: "NailSalon",
-  spa: "DaySpa",
-};
-
 function getSchemaType(categories: SalonCategory[]): string {
+  if (categories.includes("physio")) return "Physiotherapy";
+  if (categories.includes("fitness")) return "ExerciseGym";
   if (categories.includes("spa")) return "DaySpa";
   if (categories.includes("nails")) return "NailSalon";
   if (categories.includes("coiffeur") || categories.includes("barbershop")) return "HairSalon";

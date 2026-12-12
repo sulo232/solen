@@ -18,8 +18,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { backCircleClassName } from "./BackButton";
 
 /**
  * SeeAllButton, the canonical "see all / show more" affordance.
@@ -81,12 +82,13 @@ export function SeeAllButton({
       <span
         aria-hidden
         className={cn(
-          "grid h-8 w-8 shrink-0 place-items-center rounded-full bg-s-bg-sunken text-s-ink", // mockup-ok
-          "transition-transform duration-200 ease-glide", // mockup-ok
+          // Owner 2026-10-07: every circled arrow is the back button's circle and chevron, mirrored.
+          backCircleClassName("flat"),
+          "shrink-0 text-s-ink transition-transform duration-200 ease-glide", // mockup-ok
           "group-active:scale-[0.94] group-active:duration-[80ms]", // mockup-ok
         )}
       >
-        <ArrowRight size={20} strokeWidth={2} aria-hidden />
+        <ChevronRight size={22} strokeWidth={2.2} aria-hidden />
       </span>
     );
     // The label is not printed, so it has to survive as the accessible name, exactly as

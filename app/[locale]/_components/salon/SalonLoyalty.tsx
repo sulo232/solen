@@ -55,7 +55,7 @@ export function SalonLoyalty() {
   return (
     <section id="section-loyalty">
       {/* V3-D202 (A16): font-body → font-display + Scale B. */}
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         Treueprogramm
       </h2>
 
@@ -75,10 +75,10 @@ export function SalonLoyalty() {
                   <Icon size={20} strokeWidth={2.2} className="text-s-ink" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-semibold text-s-ink md:text-[15px]">
+                  <div className="text-[14px] font-semibold text-s-ink">
                     {r.title}
                   </div>
-                  <div className="mt-0.5 text-[12px] text-s-ink-2 md:text-[13px]">
+                  <div className="mt-0.5 text-[14px] leading-5 text-s-ink-2">
                     {r.subtitle}
                   </div>
                 </div>
@@ -92,7 +92,7 @@ export function SalonLoyalty() {
                 />
               </button>
               {isOpen && (
-                <p className="font-body mt-2 pl-4 pr-4 text-[13px] leading-relaxed text-s-ink-2 md:pl-[60px]">
+                <p className="font-body mt-2 pl-4 pr-4 text-[14px] leading-5 text-s-ink-2 md:pl-[60px]">
                   {r.desc}
                 </p>
               )}

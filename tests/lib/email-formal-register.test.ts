@@ -19,7 +19,7 @@ const vars = {
   bookingUrl: "https://solen.ch/book", tipUrl: "https://solen.ch/tip",
   redeemUrl: "https://solen.ch/redeem", salonSlug: "fixture", replyText: "Thanks",
   inviteUrl: "https://solen.ch/invite", lastVisitDate: "01.08.2026", message: "Enjoy",
-  name: "Alex", preview: "Hello",
+  name: "Alex", preview: "Hello", effectiveDate: "01.09.2026",
 };
 
 const text = (payload: { subject: string; html: string }) => `${payload.subject}\n${payload.html}`;

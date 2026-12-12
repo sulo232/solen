@@ -27,6 +27,7 @@ export const runtime = "edge";
 
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase";
+import { zurichHhmm } from "@/lib/time/zurich";
 
 const REBOOK_CYCLE_DAYS = 28; // average gap that triggers rebook nudge
 
@@ -91,7 +92,7 @@ export async function GET(_request: NextRequest) {
           kind: "upcoming",
           eyebrow: `${timeLabel} Termin`,
           headline: b.salons?.name ?? "Termin",
-          meta: `${b.services?.name_de ?? b.services?.name_en ?? ""} ${slot.toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" })}`,
+          meta: `${b.services?.name_de ?? b.services?.name_en ?? ""} ${zurichHhmm(slot)}`,
           href: `/booking/${b.id}`,
         });
       }

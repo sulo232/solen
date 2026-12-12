@@ -163,7 +163,9 @@ export default function ContinueCard() {
       );
     }
     return (
-      <div className="mb-5 mx-auto max-w-[1280px] px-4 md:px-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      // pb-6 -mb-1: the scroller clips its overflow, so it holds the card's 22px shadow (0 6px 16px)
+      // inside; was mb-5, which cut the shadow flat. Same 20px to the next section.
+      <div className="pb-6 -mb-1 mx-auto max-w-[1280px] px-4 md:px-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {/* No -mx-4 bleed. Measured 2026-08-15: with the bleed the first card landed at left 0
             while the category pills and every section heading sit at 16, because this parent
             carries no horizontal padding of its own for the negative margin to cancel. The

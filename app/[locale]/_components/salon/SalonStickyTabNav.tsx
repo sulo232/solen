@@ -196,18 +196,22 @@ export function SalonStickyTabNav({
               SalonHeader's h1, kept at 600); demoting it also merges the 16px size into
               the locked "name 14" token, collapsing one size out of the 5-distinct-in-8px
               cluster F7c flagged. */}
-          <span className="min-w-0 flex-1 truncate font-display text-[14px] font-medium tracking-[-0.01em] text-s-ink">
+          {/* Owner 2026-10-07: "once u scroll ... the sizes of buttons on the bar gets smaller and the store
+              name too", then "wout circles once u scroll jst sizes". Name 14 -> 17 (the usual phone
+              top-bar title size); share and heart stay bare but grow to 22px glyphs in 44px tap areas,
+              the same glyph size as the back chevron. Mockup public/_mockups/scroll-header-2026-10. */}
+          <span className="min-w-0 flex-1 truncate font-display text-[16px] font-[500] leading-[22px] text-s-ink">
             {salon.name}
           </span>
           <button
             type="button"
             aria-label={tr("shareProfile")}
             onClick={shareSalon}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-s-ink transition-transform active:scale-95 active:duration-[80ms] active:ease-glide"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-s-ink transition-transform active:scale-95 active:duration-[80ms] active:ease-glide"
           >
-            <Share size={18} strokeWidth={1.9} aria-hidden />
+            <Share size={22} strokeWidth={1.9} aria-hidden />
           </button>
-          <HeartButton salonId={salon.id} salonName={salon.name} className="!relative !right-auto !top-auto" bare iconSize={18} />
+          <HeartButton salonId={salon.id} salonName={salon.name} className="!relative !right-auto !top-auto" bare size={22} iconSize={22} />
         </div>
         <div className="flex gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tabs.map((t) => (

@@ -1,5 +1,6 @@
 import { SearchBar } from "./SearchBar";
-import { Calendar, MapPin, Search } from "lucide-react";
+import { NavSearchIcon } from "../layout/NavIcons";
+import { Calendar, MapPin } from "lucide-react";
 // V3-D139 (2026-05-25): HeroHeadline removed per "Fix 1 + Fix 2" spec —
 // rotating slogans (incl. unapproved "Auch broke? Dw, wir haben Coupons." +
 // "Check it out →" CTA) replaced with the locked static H1 + sub-line below.
@@ -159,7 +160,7 @@ export default async function Hero({ locale }: { locale: string }) {
           row lives in Header.tsx, hidden the same way, headline, subline, 3-field SearchBar) is
           the "old hero" the task named. Mobile now renders HomeSearchPill below instead, matching
           the category-page chrome; desktop is untouched. */}
-      <div className="max-md:hidden relative z-[1] mx-auto flex w-full max-w-[1280px] flex-col justify-center px-4 pt-10 pb-2 md:px-8 md:pt-14 md:pb-16">
+      <div className="max-md:hidden relative z-[1] mx-auto flex w-full max-w-[1280px] flex-col justify-center px-4 pt-10 pb-2 md:px-8 md:pt-14">
         <div className="w-full">
           {displayName && (
             // V2-D70 (2026-05-18): greeting weight bumped 500 medium → still 500
@@ -278,7 +279,7 @@ function _DeprecatedSearchBar() {
     >
       {/* Service — active by default to telegraph affordance */}
       <SearchRow
-        icon={<Search size={18} strokeWidth={1.9} />}
+        icon={<NavSearchIcon size={18} strokeWidth={1.8} />}
         label="Service suchen"
         value="Service"
         isPlaceholder

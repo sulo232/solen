@@ -54,6 +54,13 @@ export type RailSalon = {
   min_price_service_en?: string | null;
   min_price_service_fr?: string | null;
   min_price_service_it?: string | null;
+  // The ONE service a card names + its price (most-booked service); card_price_varies => keep "from".
+  card_price?: number | null;
+  card_price_varies?: boolean;
+  card_service_de?: string | null;
+  card_service_en?: string | null;
+  card_service_fr?: string | null;
+  card_service_it?: string | null;
   distance_meters?: number | null;
   last_minute_discount_percent?: number | null;
   services?: {
@@ -129,8 +136,9 @@ function Rail({
               variant="availability"
               // min_price, not avg_price , an average under a "from" label advertises a
               // starting price the customer can never actually get (PBV Art. 13).
-              priceFromCHF={s.min_price ?? undefined}
-              priceFromService={nameForLocale({ de: s.min_price_service_de ?? null, en: s.min_price_service_en ?? null, fr: s.min_price_service_fr ?? null, it: s.min_price_service_it ?? null }, locale)}
+              priceFromCHF={s.card_price ?? undefined}
+              priceVaries={s.card_price_varies ?? false}
+              priceFromService={nameForLocale({ de: s.card_service_de ?? null, en: s.card_service_en ?? null, fr: s.card_service_fr ?? null, it: s.card_service_it ?? null }, locale)}
               nextSlotLabel={nextAvailableSlotLabel(s.services, locale) ?? undefined}
               address={s.address}
               city={(s.quartier ? cap(s.quartier) : undefined) || s.city}

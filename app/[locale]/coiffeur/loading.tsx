@@ -1,16 +1,19 @@
-import { Skeleton, SkeletonCard } from "@/app/[locale]/_components/primitives";
+import {
+  SkeletonChipRow,
+  SkeletonRail,
+  SkeletonSearchBand,
+} from "@/app/[locale]/_components/primitives";
 
+// Category route loading (coiffeur, barbershop, nails and spa re-export this one file so all four
+// share one anatomy). Owner 2026-10-07 ("skeleton loaders look wrong"): mirrors the live category
+// page, the search band and chip row, then card rails, instead of the old banner and bordered grid.
 export default function Loading() {
   return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      {/* Hero banner */}
-      <Skeleton className="w-full h-48 mb-6" rounded={12} />
-      {/* Salon card grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <SkeletonCard key={i} />
-        ))}
-      </div>
+    <div className="bg-white pb-16">
+      <SkeletonSearchBand />
+      <SkeletonChipRow />
+      <SkeletonRail className="md:pt-8" />
+      <SkeletonRail className="mt-6" />
     </div>
   );
 }

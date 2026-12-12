@@ -34,7 +34,7 @@ function GroupSkeleton({ rows }: { rows: number }) {
 
 export default function Loading() {
   return (
-    <div className="mx-auto max-w-[560px] px-5 pb-16">
+    <div className="mx-auto max-w-[560px] px-4 pb-16">
       {/* Header: eyebrow + 60px avatar + 28px name bar */}
       <div className="pt-[18px]">
         <Skeleton height={12} width={48} rounded={4} className="mb-3.5" />

@@ -18,7 +18,9 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { backCircleClassName } from "../primitives/BackButton";
 import { ScrollRow } from "../homepage/SectionHeader";
 import { SalonCard, type SalonCardProps } from "../homepage/SalonCard";
 import { TITLES, pick } from "./CategoryBrowseRails";
@@ -35,7 +37,7 @@ import WalkInBand from "../homepage/WalkInBand";
 // filter, or "Schweizweit" on a countrywide category route); it is wrong per-card the
 // moment two salons in the same rail sit in different cities, so each card derives its
 // own city from ITS postal_code instead of inheriting the page's.
-import { postalToCity } from "../salon/_shared";
+import { postalToCity, safeCategory } from "../salon/_shared";
 import { useLocale } from "next-intl";
 import { nameForLocale } from "@/lib/min-price-service";
 
@@ -78,6 +80,13 @@ type MobileRailSalon = {
   min_price_service_en?: string | null;
   min_price_service_fr?: string | null;
   min_price_service_it?: string | null;
+  // The ONE service a card names + its price (most-booked service); card_price_varies => keep "from".
+  card_price?: number | null;
+  card_price_varies?: boolean;
+  card_service_de?: string | null;
+  card_service_en?: string | null;
+  card_service_fr?: string | null;
+  card_service_it?: string | null;
   distance_meters?: number | null;
   services?: { slots?: string[] | null }[];
 };
@@ -92,14 +101,14 @@ function RailHeading({ title }: { title: string }) {
     <div className="mb-[14px] flex items-center justify-between gap-4">
       {/* mockup-ok: public/_mockups/home-v3/search-a.html .sa-h2 (18/600, clamp(18px,2vw,20px)),
           same H2 recipe SectionHeader's SectionTitle already locks too, not reinvented. */}
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.25] tracking-[-0.01em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {title}
       </h2>
       <span
         aria-hidden="true"
-        className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-s-bg-sunken text-s-ink"
+        className={cn(backCircleClassName("flat"), "shrink-0 text-s-ink")}
       >
-        <ArrowRight size={20} strokeWidth={2.2} aria-hidden />
+        <ChevronRight size={22} strokeWidth={2.2} aria-hidden />
       </span>
     </div>
   );
@@ -139,8 +148,9 @@ function Rail({
             category={category}
             photoUrl={s.cover_photo_url ?? undefined}
             variant="availability"
-            priceFromCHF={s.min_price ?? undefined}
-            priceFromService={nameForLocale({ de: s.min_price_service_de ?? null, en: s.min_price_service_en ?? null, fr: s.min_price_service_fr ?? null, it: s.min_price_service_it ?? null }, locale)}
+            priceFromCHF={s.card_price ?? undefined}
+            priceVaries={s.card_price_varies ?? false}
+            priceFromService={nameForLocale({ de: s.card_service_de ?? null, en: s.card_service_en ?? null, fr: s.card_service_fr ?? null, it: s.card_service_it ?? null }, locale)}
             postalCode={s.postal_code ?? undefined}
             // Per-salon city from its own postal_code (postalToCity), not the page-level
             // cityName ("4051 Schweizweit" bug: every card showed the countrywide fallback
@@ -230,7 +240,7 @@ export function CategoryMobileRails({
       {/* I6: Walk-in, second section on Barber ONLY (mockup categorySections(): "Top Barbershops,
           Walk-in, Nearby, Available this week..."). The real WalkInBand fetches its own data and
           renders null with zero walk-in salons, so this never ships an empty shell. */}
-      {category === "barbershop" && <WalkInBand />} {/* drift-ok: walk-in is genuinely barbershop-only (queue feature), same precedent as SearchTemplate.tsx:507's walk_in pill, not a styling branch */}
+      {category === "barbershop" && <div className="-mx-4 md:mx-0"><WalkInBand /></div>} {/* drift-ok: walk-in is genuinely barbershop-only (queue feature), same precedent as SearchTemplate.tsx:507's walk_in pill, not a styling branch */}
       <Rail
         title={pick(TITLES.nearby, locale)}
         salons={nearby}
@@ -246,5 +256,61 @@ export function CategoryMobileRails({
         favoriteIds={favoriteIds}
       />
     </div>
+  );
+}
+
+/**
+ * "All walk-ins" on a phone (Home > Walk-in > All walk-ins lands on /barbershop?walk_in=true).
+ * Owner 2026-10-07: tapping it "looks really weird". Measured: the page kept the "Barbershop"
+ * title with no sign the walk-in filter was on, swapped the home card for a different full-width
+ * card with a blue review count, and its loader drew a 2-column grid that never appears. Now it is
+ * the same SalonCard the home Walk-in band and Saved use, one per row like Saved, under a plain
+ * "Walk-in" title so the page says what it is.
+ */
+export function WalkInMobileList({
+  salons,
+  title,
+  category,
+  cityName,
+  favoriteIds,
+}: {
+  salons: (MobileRailSalon & { categories?: string[] | null })[];
+  title: string;
+  /** The route's category; on /search?walk_in=true there is none, so each salon's own is used. */
+  category?: SalonCardProps["category"];
+  cityName: string;
+  favoriteIds: Set<string>;
+}) {
+  const locale = useLocale();
+  return (
+    <section>
+      <h2 className="mb-[14px] font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
+        {title}
+      </h2>
+      <div className="flex flex-col gap-6">
+        {salons.map((s, i) => (
+          <SalonCard
+            key={s.id}
+            slug={s.slug}
+            salonId={s.id}
+            href={`/${locale}/salon/${s.slug}?walkin=1`}
+            name={s.name}
+            rating={s.average_rating}
+            reviewCount={s.review_count}
+            category={category ?? safeCategory(s.categories)}
+            photoUrl={s.cover_photo_url ?? undefined}
+            variant="availability"
+            priceFromCHF={s.card_price ?? undefined}
+            priceVaries={s.card_price_varies ?? false}
+            priceFromService={nameForLocale({ de: s.card_service_de ?? null, en: s.card_service_en ?? null, fr: s.card_service_fr ?? null, it: s.card_service_it ?? null }, locale)}
+            postalCode={s.postal_code ?? undefined}
+            city={s.postal_code ? postalToCity(s.postal_code) : cityName}
+            isSaved={favoriteIds.has(s.id)}
+            widthClassName="w-full"
+            priority={i === 0}
+          />
+        ))}
+      </div>
+    </section>
   );
 }

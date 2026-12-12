@@ -83,7 +83,7 @@ export default function FilterBottomSheet({
 
         {/* Header */}
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-heading text-s-ink text-lg">
+          <h2 className="font-heading text-s-ink text-[16px] font-[500] leading-[22px]">
             {pill.label}
           </h2>
           <button
@@ -104,7 +104,7 @@ export default function FilterBottomSheet({
                 key={sub.id}
                 onClick={() => toggleSub(sub)}
                 className={[
-                  'flex items-center gap-2 px-3 py-2.5 rounded-input text-sm font-body border text-left',
+                  'flex items-center gap-2 px-3 py-2.5 rounded-input text-[14px] font-[400] leading-5 font-body border text-left',
                   'transition-colors duration-150',
                   active
                     ? 'bg-s-ink text-white border-s-accent'
@@ -114,7 +114,7 @@ export default function FilterBottomSheet({
               >
                 {sub.label}
                 {sub.count != null && (
-                  <span className="ml-auto text-xs opacity-60">{sub.count}</span>
+                  <span className="ml-auto text-[14px] font-[400] leading-5 opacity-60">{sub.count}</span>
                 )}
               </button>
             );
@@ -127,13 +127,13 @@ export default function FilterBottomSheet({
             onClick={() =>
               onFilterChange(activeFilters.filter((f) => f.pillId !== pill.id))
             }
-            className="flex-1 py-2.5 rounded-pill border border-s-border text-sm font-heading text-s-ink-2 hover:text-s-ink"
+            className="flex-1 py-2.5 rounded-pill border border-s-border text-[14px] font-[400] leading-5 font-heading text-s-ink-2 hover:text-s-ink"
           >
             {t('reset')}
           </button>
           <button
             onClick={onClose}
-            className="flex-1 py-2.5 rounded-pill bg-s-ink text-white text-sm font-heading shadow-elevation-2 hover:brightness-[1.06]"
+            className="flex-1 py-2.5 rounded-pill bg-s-ink text-white text-[15px] font-[600] font-heading shadow-elevation-2 hover:brightness-[1.06]"
           >
             {t('apply')}
           </button>

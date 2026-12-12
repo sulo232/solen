@@ -70,11 +70,11 @@ const ESCALATE_REASONS: ReasonCode[] = [
 
 /** Primary blue commit (mockup CTA "An Solen eskalieren"). */
 const ctaAccent =
-  "flex h-[50px] w-full items-center justify-center gap-2 rounded-[13px] bg-s-accent font-heading text-[15px] font-semibold text-white transition-transform duration-100 ease-snap active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-s-bg-sunken disabled:text-s-ink-disabled disabled:active:scale-100";
+  "flex h-[50px] w-full items-center justify-center gap-2 rounded-[13px] bg-s-accent font-heading text-[15px] font-[600] text-white transition-transform duration-100 ease-snap active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-s-bg-sunken disabled:text-s-ink-disabled disabled:active:scale-100";
 const secondaryBtn =
-  "flex h-[48px] w-full items-center justify-center gap-2 rounded-[13px] border border-s-border bg-white font-heading text-[15px] font-medium text-s-ink transition-colors duration-150 ease-snap hover:bg-s-bg-sunken";
+  "flex h-[48px] w-full items-center justify-center gap-2 rounded-[13px] border border-s-border bg-white font-heading text-[14px] font-[500] leading-5 text-s-ink transition-colors duration-150 ease-snap hover:bg-s-bg-sunken";
 const ghostBtn =
-  "flex h-[42px] w-full items-center justify-center gap-2 rounded-[13px] font-body text-[13.5px] font-medium text-s-ink-2 transition-colors duration-150 ease-snap hover:text-s-ink";
+  "flex h-[42px] w-full items-center justify-center gap-2 rounded-[13px] font-body text-[14px] font-[500] leading-5 text-s-ink-2 transition-colors duration-150 ease-snap hover:text-s-ink";
 
 export default function RefundCaseView({
   bookingId,
@@ -193,10 +193,10 @@ export default function RefundCaseView({
           <div className="mb-5 flex h-[68px] w-[68px] items-center justify-center rounded-pill bg-s-warning-bg text-s-warning-text">
             <CircleAlert size={30} strokeWidth={2} aria-hidden />
           </div>
-          <h2 className="font-heading text-[20px] font-semibold tracking-[-0.018em]">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">
             {t("notFoundTitle")}
           </h2>
-          <p className="mt-2.5 max-w-[280px] text-[13px] leading-[1.55] text-s-ink-2">
+          <p className="mt-2.5 max-w-[280px] text-[14px] font-[400] leading-5 text-s-ink-2">
             {t("notFoundBody")}
           </p>
           {isGuest && (
@@ -238,7 +238,7 @@ export default function RefundCaseView({
 
           {/* TIMELINE — desktop left column */}
           <section className="mt-[18px] md:order-1 md:col-start-1 md:row-span-4 md:row-start-1 md:mt-0">
-            <div className="mb-3 font-heading text-[14px] font-semibold tracking-[-0.01em] text-s-ink">
+            <div className="mb-3 font-heading text-[14px] font-[600] leading-5 text-s-ink">
               {t("statusTimeline")}
             </div>
             <Timeline t={t} locale={locale} c={c} booking={booking} events={events} meta={meta} />
@@ -291,7 +291,7 @@ function Frame({
             via BackButton elsewhere; this hand-drawn Link had drifted from it (rounded-pill,
             no shadow). Composing the registered primitive per FLOORS LAW 9. */}
         <BackButton href={backHref} label={t("back")} variant="flat" className="flex-shrink-0" />
-        <div className="font-heading text-[16px] font-semibold tracking-[-0.01em]">
+        <div className="font-heading text-[16px] font-[500] leading-[22px]">
           {isGuest ? t("caseTitleGuest") : t("caseTitle")}
         </div>
       </header>
@@ -299,7 +299,7 @@ function Frame({
       {isGuest && (
         <div className="flex items-center gap-2 border-b border-s-border bg-s-accent-pale px-4 py-[9px]">
           <ShieldCheck size={15} strokeWidth={1.9} className="flex-shrink-0 text-s-accent" aria-hidden />
-          <span className="text-[12px] leading-[1.35] text-s-ink">{t("guestBanner")}</span>
+          <span className="text-[14px] font-[400] leading-5 text-s-ink">{t("guestBanner")}</span>
         </div>
       )}
 
@@ -376,16 +376,16 @@ function StatusHero({
           <Clock size={28} strokeWidth={2.2} className="text-s-accent" aria-hidden />
         )}
       </div>
-      <h1 className="font-heading text-[21px] font-semibold leading-[1.12] tracking-[-0.02em] text-s-ink">
+      <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
         {t(meta.titleKey)}
       </h1>
-      <p className="mx-auto mt-[5px] max-w-[320px] px-2 text-[13.5px] leading-[1.45] text-s-ink-2">
+      <p className="mx-auto mt-[5px] max-w-[320px] px-2 text-[14px] font-[400] leading-5 text-s-ink-2">
         {t(meta.ledeKey, { salon: booking?.salon_name ?? "" })}
       </p>
       {booking?.salon_name && (
         <div className="mt-3 inline-flex items-center gap-2 rounded-pill border border-s-border bg-white py-1 pl-1 pr-3">
           <SalonAvatar name={booking.salon_name} photo={salonPhoto(booking)} />
-          <span className="font-heading text-[13px] font-medium tracking-[-0.01em] text-s-ink">
+          <span className="font-heading text-[14px] font-[500] leading-5 text-s-ink">
             {booking.salon_name}
           </span>
         </div>
@@ -422,7 +422,7 @@ function SalonAvatar({ name, photo }: { name: string; photo: string | null }) {
     );
   }
   return (
-    <span className="flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-pill bg-s-bg-sunken font-heading text-[12px] font-semibold text-s-ink-2">
+    <span className="flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-pill bg-s-bg-sunken font-heading text-[13px] font-[600] leading-[18px] text-s-ink-2">
       {salonInitials(name)}
     </span>
   );
@@ -446,18 +446,18 @@ function AmountChips({
   return (
     <div className="mt-[18px] grid grid-cols-2 gap-3">
       <div className="rounded-[12px] border border-s-border bg-white px-3.5 py-3">
-        <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-s-ink-2">
+        <div className="text-[13px] font-[600] leading-[18px] text-s-ink-2">
           {t("rowPaid")}
         </div>
-        <div className="mt-[3px] font-heading text-[17px] font-semibold tabular-nums tracking-[-0.01em] text-s-ink">
+        <div className="mt-[3px] font-heading text-[16px] font-[500] leading-[22px] tabular-nums text-s-ink">
           {fmtMoney(booking.paid_amount, locale)}
         </div>
       </div>
       <div className="rounded-[12px] border border-s-border bg-white px-3.5 py-3">
-        <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-s-ink-2">
+        <div className="text-[13px] font-[600] leading-[18px] text-s-ink-2">
           {t("rowRequested")}
         </div>
-        <div className={`mt-[3px] font-heading text-[17px] font-semibold tabular-nums tracking-[-0.01em] ${caseAmountColor(c.status)}`}>
+        <div className={`mt-[3px] font-heading text-[16px] font-[500] leading-[22px] tabular-nums ${caseAmountColor(c.status)}`}>
           {fmtMoney(requested, locale)}
         </div>
       </div>
@@ -470,10 +470,10 @@ function AmountChips({
 function ResponseBlock({ label, body }: { label: string; body: string }) {
   return (
     <div className="mt-[18px] rounded-[12px] border border-s-border bg-white px-3.5 py-3.5">
-      <div className="mb-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-s-ink-2">
+      <div className="mb-1 text-[13px] font-[600] leading-[18px] text-s-ink-2">
         {label}
       </div>
-      <div className="text-[13.5px] leading-[1.45] text-s-ink/80">{body}</div>
+      <div className="text-[14px] font-[400] leading-5 text-s-ink/80">{body}</div>
     </div>
   );
 }
@@ -545,19 +545,19 @@ function Timeline({
             <div className="flex items-baseline justify-between gap-2.5">
               <div
                 className={cn(
-                  "text-[14px] leading-[1.3]",
+                  "text-[14px] font-[400] leading-5",
                   n.state === "pending" ? "font-medium text-s-ink-2" : "font-medium text-s-ink",
                 )}
               >
                 {n.title}
               </div>
             </div>
-            {n.time && <div className="mt-[2px] text-[12px] text-s-ink-2">{n.time}</div>}
-            {n.meta && <div className="mt-[2px] text-[12px] leading-[1.4] text-s-ink-2">{n.meta}</div>}
+            {n.time && <div className="mt-[2px] text-[14px] font-[400] leading-5 text-s-ink-2">{n.time}</div>}
+            {n.meta && <div className="mt-[2px] text-[14px] font-[400] leading-5 text-s-ink-2">{n.meta}</div>}
             {n.note && (
               <div
                 className={cn(
-                  "mt-2 rounded-[10px] px-[11px] py-[9px] text-[12.5px] leading-[1.45] text-s-ink",
+                  "mt-2 rounded-[10px] px-[11px] py-[9px] text-[14px] font-[400] leading-5 text-s-ink",
                   n.note.tone === "reject"
                     ? "bg-s-error-bg"
                     : n.note.tone === "good"
@@ -567,7 +567,7 @@ function Timeline({
               >
                 <span
                   className={cn(
-                    "mb-[3px] block text-[12px] font-semibold uppercase tracking-[0.05em]",
+                    "mb-[3px] block text-[13px] font-[600] leading-[18px]",
                     n.note.tone === "reject"
                       ? "text-s-error"
                       : n.note.tone === "good"
@@ -757,10 +757,10 @@ function ActionZone({
       <div className="mx-auto w-full max-w-[460px] px-4 pb-8 md:max-w-[1120px] md:px-8">
         <div className="flex items-start gap-2.5 rounded-[12px] bg-s-accent-pale px-3 py-[11px]">
           <ShieldCheck size={16} strokeWidth={1.9} className="mt-[1px] flex-shrink-0 text-s-accent" aria-hidden />
-          <p className="text-[12px] leading-[1.45] text-s-ink">{t("escFormSla")}</p>
+          <p className="text-[14px] font-[400] leading-5 text-s-ink">{t("escFormSla")}</p>
         </div>
 
-        <div className="mt-3.5 font-heading text-[13px] font-semibold text-s-ink">
+        <div className="mt-3.5 font-heading text-[13px] font-[600] leading-[18px] text-s-ink">
           {t("escFormReasonLabel")}
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
@@ -773,7 +773,7 @@ function ActionZone({
                 onClick={() => setEscReason(r)}
                 aria-pressed={sel}
                 className={cn(
-                  "rounded-pill border px-[13px] py-2 text-[12.5px] transition-colors",
+                  "rounded-pill border px-[13px] py-2 text-[14px] font-[400] leading-5 transition-colors",
                   sel ? "border-s-ink bg-s-ink text-white" : "border-s-border bg-white text-s-ink",
                 )}
               >
@@ -783,7 +783,7 @@ function ActionZone({
           })}
         </div>
 
-        <div className="mt-3.5 font-heading text-[13px] font-semibold text-s-ink">
+        <div className="mt-3.5 font-heading text-[13px] font-[600] leading-[18px] text-s-ink">
           {t("escFormNoteLabel")}
         </div>
         <textarea
@@ -791,21 +791,21 @@ function ActionZone({
           value={escNote}
           onChange={(e) => setEscNote(e.target.value.slice(0, ESC_NOTE_MAX))}
           placeholder={t("escFormNotePlaceholder")}
-          className="mt-2 w-full resize-none p-3 font-body text-[13.5px] text-s-ink placeholder:text-s-ink-2" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+          className="mt-2 w-full resize-none p-3 font-body text-[14px] font-[400] leading-5 text-s-ink placeholder:text-s-ink-2" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
         />
-        <div className="mt-[-2px] text-right text-[12px] text-s-ink-2">
+        <div className="mt-[-2px] text-right text-[14px] font-[400] leading-5 text-s-ink-2">
           {t("charCount", { count: escNote.length, max: ESC_NOTE_MAX })}
         </div>
 
-        <div className="mt-2 font-heading text-[13px] font-semibold text-s-ink">
+        <div className="mt-2 font-heading text-[13px] font-[600] leading-[18px] text-s-ink">
           {t("escFormEvidenceLabel")}
         </div>
-        <p className="mt-2 rounded-[12px] bg-s-bg-sunken px-3 py-2.5 text-[12px] leading-[1.4] text-s-ink-2">
+        <p className="mt-2 rounded-[12px] bg-s-bg-sunken px-3 py-2.5 text-[14px] font-[400] leading-5 text-s-ink-2">
           {t("escFormEvidenceNote")}
         </p>
 
         {actionError && (
-          <p role="alert" className="mt-3 flex items-center gap-1.5 text-[12px] font-medium text-s-error">
+          <p role="alert" className="mt-3 flex items-center gap-1.5 text-[14px] font-[500] leading-5 text-s-error">
             <CircleAlert size={14} strokeWidth={1.6} aria-hidden />
             {actionError}
           </p>
@@ -825,7 +825,7 @@ function ActionZone({
           <button type="button" onClick={() => setEscalating(false)} className={ghostBtn}>
             {t("back")}
           </button>
-          <p className="text-center text-[12px] leading-[1.5] text-s-ink-2">{t("escSubmitConfirm")}</p>
+          <p className="text-center text-[14px] font-[400] leading-5 text-s-ink-2">{t("escSubmitConfirm")}</p>
         </div>
       </div>
     );
@@ -883,7 +883,7 @@ function ActionInner({
           <Link href={`/${locale}/help`} className={secondaryBtn}>
             {t("contactSupport")}
           </Link>
-          <p className="mt-2 text-center text-[12px] leading-[1.5] text-s-ink-2">{t("footClosedNoAction")}</p>
+          <p className="mt-2 text-center text-[14px] font-[400] leading-5 text-s-ink-2">{t("footClosedNoAction")}</p>
         </>
       );
     }
@@ -893,7 +893,7 @@ function ActionInner({
         <button type="button" onClick={() => setEscalating(true)} className={ctaAccent}>
           {t("escalateToSolen")}
         </button>
-        <p className="mt-2 text-center text-[12px] leading-[1.5] text-s-ink-2">
+        <p className="mt-2 text-center text-[14px] font-[400] leading-5 text-s-ink-2">
           {t("escWindowOpen", { days: daysLeft })} {t("escFree")}
         </p>
       </>
@@ -906,7 +906,7 @@ function ActionInner({
       <>
         <ShieldNote text={t("footEmailUpdate")} />
         {c.salon_responds_by && (
-          <p className="mb-3 text-center text-[12px] leading-[1.5] text-s-ink-2"> {/* mockup-ok: restores the already-shipped escWindowOpen caption pattern, RefundCaseView.tsx:868, byte-identical classes, same role (small print under the CTA) */}
+          <p className="mb-3 text-center text-[14px] font-[400] leading-5 text-s-ink-2"> {/* mockup-ok: restores the already-shipped escWindowOpen caption pattern, RefundCaseView.tsx:868, byte-identical classes, same role (small print under the CTA) */}
             {c.salon_response_overdue
               ? t("respondsByOverdue", { date: fmtDate(c.salon_responds_by, locale) })
               : t("respondsBy", { date: fmtDate(c.salon_responds_by, locale) })}
@@ -952,7 +952,7 @@ function ActionInner({
             {t("viewBookingReceipt")}
           </Link>
         )}
-        <p className="mt-1 text-center text-[12px] leading-[1.5] text-s-ink-2">{t("footClosedNoAction")}</p>
+        <p className="mt-1 text-center text-[14px] font-[400] leading-5 text-s-ink-2">{t("footClosedNoAction")}</p>
       </>
     );
   }
@@ -967,7 +967,7 @@ function ActionInner({
         <Link href={`/${locale}/help`} className={secondaryBtn}>
           {t("contactSupport")}
         </Link>
-        <p className="mt-2 text-center text-[12px] text-s-ink-2">{t("footClosedNoAction")}</p>
+        <p className="mt-2 text-center text-[14px] font-[400] leading-5 text-s-ink-2">{t("footClosedNoAction")}</p>
       </>
     );
   }
@@ -981,7 +981,7 @@ function ActionInner({
           {t("viewBookingReceipt")}
         </Link>
       )}
-      <p className="mt-2 text-center text-[12px] text-s-ink-2">{t("footClosedNoAction")}</p>
+      <p className="mt-2 text-center text-[14px] font-[400] leading-5 text-s-ink-2">{t("footClosedNoAction")}</p>
     </>
   );
 }
@@ -989,7 +989,7 @@ function ActionInner({
 /** Shield info note above the sticky CTA (mockup .note). */
 function ShieldNote({ text }: { text: string }) {
   return (
-    <div className="mb-3 flex gap-2 text-[12px] leading-[1.4] text-s-ink-2">
+    <div className="mb-3 flex gap-2 text-[14px] font-[400] leading-5 text-s-ink-2">
       <ShieldCheck size={15} strokeWidth={1.9} className="mt-[1px] flex-shrink-0 text-s-ink-2" aria-hidden />
       <span>{text}</span>
     </div>

@@ -43,9 +43,8 @@ export async function handleSalonVoucherPaid(pi: any): Promise<boolean> {
       return true;
     }
 
-    // Idempotent finalize: set remaining_amount = face amount (CHF) if still unset. The
-    // client-side confirm POST (vouchers/page.tsx, non-3DS path) may have set it FIRST —
-    // that's fine, this simply no-ops then.
+    // Idempotent finalize: set remaining_amount = face amount (CHF) if still unset. This
+    // handler is the only finalizer; POST /api/vouchers/confirm only reports the state.
     //
     // The recipient email below is deliberately NOT gated on whether this write flipped.
     // The outer processed_webhook_events claim (route.ts) already guarantees this handler

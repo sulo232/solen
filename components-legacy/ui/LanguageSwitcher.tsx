@@ -69,7 +69,7 @@ export default function LanguageSwitcher({ locale, variant = "header" }: { local
           type="button"
           onClick={() => setOpen(true)}
           aria-label={tSD("selectLanguage")}
-          className="flex items-center gap-1.5 text-[14px] font-medium text-s-ink-2 transition-colors hover:text-s-ink"
+          className="flex items-center gap-1.5 text-[14px] font-[500] leading-5 text-s-ink-2 transition-colors hover:text-s-ink"
         >
           <Globe size={16} strokeWidth={1.9} className="text-s-ink-2" aria-hidden />
           <span>{LOCALE_FULL[locale]?.name ?? "Deutsch"}</span>
@@ -77,7 +77,7 @@ export default function LanguageSwitcher({ locale, variant = "header" }: { local
         </button>
         <Sheet isOpen={open} onOpenChange={setOpen} height="auto" aria-label={tSD("selectLanguage")}>
           <div className="px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1">
-            <h2 className="font-heading text-[20px] font-bold tracking-[-0.01em] text-s-ink">{tSD("selectLanguage")}</h2>
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{tSD("selectLanguage")}</h2>
             <div className="mt-2">
               {Object.entries(LOCALE_FULL).map(([key, v]) => (
                 <button
@@ -87,8 +87,8 @@ export default function LanguageSwitcher({ locale, variant = "header" }: { local
                   aria-current={key === locale ? "true" : undefined}
                   className="flex w-full items-center justify-between border-b border-s-border py-4 text-left last:border-b-0"
                 >
-                  <span className="flex items-center gap-3 text-[16px] text-s-ink">
-                    <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-s-bg-sunken font-heading text-[11.5px] font-semibold text-s-ink">
+                  <span className="flex items-center gap-3 text-[16px] font-[400] text-s-ink">
+                    <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-s-bg-sunken font-heading text-[13px] font-[600] leading-[18px] text-s-ink">
                       {v.code}
                     </span>
                     {v.name}
@@ -114,17 +114,17 @@ export default function LanguageSwitcher({ locale, variant = "header" }: { local
             <button
               onClick={() => switchLocale(loc)}
               aria-current={locale === loc ? "true" : undefined}
-              className={`text-xs font-heading tracking-wide transition-colors duration-150 ${
-                locale === loc
-                  ? "text-white"
-                  : "text-white/50 hover:text-white/90"
-              }`}
+              className={`text-[14px] font-[400] leading-5 font-heading transition-colors duration-150 ${
+ locale === loc
+ ? "text-white"
+ : "text-white/50 hover:text-white/90"
+ }`}
               aria-label={`Switch language to ${label}`}
             >
               {label}
             </button>
             {idx < LOCALE_ENTRIES.length - 1 && (
-              <span aria-hidden="true" className="text-white/20 mx-1.5 select-none text-xs">|</span>
+              <span aria-hidden="true" className="text-white/20 mx-1.5 select-none text-[14px] font-[400] leading-5">|</span>
             )}
           </span>
         ))}
@@ -136,7 +136,7 @@ export default function LanguageSwitcher({ locale, variant = "header" }: { local
     <div ref={ref} className="relative">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-0.5 px-2 py-1.5 min-h-10 rounded-pill text-[13px] font-medium text-s-ink-2 hover:text-s-ink transition-colors"
+        className="flex items-center gap-0.5 px-2 py-1.5 min-h-10 rounded-pill text-[14px] font-[500] leading-5 text-s-ink-2 hover:text-s-ink transition-colors"
         aria-label={tSD("selectLanguage")}
         aria-expanded={open}
       >
@@ -155,11 +155,11 @@ export default function LanguageSwitcher({ locale, variant = "header" }: { local
                 switchLocale(key);
               }}
               aria-current={key === locale ? "true" : undefined}
-              className={`w-full text-left px-3 py-2 text-sm flex items-center gap-2 transition-colors ${
-                key === locale
-                  ? "text-s-accent font-medium bg-s-ink/5"
-                  : "text-s-ink/70 hover:bg-s-bg-sunken"
-              }`}
+              className={`w-full text-left px-3 py-2 text-[14px] font-[500] leading-5 flex items-center gap-2 transition-colors ${
+ key === locale
+ ? "text-s-accent bg-s-ink/5"
+ : "text-s-ink/70 hover:bg-s-bg-sunken"
+ }`}
             >
               <span>{label}</span>
             </button>

@@ -17,6 +17,8 @@ import { SALON_PUBLIC_COLS } from "@/lib/salons/public-columns";
 import { ANON_CACHE_HEADERS } from "@/lib/salons/cache-headers";
 import type { Database, Json } from "@/lib/database.types";
 import { minPriceService, MIN_PRICE_SERVICE_COLUMNS, type PricedServiceRow } from "@/lib/min-price-service";
+import { resolveCardServices } from "@/lib/card-service-price";
+import { zurichCalendarRange, zurichWallClockToUtc, zurichYmd } from "@/lib/time/zurich";
 
 // ANON_CACHE_HEADERS moved to lib/salons/cache-headers.ts (2026-07-16): Next's
 // route-module type contract only allows HTTP method exports + a fixed config-export
@@ -248,7 +250,15 @@ export async function GET(request: NextRequest) {
     // (instant_bookable + date) go through salons_with_slot_in_hours over the full
     // 0..24 hour range, which returns DISTINCT salon_ids server-side (no ~17k-row
     // JS pull, no PostgREST row-cap truncation).
-    const validDate = !!date && /^\d{4}-\d{2}-\d{2}$/.test(date);
+    // The chosen day is the Zurich civil day. salons_with_slot_in_hours takes an INCLUSIVE
+    // p_to and next_available_dates a strict p_after, so both get the last ms before the next
+    // Zurich midnight (slots start on whole minutes).
+    const dayRange = date ? zurichCalendarRange(date, date) : null;
+    const dayFrom = dayRange?.start ?? "";
+    const dayLast = dayRange ? new Date(Date.parse(dayRange.end) - 1).toISOString() : "";
+    const validDate = !!dayRange;
+    // A YYYY-MM-DD that is not a real day (2026-02-30) matched nothing before; keep that.
+    if (date && !dayRange && /^\d{4}-\d{2}-\d{2}$/.test(date)) return emptyResult();
     const dateNarrows = validDate && !(period && PERIOD_HOURS[period]);
 
     // City resolution (slug/name lookup) as one concurrent task, running in parallel
@@ -314,9 +324,9 @@ export async function GET(request: NextRequest) {
     let periodTask: ReturnType<typeof supabase.rpc<"salons_with_slot_in_hours">> | null = null;
     if (period && PERIOD_HOURS[period]) {
       const [startH, endH] = PERIOD_HOURS[period];
-      const lo = validDate ? `${date}T00:00:00` : new Date().toISOString();
+      const lo = validDate ? dayFrom : new Date().toISOString();
       const hi = validDate
-        ? `${date}T23:59:59`
+        ? dayLast
         : new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
       periodTask = supabase.rpc("salons_with_slot_in_hours", {
         p_start_hour: startH,
@@ -349,8 +359,8 @@ export async function GET(request: NextRequest) {
       dateTask = supabase.rpc("salons_with_slot_in_hours", {
         p_start_hour: 0,
         p_end_hour: 24,
-        p_from: `${date}T00:00:00`,
-        p_to: `${date}T23:59:59`,
+        p_from: dayFrom,
+        p_to: dayLast,
       });
     }
 
@@ -582,7 +592,7 @@ export async function GET(request: NextRequest) {
     let availableIds: Set<string> | null = null;
     let nextDates: Record<string, string> = {};
 
-    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    if (validDate) {
       // Find salon IDs with available slots on the given date. DISTINCT salon_ids
       // via the hour-window RPC (0..24 = whole day) instead of pulling every slot
       // row for the day just to dedupe in JS. Reuse the date pre-query result when
@@ -594,8 +604,8 @@ export async function GET(request: NextRequest) {
         const { data: dayAvail, error: dayErr } = await supabase.rpc("salons_with_slot_in_hours", {
           p_start_hour: 0,
           p_end_hour: 24,
-          p_from: `${date}T00:00:00`,
-          p_to: `${date}T23:59:59`,
+          p_from: dayFrom,
+          p_to: dayLast,
         });
         if (dayErr) console.error("[api/salons GET] date availability RPC failed:", dayErr.message);
         availSlots = (dayAvail as Array<{ salon_id: string }>) ?? [];
@@ -620,7 +630,7 @@ export async function GET(request: NextRequest) {
         // wrong "next available" day for evening slots near midnight.
         const { data: nextRows, error: nextErr } = await supabase.rpc("next_available_dates", {
           p_salon_ids: unavailableIds,
-          p_after: `${date}T23:59:59`,
+          p_after: dayLast,
         });
         if (nextErr) {
           console.error("[api/salons GET] next_available_dates RPC failed:", nextErr.message);
@@ -687,6 +697,15 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // The ONE service each card names (most-booked, see lib/min-price-service.ts pickCardService),
+    // resolved in bulk for this page. min_price / min_price_service_* below stay the cheapest
+    // service (map pills, mobile app); the card_* fields are what a salon card renders.
+    const cardRowsBySalon = new Map<string, PricedServiceRow[]>();
+    for (const salon of data ?? []) {
+      cardRowsBySalon.set(salon.id as string, ((salon.services as PricedServiceRow[] | null) ?? []));
+    }
+    const cardBySalon = await resolveCardServices(cardRowsBySalon);
+
     // Compute avg_price from joined services. When ?with_slots=1, attach the top
     // services (each with its .slots) for the booking card.
     const items = (data ?? []).map((salon: Record<string, unknown>) => {
@@ -721,6 +740,7 @@ export async function GET(request: NextRequest) {
       const { services: _services, staff_members: _staff, ...rest } = salon;
 
       const salonId = salon.id as string;
+      const card = cardBySalon.get(salonId);
 
       return {
         ...rest,
@@ -730,6 +750,13 @@ export async function GET(request: NextRequest) {
         min_price_service_en,
         min_price_service_fr,
         min_price_service_it,
+        // Card service + its price; price_varies true => keep "from" wording (Art. 13 PBV).
+        card_price: card?.price ?? null,
+        card_price_varies: card?.varies ?? false,
+        card_service_de: card?.names.de ?? null,
+        card_service_en: card?.names.en ?? null,
+        card_service_fr: card?.names.fr ?? null,
+        card_service_it: card?.names.it ?? null,
         ...(withSlots ? { staff_specialties } : {}),
         distance_meters: distanceMap ? distanceMap[salonId] : undefined,
         ...(withSlots ? { services: topServicesBySalon[salonId] ?? [] } : {}),
@@ -925,22 +952,25 @@ export async function POST(request: NextRequest) {
     // field, not a phantom column; same fix as app/api/admin/seed-test-salons/route.ts).
     if (availability_template && primaryServiceId) {
       const slots: Database["public"]["Tables"]["availability_slots"]["Insert"][] = [];
-      const now = new Date();
+      // Days are Zurich civil dates and template times Zurich wall-clock (same as
+      // /api/slots/bulk and the generate-slots cron); naive strings landed 1-2h late as UTC.
+      const [ty, tm, td] = zurichYmd(new Date()).split("-").map(Number);
 
       for (let dayOffset = 0; dayOffset < 14; dayOffset++) {
-        const date = new Date(now);
-        date.setDate(date.getDate() + dayOffset);
-        const dayIdx = date.getDay(); // 0=Sun
+        const date = new Date(Date.UTC(ty, tm - 1, td + dayOffset));
+        const dayIdx = date.getUTCDay(); // 0=Sun
         const dayKey = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"][dayIdx];
 
         const rawTmpl = availability_template[dayKey];
         if (!rawTmpl) continue;
         const tmpl = rawTmpl as { start: string; end: string; breaks?: { start: string; end: string }[] };
 
-        const dateStr = date.toISOString().split("T")[0];
+        const dateStr = date.toISOString().slice(0, 10);
         const startMin = timeToMinutes(tmpl.start);
         const endMin = timeToMinutes(tmpl.end);
         const breaks: { start: string; end: string }[] = tmpl.breaks || [];
+        // The template is unvalidated text; skip a day outside 00:00-24:00 instead of throwing after the salon exists.
+        if (!(startMin >= 0 && endMin <= 1440)) continue;
 
         // Generate 30-min slots, skipping breaks
         for (let m = startMin; m < endMin; m += 30) {
@@ -958,8 +988,8 @@ export async function POST(request: NextRequest) {
           slots.push({
             salon_id: salonId,
             service_id: primaryServiceId,
-            starts_at: `${dateStr}T${minutesToTime(m)}:00`,
-            ends_at: `${dateStr}T${minutesToTime(slotEnd)}:00`,
+            starts_at: zurichWallClockToUtc(dateStr, Math.floor(m / 60), m % 60).toISOString(),
+            ends_at: zurichWallClockToUtc(dateStr, Math.floor(slotEnd / 60), slotEnd % 60).toISOString(),
             status: "available",
           });
         }
@@ -968,7 +998,8 @@ export async function POST(request: NextRequest) {
       if (slots.length > 0) {
         // Insert in batches of 100
         for (let i = 0; i < slots.length; i += 100) {
-          await admin.from("availability_slots").insert(slots.slice(i, i + 100));
+          const { error: slotErr } = await admin.from("availability_slots").insert(slots.slice(i, i + 100));
+          if (slotErr) console.error("[api/salons POST] onboarding slot insert failed:", slotErr.message);
         }
       }
     }
@@ -1018,10 +1049,4 @@ export async function POST(request: NextRequest) {
 function timeToMinutes(t: string): number {
   const [h, m] = t.split(":").map(Number);
   return h * 60 + m;
-}
-
-function minutesToTime(mins: number): string {
-  const h = Math.floor(mins / 60).toString().padStart(2, "0");
-  const m = (mins % 60).toString().padStart(2, "0");
-  return `${h}:${m}`;
 }

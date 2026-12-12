@@ -65,9 +65,9 @@ export default function RecentlyViewedClient() {
           back arrow (V3-D461); a second back here would duplicate it. */}
       <header className="sticky top-0 z-40 border-b border-s-border bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-2xl flex-col px-4 py-3.5">
-          <h1 className="truncate font-heading text-[20px] font-bold tracking-[-0.01em] text-s-ink">{t("title")}</h1>
+          <h1 className="truncate font-heading text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{t("title")}</h1>
           {!loading && list.length > 0 && (
-            <p className="text-[13px] text-s-ink-2">{t("count", { count: list.length })}</p>
+            <p className="text-[14px] leading-5 text-s-ink-2">{t("count", { count: list.length })}</p>
           )}
         </div>
       </header>
@@ -77,13 +77,13 @@ export default function RecentlyViewedClient() {
           <div className="flex justify-center py-16"><Spinner /></div>
         ) : list.length === 0 ? (
           // Empty state — sunken clock disc + ink CTA (mockup)
-          <div className="flex flex-col items-center px-8 pb-14 pt-16 text-center">
+          <div className="flex flex-col items-center px-4 pb-14 pt-16 text-center">
             <Clock size={56} strokeWidth={1.25} className="mb-6 text-s-ink" aria-hidden />
-            <h2 className="font-heading text-[22px] font-bold tracking-[-0.02em] text-s-ink">{t("emptyTitle")}</h2>
-            <p className="mt-2 max-w-[260px] text-[14px] leading-relaxed text-s-ink-2">{t("emptyBody")}</p>
+            <h2 className="font-heading text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{t("emptyTitle")}</h2>
+            <p className="mt-2 max-w-[260px] text-[14px] leading-5 text-s-ink-2">{t("emptyBody")}</p>
             <Link
               href={`/${locale}/search`}
-              className="mt-6 rounded-btn bg-s-ink px-6 py-3 font-heading text-[14px] font-semibold text-white transition-transform active:scale-[0.98]"
+              className="mt-6 rounded-btn bg-s-ink px-6 py-3 font-heading text-[15px] font-[600] text-white transition-transform active:scale-[0.98]"
             >
               {t("emptyCta")}
             </Link>
@@ -97,18 +97,18 @@ export default function RecentlyViewedClient() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={s.cover_photo_url} alt="" className="h-14 w-14 shrink-0 rounded-[14px] object-cover" />
                   ) : (
-                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[14px] bg-s-bg-sunken font-heading text-lg font-semibold text-s-ink">
+                    <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[14px] bg-s-bg-sunken font-heading text-[16px] font-medium leading-[22px] text-s-ink">
                       {s.name.charAt(0)}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-heading text-[16px] font-semibold tracking-[-0.01em] text-s-ink">{s.name}</div>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
+                    <div className="truncate font-heading text-[14px] font-[500] leading-5 text-s-ink">{s.name}</div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px] leading-5">
                       {s.average_rating != null && s.average_rating > 0 &&
                         s.review_count != null && s.review_count > 0 && (
                         <span className="flex items-center gap-1">
                           <Star size={13} className="fill-s-star text-s-star" aria-hidden />
-                          <span className="font-semibold tabular-nums text-s-ink">{s.average_rating.toFixed(1)}</span>
+                          <span className="font-[500] tabular-nums text-s-ink">{s.average_rating.toFixed(1)}</span>
                           <span className="tabular-nums text-s-accent">({s.review_count})</span>
                         </span>
                       )}

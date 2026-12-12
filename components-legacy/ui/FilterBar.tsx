@@ -92,7 +92,7 @@ export default function FilterBar({
               onClick={() => handlePillClick(pill)}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handlePillClick(pill); } }}
               className={[
-                'snap-start flex items-center gap-1.5 px-3.5 py-1.5 rounded-pill text-[12px] font-heading whitespace-nowrap shrink-0 cursor-pointer',
+                'snap-start flex items-center gap-1.5 px-3.5 py-1.5 rounded-pill text-[13px] font-[600] leading-[18px] font-heading whitespace-nowrap shrink-0 cursor-pointer',
                 'transition-[colors,transform] duration-150 active:scale-[0.97]',
                 motionClass,
                 hoverLift,
@@ -120,7 +120,7 @@ export default function FilterBar({
           <button
             onClick={() => setDrawerOpen(true)}
             className={[
-              'hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-pill text-[12px] font-heading whitespace-nowrap shrink-0',
+              'hidden md:flex items-center gap-1.5 px-3.5 py-1.5 rounded-pill text-[13px] font-[600] leading-[18px] font-heading whitespace-nowrap shrink-0',
               'border border-s-border bg-white/70',
               motionClass,
               hoverLift,
@@ -143,7 +143,7 @@ export default function FilterBar({
               value={activeSortFilter?.subId ?? ''}
               onChange={(e) => handleSortChange(e.target.value)}
               aria-label={sortPill.label}
-              className="text-[13px] font-body font-medium text-s-ink-2 px-3 py-1.5 cursor-pointer appearance-none" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+              className="text-[14px] font-[500] leading-5 font-body text-s-ink-2 px-3 py-1.5 cursor-pointer appearance-none" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
             >
               <option value="">{sortPill.label} ▾</option>
               {sortPill.subFilters?.map((sf) => (
@@ -160,7 +160,7 @@ export default function FilterBar({
           {activeFilters.map((f) => (
             <span
               key={`${f.pillId}-${f.subId}`}
-              className="flex items-center gap-1 px-3 py-1 rounded-pill glass-pill-active text-xs font-body"
+              className="flex items-center gap-1 px-3 py-1 rounded-pill glass-pill-active text-[13px] font-[600] leading-[18px] font-body"
             >
               {f.label}
               <button
@@ -174,7 +174,7 @@ export default function FilterBar({
           ))}
           <button
             onClick={clearAll}
-            className="text-xs text-s-ink-2 hover:text-s-ink underline underline-offset-2 font-body"
+            className="text-[14px] font-[400] leading-5 text-s-ink-2 hover:text-s-ink underline underline-offset-2 font-body"
           >
             {t('clearAll')}
           </button>

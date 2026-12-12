@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 const state = vi.hoisted(() => ({
   accessibleStore: null as null | { salon: { id: string }; isOwnerView: boolean; canModerate: boolean },
   staff: [] as any[],
+  reviews: [] as any[],
   rateLimited: false,
   calls: [] as { client: "session" | "admin"; table: string; filters: [string, unknown][]; columns: string }[],
 }));
@@ -18,6 +19,7 @@ function client(kind: "session" | "admin") {
       const query: any = {
         select: (value: string) => { columns = value; return query; },
         eq: (key: string, value: unknown) => { filters.push([key, value]); return query; },
+        in: (key: string, values: unknown[]) => { filters.push([key, values]); return query; },
         order: () => query,
         limit: () => query,
         single: () => run(true),
@@ -27,8 +29,9 @@ function client(kind: "session" | "admin") {
       };
       async function run(single: boolean) {
         state.calls.push({ client: kind, table, filters: [...filters], columns });
-        let rows = table === "staff_members" ? state.staff : [];
-        rows = rows.filter((row) => filters.every(([key, value]) => row[key] === value));
+        let rows = table === "staff_members" ? state.staff : table === "reviews" ? state.reviews : [];
+        rows = rows.filter((row) => filters.every(([key, value]) =>
+          Array.isArray(value) ? value.includes(row[key]) : row[key] === value));
         return { data: single ? rows[0] ?? null : rows, error: null };
       }
       return query;
@@ -77,6 +80,7 @@ beforeEach(() => {
     name: "Ada",
     salons: { name: "Store A", slug: "store-a", categories: [] },
   }];
+  state.reviews = [];
   state.calls = [];
 });
 
@@ -124,5 +128,20 @@ describe("staff profile Store binding", () => {
   it("rejects a staff member from another Store", async () => {
     state.staff[0].salon_id = "store-b";
     expect((await GET(request("store-a"), params)).status).toBe(404);
+  });
+
+  it("counts only reviews written for the stylist's own Store in the rating and the review list", async () => {
+    const own = (id: string, rating: number) => ({ id, rating, comment: null, staff_member_id: STAFF_ID, salon_id: "store-a", is_hidden: false });
+    state.reviews = [own("r1", 5), own("r2", 3), { ...own("foreign", 1), salon_id: "store-b" }, { ...own("hidden", 1), is_hidden: true }];
+    const body = await (await GET(request("store-a"), params)).json();
+    expect(body.staff).toMatchObject({ average_rating: 4, review_count: 2 });
+    expect(body.reviews.map((r: { id: string }) => r.id)).toEqual(["r1", "r2"]);
+  });
+
+  it("gives no rating when the only review is from another Store", async () => {
+    state.reviews = [{ id: "foreign", rating: 1, staff_member_id: STAFF_ID, salon_id: "store-b", is_hidden: false }];
+    const body = await (await GET(request("store-a"), params)).json();
+    expect(body.staff).toMatchObject({ average_rating: null, review_count: null });
+    expect(body.reviews).toEqual([]);
   });
 });

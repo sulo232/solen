@@ -79,16 +79,16 @@ function PayInner({ amount, locale, onPaid, payLabel, secureLabel }: Omit<WalkIn
   return (
     <div className="space-y-4">
       <PaymentElement options={{ layout: "tabs" }} />
-      {error && <p className="text-xs text-s-error">{error}</p>}
+      {error && <p className="text-[14px] font-[400] leading-5 text-s-error">{error}</p>}
       <button
         onClick={handlePay}
         disabled={!stripe || paying}
-        className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-body text-[15px] font-semibold text-white shadow-elevation-2 transition-[transform,filter] hover:brightness-[1.06] active:scale-[0.98] disabled:opacity-50"
+        className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-body text-[15px] font-[600] text-white shadow-elevation-2 transition-[transform,filter] hover:brightness-[1.06] active:scale-[0.98] disabled:opacity-50"
       >
         {cta}
         {paying ? <Spinner size="sm" invert /> : <ArrowRight size={16} strokeWidth={1.9} className="transition-transform duration-200 ease-glide group-hover:translate-x-0.5" />}
       </button>
-      <div className="flex items-center justify-center gap-1.5 text-[12px] font-medium text-s-ink-2">
+      <div className="flex items-center justify-center gap-1.5 text-[14px] font-[500] leading-5 text-s-ink-2">
         <Lock size={12} />
         {secureLabel}
       </div>

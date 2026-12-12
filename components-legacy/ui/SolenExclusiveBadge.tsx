@@ -39,12 +39,12 @@ export default function SolenExclusiveBadge({
       onMouseLeave={() => setShowTooltip(false)}
       onClick={() => setShowTooltip((v) => !v)}
     >
-      <span className="inline-flex items-center gap-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-s-ink-2 cursor-help whitespace-nowrap">
+      <span className="inline-flex items-center gap-1 text-[13px] font-[600] leading-[18px] text-s-ink-2 cursor-help whitespace-nowrap">
         <Sparkles size={10} aria-hidden />
         Nur bei Solen
       </span>
       {showTooltip && (
-        <span className="absolute z-10 bg-s-ink text-white text-xs px-3 py-2 rounded-btn shadow-elevation-2 max-w-[200px] -top-10 left-1/2 -translate-x-1/2 pointer-events-none">
+        <span className="absolute z-10 bg-s-ink text-white text-[13px] font-[600] leading-[18px] px-3 py-2 rounded-btn shadow-elevation-2 max-w-[200px] -top-10 left-1/2 -translate-x-1/2 pointer-events-none">
           {featureDescription}
           <span className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-s-ink" />
         </span>

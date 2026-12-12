@@ -39,13 +39,13 @@ export function SalonBuy({
           <div className="font-body text-[14px] font-medium text-s-ink">
             Gutscheine
           </div>
-          <div className="font-body mt-0.5 text-[12px] leading-snug text-s-ink-2">
+          <div className="font-body mt-0.5 text-[14px] leading-5 text-s-ink-2">
             Verschenke einen Tag Wohlbefinden bei {salonName}.
           </div>
         </div>
         <Link
           href={href}
-          className="font-body shrink-0 rounded-full border border-s-ink bg-white px-5 py-2 text-[13px] font-semibold text-s-ink transition-[colors,transform] hover:bg-s-ink hover:text-white active:scale-[0.97] active:duration-[80ms] active:ease-glide"
+          className="font-body shrink-0 rounded-full border border-s-ink bg-white px-5 py-2 text-[15px] font-[600] text-s-ink transition-[colors,transform] hover:bg-s-ink hover:text-white active:scale-[0.97] active:duration-[80ms] active:ease-glide"
         >
           Kaufen
         </Link>
@@ -57,16 +57,16 @@ export function SalonBuy({
     <section>
       <Link
         href={href}
-        className="font-body group flex items-center gap-4 rounded-2xl bg-white shadow-float p-4 transition-shadow hover:shadow-elevation-3 md:p-5"
+        className="font-body group flex items-center gap-4 rounded-2xl bg-white border border-s-border p-4 md:p-5"
       >
         <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white md:h-16 md:w-16">
           <Gift size={24} strokeWidth={2.4} className="text-s-ink md:h-7 md:w-7" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="font-body text-[15px] font-medium tracking-tight text-s-ink md:text-[16px]">
+          <h3 className="font-body text-[16px] font-[500] leading-[22px] text-s-ink">
             Gutscheine
           </h3>
-          <p className="mt-0.5 text-[13px] text-s-ink-2 md:text-[14px]">
+          <p className="mt-0.5 text-[14px] leading-5 text-s-ink-2">
             Verschenke einen Tag Wohlbefinden bei {salonName}.
           </p>
         </div>

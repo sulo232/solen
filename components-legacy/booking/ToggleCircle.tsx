@@ -14,13 +14,18 @@ import { ENTER_RECIPE, GLIDE_EASE } from '@/app/[locale]/_components/primitives'
 // Duration corrected 2026-07-26 per THE SPEED LAW (MOTION.md): this is a PRESS, the
 // instant acknowledgement that a tap registered, not an entrance, so it takes the
 // press tier (80-100ms), not the old 420ms enter-recipe leftover.
-const POP_EASE = [0.34, 1.56, 0.64, 1] as const;
-const POP_DURATION = 0.09;
+// Owner 2026-10-07: selecting "jumps"; make it like his reference (X, @nitishkmrk "splitting
+// actions", spec _design-system/references/x--nitishkmrk-splitting-actions.md). Measured here the
+// same day: this pop reached 1.197x within 31ms and undershot to 0.984x, a 20% jump. The reference
+// presses softly and blurs one state into the next over ~200ms with no overshoot, so the edge now
+// plays a gentle press (down to 0.92, back to 1) on the glide ease, and never grows past 1.
+const POP_EASE = GLIDE_EASE;
+const POP_DURATION = 0.22;
 
 // The most-repeated control in the booking flow is a state FLIP (unselected <-> selected
 // glyph swap), never an arrival, so it takes the SPEED LAW's snap tier (150ms, an in-place
 // flip), not the reveal-tier ENTER_DURATION this used to borrow.
-const SNAP_DURATION = 0.15;
+const SNAP_DURATION = 0.2; // reference blur cross-fade, ~200ms (owner 2026-10-07)
 
 // B16 (owner 2026-07-09, "the check button goes down"): the old crossfade used
 // a spring + a 90deg `rotate` on BOTH icons (Plus 0->90, Check -90->0).
@@ -49,7 +54,7 @@ export default function ToggleCircle({
   const wasSelected = useRef(selected);
   useEffect(() => {
     if (!reduce && selected && !wasSelected.current) {
-      controls.start({ scale: [1, 1.18, 1] }, { duration: POP_DURATION, ease: POP_EASE });
+      controls.start({ scale: [1, 0.92, 1] }, { duration: POP_DURATION, ease: POP_EASE });
     }
     wasSelected.current = selected;
   }, [selected, reduce, controls]);
@@ -67,7 +72,7 @@ export default function ToggleCircle({
   const transition = reduce ? { duration: 0 } : { duration: SNAP_DURATION, ease: GLIDE_EASE };
   return (
     <motion.span // mockup-ok: owner 2026-07-19, matches liftup-booking-services-tiered mockup (tog-pop)
-      className={`relative shrink-0 ${box} rounded-full grid place-items-center transition-colors duration-150 ${
+      className={`relative shrink-0 ${box} rounded-full grid place-items-center transition-colors duration-200 ease-glide ${
         selected /* selected-ok: check glyph */ ? 'bg-s-ink text-white' : 'border border-s-border text-s-ink-2'
       }`}
       aria-hidden

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/supabase";
 import { applyRateLimit, adminLimiter } from "@/lib/ratelimit";
-import { cancelAndRefundSalonBookings } from "@/lib/bookings/suspend-salon";
+import { cancelAndRefundSalonBookings, suspendIncompleteResponse } from "@/lib/bookings/suspend-salon";
 import { logAuditEvent } from "@/lib/audit";
 import { validateBody, adminSalonActionReasonSchema } from "@/lib/validations";
 
@@ -67,6 +67,9 @@ export async function POST(
   });
 
   await logAuditEvent(req, user.id, "salon.freeze", "salon", id, { salon_name: salon.name, ...suspendResult });
+
+  const incomplete = suspendIncompleteResponse(suspendResult);
+  if (incomplete) return incomplete;
 
   return NextResponse.json({ ok: true });
 }

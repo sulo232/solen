@@ -57,6 +57,10 @@ export const EXPECTED_CRON_INTERVALS_MS: Record<string, number> = {
   "nail-infill-reminders": 24 * 60 * 60 * 1000,
   // 0 11 * * * (daily-11-utc job)
   "rebooking-nudge": 24 * 60 * 60 * 1000,
+  // 1 0 * * * (daily-00-01-utc job)
+  "recurring-bookings": 24 * 60 * 60 * 1000,
+  // 0 0 1 * * (monthly-1st-00-utc job; nominal 30d for the 2x threshold)
+  "salon-freeze-escalation": 30 * 24 * 60 * 60 * 1000,
   // 0 4 1 * * (monthly-1st-04-utc job; nominal 30d for the 2x threshold)
   "loyalty-recompute": 30 * 24 * 60 * 60 * 1000,
   // 0 5 * * 1 (weekly-mon-05-utc job)

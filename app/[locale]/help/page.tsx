@@ -60,10 +60,10 @@ export default function HelpPage() {
           <div className="w-14 h-14 rounded-[12px] bg-s-bg-sunken flex items-center justify-center mx-auto mb-4">
             <BookOpen size={28} className="text-s-ink" />
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-s-ink leading-[1.05]">
+          <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
             Hilfe & Support
           </h1>
-          <p className="text-s-ink-2 font-body mt-2 text-sm sm:text-base">
+          <p className="text-s-ink-2 font-body mt-2 text-[14px] leading-5">
             Finde Antworten auf häufige Fragen oder kontaktiere uns direkt.
           </p>
 
@@ -75,7 +75,7 @@ export default function HelpPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Suche nach Themen..."
-              className="w-full !pl-10 pr-4 py-2.5 text-sm font-body text-s-ink transition-colors" // mockup-ok: dead-class removal only, type=text already caught before this change (V3-D-input-fill-2026-07-17)
+              className="w-full !pl-10 pr-4 py-2.5 text-[16px] font-body text-s-ink transition-colors" // mockup-ok: dead-class removal only, type=text already caught before this change (V3-D-input-fill-2026-07-17)
             />
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function HelpPage() {
           <button
             onClick={() => setActiveCategory(null)}
             className={[
-              "px-3 py-1.5 rounded-pill text-xs font-medium font-body transition-colors",
+              "px-3 py-1.5 rounded-pill text-[13px] font-[600] leading-[18px] font-body transition-colors",
               activeCategory === null
                 ? "bg-s-ink text-white"
                 : "bg-s-bg-sunken text-s-ink-2 hover:bg-s-border",
@@ -100,7 +100,7 @@ export default function HelpPage() {
               key={key}
               onClick={() => setActiveCategory(activeCategory === key ? null : key)}
               className={[
-                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill text-xs font-medium font-body transition-colors",
+                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-pill text-[13px] font-[600] leading-[18px] font-body transition-colors",
                 activeCategory === key
                   ? "bg-s-ink text-white"
                   : "bg-s-bg-sunken text-s-ink-2 hover:bg-s-border",
@@ -153,7 +153,7 @@ export default function HelpPage() {
                     <div className={`w-8 h-8 rounded-btn ${group.color} flex items-center justify-center`}>
                       <group.Icon size={16} />
                     </div>
-                    <h2 className="font-display text-lg font-semibold text-s-ink">{group.label}</h2>
+                    <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{group.label}</h2>
                   </div>
                   <div className="space-y-1">
                     {group.articles.map((article) => (
@@ -162,7 +162,7 @@ export default function HelpPage() {
                         href={`/${locale}/help/${article.slug}`}
                         className="flex items-center justify-between px-4 py-3 rounded-[12px] bg-s-bg-surface hover:bg-s-bg-sunken transition-colors group"
                       >
-                        <span className="font-body text-sm text-s-ink transition-colors">
+                        <span className="font-body text-[16px] font-[500] leading-[22px] text-s-ink transition-colors">
                           {article.title}
                         </span>
                         <ChevronRight size={16} strokeWidth={1.9} className="text-s-ink-2 group-hover:text-s-ink transition-colors shrink-0" />

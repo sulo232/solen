@@ -288,12 +288,12 @@ export default function SettingsForm({
               <Avatar src={form.avatar_url || null} name={form.display_name || "?"} size={72} />
               <div className="space-y-1.5">
                 <button type="button" onClick={() => avatarInputRef.current?.click()} disabled={avatarUploading}
-                  className={cn("h-10 px-4 inline-flex items-center justify-center gap-2 rounded-[12px] text-[14px] font-medium text-s-ink transition-colors duration-200 hover:bg-s-bg-sunken disabled:opacity-50", WHITE_INPUT)}>
+                  className={cn("h-10 px-4 inline-flex items-center justify-center gap-2 rounded-[12px] text-[15px] font-[600] text-s-ink transition-colors duration-200 hover:bg-s-bg-sunken disabled:opacity-50", WHITE_INPUT)}>
                   {avatarUploading && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-s-border border-t-s-ink animate-spin" />}
                   {tp("avatarChange")}
                 </button>
                 <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={handleAvatarPick} />
-                {avatarError && <p className="text-[12px] text-s-error">{avatarError}</p>}
+                {avatarError && <p className="text-[14px] font-normal leading-5 text-s-error">{avatarError}</p>}
               </div>
             </div>
           </div>
@@ -323,7 +323,7 @@ export default function SettingsForm({
         </div>
 
         <button type="submit" disabled={saving}
-          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-medium tracking-[-0.005em] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
+          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-[600] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
           {saving && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />}
           {t("saveProfile")}
         </button>
@@ -355,7 +355,7 @@ export default function SettingsForm({
         </div>
 
         <button type="submit" disabled={saving}
-          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-medium tracking-[-0.005em] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
+          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-[600] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
           {saving && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />}
           {t("saveProfile")}
         </button>
@@ -387,7 +387,7 @@ export default function SettingsForm({
               <button key={l.value} type="button" onClick={() => set("locale", l.value)}
                 aria-pressed={form.locale === l.value}
                 className={cn(
-                  "h-10 px-4 rounded-btn text-[14px] font-medium transition-colors duration-200",
+                  "h-10 px-4 rounded-btn text-[13px] font-[600] leading-[18px] transition-colors duration-200",
                   form.locale === l.value
                     ? "bg-s-ink text-white"
                     : "border border-s-border text-s-ink hover:bg-s-bg-sunken",
@@ -396,11 +396,11 @@ export default function SettingsForm({
               </button>
             ))}
           </div>
-          <p className="text-[12px] text-s-ink-2">{t("localeNote")}</p>
+          <p className="text-[14px] font-normal leading-5 text-s-ink-2">{t("localeNote")}</p>
         </div>
 
         <button type="submit" disabled={saving}
-          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-medium tracking-[-0.005em] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
+          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-[600] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
           {saving && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />}
           {t("saveProfile")}
         </button>
@@ -424,7 +424,7 @@ export default function SettingsForm({
         </div>
 
         <button type="submit" disabled={saving}
-          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-medium tracking-[-0.005em] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
+          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-[600] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
           {saving && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />}
           {t("saveProfile")}
         </button>
@@ -435,10 +435,10 @@ export default function SettingsForm({
   if (section === "delete") {
     return (
       <div className="space-y-3">
-        <p className="text-[14px] font-medium text-s-ink">{tp("deleteAccount")}</p>
-        <p className="text-[13px] text-s-ink-2 leading-[1.5]">{tp("deleteAccountWarningDesc")}</p>
+        <p className="text-[16px] font-[500] leading-[22px] text-s-ink">{tp("deleteAccount")}</p>
+        <p className="text-[14px] font-normal leading-5 text-s-ink-2">{tp("deleteAccountWarningDesc")}</p>
         <button type="button" onClick={() => setDeleteConfirmOpen(true)}
-          className="w-full h-11 rounded-btn border border-s-error/40 text-s-error text-[14px] font-medium flex items-center justify-center gap-2 transition-colors duration-200 hover:bg-s-error-bg">
+          className="w-full h-11 rounded-btn border border-s-error/40 text-s-error text-[15px] font-[600] flex items-center justify-center gap-2 transition-colors duration-200 hover:bg-s-error-bg">
           {tp("deleteAccountConfirm")}
         </button>
         <DeleteConfirmModal
@@ -488,7 +488,7 @@ export default function SettingsForm({
                 <button key={l.value} type="button" onClick={() => set("locale", l.value)}
                   aria-pressed={form.locale === l.value}
                   className={cn(
-                    "h-10 px-4 rounded-btn text-[14px] font-medium transition-colors duration-200",
+                    "h-10 px-4 rounded-btn text-[13px] font-[600] leading-[18px] transition-colors duration-200",
                     form.locale === l.value
                       ? "bg-s-ink text-white"
                       : "border border-s-border text-s-ink hover:bg-s-bg-sunken",
@@ -497,12 +497,12 @@ export default function SettingsForm({
                 </button>
               ))}
             </div>
-            <p className="text-[12px] text-s-ink-2">{t("localeNote")}</p>
+            <p className="text-[14px] font-normal leading-5 text-s-ink-2">{t("localeNote")}</p>
           </div>
         </Section>
 
         <section>
-          <h2 className="text-[13px] font-medium text-s-ink-2 mb-2 px-0.5">{t("secNotifications")}</h2>
+          <h2 className="text-[14px] font-normal leading-5 text-s-ink-2 mb-2 px-0.5">{t("secNotifications")}</h2>
           <div className="rounded-card border border-s-border bg-white px-[18px]">
             <Switch checked={form.notification_email}
               onCheckedChange={(v) => set("notification_email", v)}
@@ -517,7 +517,7 @@ export default function SettingsForm({
         </section>
 
         <button type="submit" disabled={saving}
-          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-medium tracking-[-0.005em] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
+          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-[600] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
           {saving && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />}
           {t("saveProfile")}
         </button>
@@ -549,12 +549,12 @@ export default function SettingsForm({
 
       {/* Danger zone. Type-to-confirm KILLED (owner 2026-07-20): warning + a plain confirm dialog. */}
       <section>
-        <h2 className="text-[13px] font-medium text-s-ink-2 mb-2 px-0.5">{tp("dangerZone")}</h2>
+        <h2 className="text-[14px] font-normal leading-5 text-s-ink-2 mb-2 px-0.5">{tp("dangerZone")}</h2>
         <div className="rounded-card border border-s-error/30 bg-white p-[18px] space-y-3">
-          <p className="text-[14px] font-medium text-s-ink">{tp("deleteAccount")}</p>
-          <p className="text-[13px] text-s-ink-2 leading-[1.5]">{tp("deleteAccountWarningDesc")}</p>
+          <p className="text-[16px] font-[500] leading-[22px] text-s-ink">{tp("deleteAccount")}</p>
+          <p className="text-[14px] font-normal leading-5 text-s-ink-2">{tp("deleteAccountWarningDesc")}</p>
           <button type="button" onClick={() => setDeleteConfirmOpen(true)}
-            className="w-full h-11 rounded-btn border border-s-error/40 text-s-error text-[14px] font-medium flex items-center justify-center gap-2 transition-colors duration-200 hover:bg-s-error-bg">
+            className="w-full h-11 rounded-btn border border-s-error/40 text-s-error text-[15px] font-[600] flex items-center justify-center gap-2 transition-colors duration-200 hover:bg-s-error-bg">
             {tp("deleteAccountConfirm")}
           </button>
         </div>
@@ -576,7 +576,7 @@ export default function SettingsForm({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-[13px] font-medium text-s-ink-2 mb-2 px-0.5">{title}</h2>
+      <h2 className="text-[14px] font-normal leading-5 text-s-ink-2 mb-2 px-0.5">{title}</h2>
       <div className="rounded-card border border-s-border bg-white p-[18px] space-y-[18px]">{children}</div>
     </section>
   );
@@ -594,7 +594,7 @@ function Field({ label, htmlFor, optional, children }: { label: string; htmlFor:
 function ActionButton({ onClick, busy, disabled, children }: { onClick: () => void; busy: boolean; disabled: boolean; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled || busy}
-      className="shrink-0 h-14 px-4 rounded-[12px] border border-s-border text-s-ink text-[14px] font-medium flex items-center justify-center gap-2 transition-colors duration-200 hover:bg-s-bg-sunken disabled:opacity-40 disabled:hover:bg-white">
+      className="shrink-0 h-14 px-4 rounded-[12px] border border-s-border text-s-ink text-[15px] font-[600] flex items-center justify-center gap-2 transition-colors duration-200 hover:bg-s-bg-sunken disabled:opacity-40 disabled:hover:bg-white">
       {busy && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-s-border border-t-s-ink animate-spin" />}
       {children}
     </button>
@@ -628,11 +628,11 @@ function DeleteConfirmModal({
       </ModalBody>
       <ModalFooter>
         <button type="button" onClick={() => onOpenChange(false)} disabled={deleting}
-          className="rounded-full border border-s-border bg-white px-5 py-2.5 text-[14px] font-semibold text-s-ink transition-colors hover:bg-s-bg-sunken disabled:opacity-50">
+          className="rounded-full border border-s-border bg-white px-5 py-2.5 text-[15px] font-[600] text-s-ink transition-colors hover:bg-s-bg-sunken disabled:opacity-50">
           {cancelLabel}
         </button>
         <button type="button" onClick={onConfirm} disabled={deleting}
-          className="rounded-full bg-s-error px-5 py-2.5 text-[14px] font-semibold text-white transition-colors hover:brightness-[1.06] disabled:opacity-50">
+          className="rounded-full bg-s-error px-5 py-2.5 text-[15px] font-[600] text-white transition-colors hover:brightness-[1.06] disabled:opacity-50">
           {deleting && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />}
           {title}
         </button>

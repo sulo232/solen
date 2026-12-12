@@ -33,29 +33,25 @@ import { Section, SectionFrame, SectionTitle } from "./SectionHeader";
 import { HeartButton } from "./HeartButton";
 import { Skeleton } from "../primitives/Skeleton";
 import { usePopularLooks } from "./usePopularLooks";
+import { FROST_PILL } from "@/lib/frost-glass";
 
-/** mockup-ok: public/_mockups/looks-round2/section.html:115-118, the APPROVED variant B pill, taken
- *  from the artifact the owner actually picked rather than from the retired section.
- *
- *  This was copied from Entdecken.tsx's `solidLabelStyle` first, and that broke the variant. That
- *  recipe carries `backdropFilter: blur(14px) saturate(1.1)`, and on this rail the blur made the
- *  name fail to paint at all: measured on the rendered page, the text was present in the DOM at
- *  full opacity and visibility with ink colour, and the card still showed an EMPTY WHITE PILL.
- *  Setting backdrop-filter to none in the live DOM made every name appear immediately, which is
- *  the causation, not a correlation.
- *
- *  That matters more than a styling nit: variant B exists ONLY to keep the name on the photo, so a
- *  pill that hides the name is the one failure that makes his choice meaningless. The mockup's own
- *  line 115 says why it is opaque rather than frosted: "opaque white pill, which is why it survives
- *  with the photo uncovered". Solid white needs no compositing to stay legible. */
-const solidLabelStyle = {
-  background: "#FFFFFF",
-  boxShadow: "0 1px 3px rgba(10, 10, 10, 0.10)",
-} as const;
+/* The name pill was solid white from 2026-08-16, because a 14px blur + saturate recipe once left it
+ * painting as an empty pill. Owner 2026-10-22 asked for it frosted; FROST_PILL (12px blur, no saturate)
+ * was checked painting the name in Chromium and iOS Safari at 402px before it shipped. */
 
-/** Card footprint, one place: the live rule this rail inherits (44vw capped at 200px renders 172px
- *  on a 390 phone, 200px on anything wider). */
-const CARD_W = "w-[44vw] max-w-[200px]"; // mockup-ok: public/_mockups/looks-round2/section.html
+/** Card footprint, one place. Owner 2026-10-07 ("the cards get cut abruptly"): 44vw left a 5px
+ *  sliver of the third card at 375, which read as a cut, not a peek. 40vw leaves about 35px of
+ *  the next card showing, so the rail clearly continues. */
+const CARD_W = "w-[40vw] max-w-[200px]";
+
+/** The short look name for the pill: the part before " with " ("Sleek Blunt Bob with Golden Ombre
+ *  and Middle Part" -> "Sleek Blunt Bob"). Owner 2026-10-07: the names were cut off mid-word. The
+ *  seeded style names run 36 to 70 characters, so no pill width holds them; the head of the name is
+ *  a clean, complete name. The full title stays in the link's aria-label and on the look page. */
+function shortLookName(title: string): string {
+  const head = title.split(/\s+(?:with|mit|avec|con)\s+/i)[0]?.trim();
+  return head || title;
+}
 
 /**
  * Popular looks , horizontal rail of 9:16 photo cards (owner-approved variant B, 2026-08-16).
@@ -94,8 +90,8 @@ export default function PopularLooks() {
             "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
             // Negative-margin bleed matched to SectionFrame's own padding, so cards reach the
             // section edge and snap targets align to it.
-            "-mx-3 px-3 md:-mx-4 md:px-4",
-            "scroll-pl-3 md:scroll-pl-4",
+            "-mx-4 px-4 md:-mx-4 md:px-4",
+            "scroll-pl-4 md:scroll-pl-4",
           ].join(" ")}
         >
           {loading && looks.length === 0
@@ -108,7 +104,7 @@ export default function PopularLooks() {
                 </div>
               ))
             : looks.map((look) => (
-                <div key={look.id} className={`relative shrink-0 snap-center ${CARD_W}`}>
+                <div key={look.id} className={`relative shrink-0 snap-start ${CARD_W}`}>
                   {/* The photo frame carries the elevation, and per the surface table a card
                       carrying elevation drops its border, never both. Nothing is painted over the
                       photograph: no gradient, no platform badge. */}
@@ -120,11 +116,11 @@ export default function PopularLooks() {
                       className="block h-full w-full object-cover"
                     />
                     <div
-                      className="absolute bottom-2 left-2 max-w-[80%] rounded-full px-2.5 py-1"
-                      style={solidLabelStyle}
+                      className="absolute bottom-2 left-2 max-w-[calc(100%-16px)] rounded-full px-2.5 py-1"
+                      style={FROST_PILL}
                     >
-                      <p className="truncate font-body text-[12px] font-semibold leading-[1.35] text-s-ink">
-                        {look.title}
+                      <p className="truncate font-body text-[13px] font-[600] leading-[18px] text-s-ink">
+                        {shortLookName(look.title)}
                       </p>
                     </div>
                   </div>
@@ -135,17 +131,17 @@ export default function PopularLooks() {
                       ONLY difference between its two variants, so the meta row belongs to both. It
                       also silently dropped the TikTok credit, and "remove the TikTok part thingy"
                       meant the BADGE on the photo, which is what was measured and targeted. */}
-                  <div className="mt-2 flex items-baseline gap-2">
+                  {/* Owner 2026-10-07: creator and price shared one line, so the creator was cut
+                      to "Minenhle N...". Stacked now: price, then creator, each on its own line. */}
+                  <div className="mt-2 flex flex-col gap-0.5">
+                    <span className="font-body text-[14px] font-semibold leading-5 tracking-[-0.1px] text-s-ink tabular-nums">
+                      {t("priceFrom", { price: look.priceFromCHF })}
+                    </span>
                     {look.author && (
-                      // mockup-ok: public/_mockups/looks-round2/section.html , .who, creator handle
-                      <span className="truncate font-body text-[12px] font-normal leading-[1.35] text-s-ink-2">
+                      <span className="truncate font-body text-[14px] font-normal leading-5 text-s-ink-2">
                         {look.author}
                       </span>
                     )}
-                    {/* mockup-ok: public/_mockups/looks-round2/section.html , .pr, price right */}
-                    <span className="ml-auto shrink-0 font-body text-[12px] font-semibold leading-[1.35] text-s-ink tabular-nums">
-                      {t("priceFrom", { price: look.priceFromCHF })}
-                    </span>
                   </div>
                   {/* One tap target per card, the whole card, as a stretched transparent anchor
                       rather than a link wrapped around the heart (a button nested inside an anchor).

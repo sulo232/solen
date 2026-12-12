@@ -36,6 +36,7 @@ vi.mock("@/lib/stripe", () => ({
 
 // Table-aware admin stub: records every bookings update and whether the CAS matched.
 let casMatches = true;
+let readError: { message: string } | null = null;
 let updates: { table: string; values: unknown }[] = [];
 const FULL = {
   id: "b1",
@@ -52,7 +53,7 @@ vi.mock("@/lib/supabase", () => ({
   createAdminSupabaseClient: () => ({
     from: (table: string) => {
       if (table === "bookings") {
-        const b = makeQueryBuilder({ data: [FULL], error: null });
+        const b = makeQueryBuilder({ data: readError ? null : [FULL], error: readError });
         b.update = vi.fn((values: unknown) => {
           updates.push({ table, values });
           return makeQueryBuilder({ data: casMatches ? { id: "b1" } : null, error: null });
@@ -70,7 +71,7 @@ vi.mock("@/lib/supabase", () => ({
 }));
 
 describe("GET /api/cron/pending-timeout", () => {
-  beforeEach(() => { casMatches = true; updates = []; refundMock.mockClear(); piRetrieve.mockReset(); piCancel.mockClear(); });
+  beforeEach(() => { casMatches = true; readError = null; updates = []; refundMock.mockClear(); piRetrieve.mockReset(); piCancel.mockClear(); });
 
   async function run() {
     const { GET } = await import("@/app/api/cron/pending-timeout/route");
@@ -89,5 +90,12 @@ describe("GET /api/cron/pending-timeout", () => {
     casMatches = false;
     expect(await run()).toEqual({ cancelled: 0, processed: 0, errors: [] });
     expect(piRetrieve).not.toHaveBeenCalled();
+  });
+
+  it("a failed read is reported in errors (run goes red), nothing is cancelled", async () => {
+    readError = { message: "read boom" };
+    const body = await run();
+    expect(body.errors.join(" ")).toContain("read boom");
+    expect(body.cancelled).toBe(0);
   });
 });

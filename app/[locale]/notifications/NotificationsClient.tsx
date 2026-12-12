@@ -121,11 +121,11 @@ export default function NotificationsClient() {
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-3">
-            <p className={`truncate text-[15px] ${n.read ? "font-medium text-s-ink" : "font-semibold text-s-ink"}`}>{n.title}</p>
-            <span className="shrink-0 text-[12px] text-s-ink-2">{relTime(n.created_at, locale)}</span>
+            <p className="truncate text-[16px] font-[500] leading-[22px] text-s-ink">{n.title}</p>
+            <span className="shrink-0 text-[14px] font-normal leading-5 text-s-ink-2">{relTime(n.created_at, locale)}</span>
           </div>
           {/* Owner round-2 (2026-06-11): "too much text" — bodies clamp to ONE line. */}
-          <p className="mt-0.5 line-clamp-1 text-[13px] leading-snug text-s-ink-2">{n.body}</p>
+          <p className="mt-0.5 line-clamp-1 text-[14px] font-normal leading-5 text-s-ink-2">{n.body}</p>
         </div>
         {!n.read && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-s-accent" aria-label={t("unreadDot")} />}
       </div>
@@ -151,7 +151,7 @@ export default function NotificationsClient() {
   const Group = ({ label, list }: { label: string; list: Notification[] }) =>
     list.length === 0 ? null : (
       <section className="mt-5">
-        <h2 className="px-4 text-[12px] font-semibold uppercase tracking-[0.08em] text-s-ink-2">{label}</h2>
+        <h2 className="px-4 font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{label}</h2>
         <div className="mt-1.5 divide-y divide-s-border">
           {list.map((n) => <Row key={n.id} n={n} />)}
         </div>
@@ -163,15 +163,15 @@ export default function NotificationsClient() {
       <header className="sticky top-0 z-40 border-b border-s-border bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-3.5">
           <div>
-            <h1 className="font-heading text-[20px] font-bold tracking-[-0.01em] text-s-ink">{t("title")}</h1>
+            <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{t("title")}</h1>
             {unread > 0 && (
-              <p className="text-[13px] text-s-ink-2">
-                <span className="font-semibold text-s-ink">{unread}</span> {t("unread")}
+              <p className="text-[14px] font-normal leading-5 text-s-ink-2">
+                <span className="font-[600] text-s-ink">{unread}</span> {t("unread")}
               </p>
             )}
           </div>
           {unread > 0 && (
-            <button type="button" onClick={markAll} className="text-[14px] font-semibold text-s-accent transition-opacity active:opacity-60">
+            <button type="button" onClick={markAll} className="text-[14px] font-[600] leading-5 text-s-accent transition-opacity active:opacity-60">
               {t("markAll")}
             </button>
           )}

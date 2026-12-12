@@ -82,9 +82,9 @@ export default function BeautyProfileForm({
 
   return (
     <section>
-      <h2 className="text-[13px] font-medium text-s-ink-2 mb-2 px-0.5">{t("secBeauty")}</h2>
+      <h2 className="text-[16px] font-[500] leading-[22px] text-s-ink mb-2 px-0.5">{t("secBeauty")}</h2>
       <div className="rounded-card border border-s-border bg-white p-[18px] space-y-[18px]">
-        <p className="text-[13px] text-s-ink-2 leading-[1.5] -mt-0.5">{t("beautyIntro")}</p>
+        <p className="text-[14px] font-normal leading-5 text-s-ink-2 -mt-0.5">{t("beautyIntro")}</p>
 
         {/* single-select chips. mockup-ok: removing the hair_type chip row, no new visual
             design, hair_type is canonically owned + edited on /profile/haarprofil (dedup). */}
@@ -109,7 +109,7 @@ export default function BeautyProfileForm({
                   <span className="grid place-items-center w-[34px] h-[34px] rounded-[10px] bg-s-bg-sunken text-s-ink">
                     <CatIcon name={o.value} />
                   </span>
-                  <span className="block text-[14px] font-medium text-s-ink mt-2.5">{o.label}</span>
+                  <span className="block text-[14px] font-[500] leading-5 text-s-ink mt-2.5">{o.label}</span>
                   {on && (
                     <span className="absolute top-2.5 right-2.5 grid place-items-center w-5 h-5 rounded-full bg-s-ink text-white">
                       <Check size={12} aria-hidden />
@@ -138,13 +138,13 @@ export default function BeautyProfileForm({
                     {INTEREST_ICON[o.value]}
                   </span>
                   <span className="flex-1 text-left">
-                    <span className="block text-[15px] font-medium text-s-ink">{o.label}</span>
-                    {o.note && <span className="block text-[12px] text-s-ink-2 mt-0.5">{o.note}</span>}
+                    <span className="block text-[16px] font-[500] leading-[22px] text-s-ink">{o.label}</span>
+                    {o.note && <span className="block text-[14px] font-normal leading-5 text-s-ink-2 mt-0.5">{o.note}</span>}
                   </span>
                   {/* mockup-ok: locked TabPill selected-state treatment (CLAUDE.md design contract, no-black-selected gate); matches the salon page category strip reference */}
                   <span className={cn(
                     "grid place-items-center w-[22px] h-[22px] rounded-full shrink-0",
-                    on ? "bg-s-bg-sunken border border-s-border text-s-ink font-semibold" : "border-[1.5px] border-s-border",
+                    on ? "bg-s-bg-sunken border border-s-border text-s-ink font-[600]" : "border-[1.5px] border-s-border",
                   )}>
                     {on && <Check size={13} aria-hidden />}
                   </span>
@@ -155,7 +155,7 @@ export default function BeautyProfileForm({
         </div>
 
         <button type="button" onClick={save} disabled={saving}
-          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-medium flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
+          className="w-full h-12 rounded-btn bg-s-ink text-white text-[15px] font-[600] flex items-center justify-center gap-2 transition-[opacity,transform] duration-200 disabled:opacity-50 active:scale-[0.97] active:duration-[80ms] active:ease-glide">
           {saving && <span aria-hidden className="w-4 h-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />}
           {t("saveBeauty")}
         </button>
@@ -185,8 +185,8 @@ function ChipGroup({
             <button key={o.value} type="button" aria-pressed={on} onClick={() => onSelect(o.value)}
               // mockup-ok: locked TabPill selected-state treatment (CLAUDE.md design contract, no-black-selected gate); matches the salon page category strip reference
               className={cn(
-                "h-10 px-4 rounded-btn text-[14px] font-medium transition-colors duration-200",
-                on ? "bg-s-bg-sunken border border-s-border text-s-ink font-semibold" : "border border-s-border text-s-ink hover:bg-s-bg-sunken",
+                "h-10 px-4 rounded-btn text-[13px] font-[600] leading-[18px] transition-colors duration-200",
+                on ? "bg-s-bg-sunken border border-s-border text-s-ink font-[600]" : "border border-s-border text-s-ink hover:bg-s-bg-sunken",
               )}>
               {o.label}
             </button>

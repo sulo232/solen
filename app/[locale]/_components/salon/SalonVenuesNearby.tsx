@@ -50,34 +50,10 @@ export function SalonVenuesNearby({
   const [canScrollLeft, setCanScrollLeft] = React.useState(false);
   const [canScrollRight, setCanScrollRight] = React.useState(false);
   // Track whether the section has entered the viewport to defer the fetch.
-  const [visible, setVisible] = React.useState(false);
-
-  // Defer the API fetch until the section scrolls near the viewport.
-  // rootMargin 200px fires while still below the fold so there is no
-  // perceived delay when the user reaches the rail.
+  // Owner 2026-10-07: "similar salons doesn't load fast enough". It used to wait until the section
+  // was 200px from the viewport and only then fetch, so the skeleton was always what you scrolled
+  // into. The fetch now starts as soon as the page is interactive.
   React.useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    if (!("IntersectionObserver" in window)) {
-      // Fallback for very old browsers: fetch immediately.
-      setVisible(true);
-      return;
-    }
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          obs.disconnect();
-        }
-      },
-      { rootMargin: "200px" },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  React.useEffect(() => {
-    if (!visible) return;
     const ac = new AbortController();
     setLoading(true);
     fetch(`/api/salons/by-category?cat=${cat}&limit=8`, { signal: ac.signal })
@@ -90,9 +66,12 @@ export function SalonVenuesNearby({
         );
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch((err) => {
+        if ((err as Error)?.name !== "AbortError") console.error("[SalonVenuesNearby] similar salons fetch failed:", err);
+        setLoading(false);
+      });
     return () => ac.abort();
-  }, [visible, cat, excludeId]);
+  }, [cat, excludeId]);
 
   React.useEffect(() => {
     const el = scrollRef.current;
@@ -133,16 +112,16 @@ export function SalonVenuesNearby({
   // demonstrated: a zero-area target is a fragile thing to hand an IntersectionObserver, and using
   // the skeleton gives it a real box, removes the layout jump when the cards land, and deletes a
   // render state instead of adding one.
-  if (!visible || loading) {
+  if (loading) {
     return (
       <section ref={sectionRef}>
         {/* V3-D202 (A18): font-body → font-display + Scale B. */}
-        <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {tSalon("similarSalons")}
         </h2>
         {/* mockup-ok: skeleton matches the ported card's own w-[calc((100vw-44px)/1.25)]
             + gap-3, so the loading state doesn't jump size once real cards land. */}
-        <div className="mt-5 flex gap-3 overflow-hidden">
+        <div className="-mx-4 mt-5 flex gap-3 overflow-hidden px-4 md:mx-0 md:px-0">
           {[0, 1, 2].map((i) => (
             <div
               key={i}
@@ -160,7 +139,7 @@ export function SalonVenuesNearby({
     <section ref={sectionRef}>
       <div className="flex items-center justify-between">
         {/* V3-D202 (A18): font-body → font-display + Scale B. */}
-        <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {tSalon("similarSalons")}
         </h2>
         {/* Desktop arrow buttons */}
@@ -191,7 +170,7 @@ export function SalonVenuesNearby({
           (citySelected=true): the by-category endpoint returns no postal_code/price. */}
       <div
         ref={scrollRef}
-        className="mt-5 flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mx-4 mt-5 flex gap-3 overflow-x-auto px-4 pb-2 scroll-px-4 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0 md:scroll-px-0"
       >
         {items.map((s) => (
           <SalonCard

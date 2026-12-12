@@ -79,6 +79,7 @@ function ForYouRow({
                 photoUrl={real?.photoUrl ?? undefined}
                 variant="service"
                 priceFromCHF={real?.priceFromCHF ?? null}
+                priceVaries={real?.priceVaries ?? false}
                 priceFromService={nameForLocale(real?.priceFromServiceNames, locale)}
                 citySelected={false}
                 postalCode={real?.postalCode ?? undefined}

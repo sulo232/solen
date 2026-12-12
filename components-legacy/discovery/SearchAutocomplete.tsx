@@ -56,7 +56,7 @@ export default function SearchAutocomplete({ query, onSelect, onSalonSelect }: S
     <div className="flex flex-col">
       {styles.length > 0 && (
         <>
-          <span className="px-1.5 pb-1 pt-0.5 text-[12px] font-heading font-semibold uppercase tracking-[0.04em] text-s-ink-2">Styles</span>
+          <span className="px-1.5 pb-1 pt-0.5 text-[13px] font-[600] leading-[18px] font-heading text-s-ink-2">Styles</span>
           {styles.map(({ term, thumb }) => (
             <button
               key={term}
@@ -72,8 +72,8 @@ export default function SearchAutocomplete({ query, onSelect, onSalonSelect }: S
               ) : (
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-s-bg-sunken text-s-ink-2"><Search size={16} strokeWidth={1.9} aria-hidden /></span>
               )}
-              <span className="min-w-0 flex-1 truncate font-heading text-[15px] font-semibold text-s-ink">{term}</span>
-              <span className="shrink-0 rounded-pill border border-s-border bg-s-bg-sunken px-2 py-0.5 text-[12px] font-heading font-medium text-s-ink-2">Look</span>
+              <span className="min-w-0 flex-1 truncate font-heading text-[14px] font-[600] leading-5 text-s-ink">{term}</span>
+              <span className="shrink-0 rounded-pill border border-s-border bg-s-bg-sunken px-2 py-0.5 text-[13px] font-[600] leading-[18px] font-heading text-s-ink-2">Look</span>
             </button>
           ))}
         </>
@@ -81,7 +81,7 @@ export default function SearchAutocomplete({ query, onSelect, onSalonSelect }: S
 
       {salons.length > 0 && (
         <>
-          <span className="px-1.5 pb-1 pt-2 text-[12px] font-heading font-semibold uppercase tracking-[0.04em] text-s-ink-2">Salons</span>
+          <span className="px-1.5 pb-1 pt-2 text-[13px] font-[600] leading-[18px] font-heading text-s-ink-2">Salons</span>
           {salons.map((s) => (
             <button
               key={s.id}
@@ -95,16 +95,16 @@ export default function SearchAutocomplete({ query, onSelect, onSalonSelect }: S
                   <Image src={s.cover_image} alt="" fill className="object-cover" sizes="48px" />
                 </span>
               ) : (
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-s-bg-sunken font-heading text-[15px] font-semibold text-s-ink-2">{s.name.charAt(0)}</span>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] bg-s-bg-sunken font-heading text-[15px] font-[600] text-s-ink-2">{s.name.charAt(0)}</span>
               )}
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate font-heading text-[15px] font-semibold text-s-ink">{s.name}</span>
+                <span className="truncate font-heading text-[14px] font-[600] leading-5 text-s-ink">{s.name}</span>
                 {s.average_rating != null && s.review_count != null && s.review_count > 0 && (
                   <RatingStars
                     value={Number(s.average_rating)}
                     count={s.review_count}
                     size="sm"
-                    className="font-body text-[12.5px] text-s-ink-2"
+                    className="font-body text-[14px] font-[400] leading-5 text-s-ink-2"
                   />
                 )}
               </span>
@@ -122,7 +122,7 @@ export default function SearchAutocomplete({ query, onSelect, onSalonSelect }: S
         className="mt-0.5 flex w-full items-center gap-3 rounded-lg px-1.5 py-2.5 text-left transition-[colors,transform] duration-150 hover:bg-s-bg-sunken active:scale-[0.98] active:duration-[80ms]"
       >
         <Search size={16} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
-        <span className="truncate text-[15px] text-s-ink-2">Suche nach „<span className="font-semibold text-s-ink">{q}</span>"</span>
+        <span className="truncate text-[14px] font-[400] leading-5 text-s-ink-2">Suche nach „<span className="font-semibold text-s-ink">{q}</span>"</span>
       </button>
     </div>
   );

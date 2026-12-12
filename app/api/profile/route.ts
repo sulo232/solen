@@ -145,7 +145,11 @@ export async function PATCH(request: NextRequest) {
     const { error: prefsError } = await supabase
       .from("notification_preferences")
       .upsert(prefsPatch, { onConflict: "user_id" });
-    if (prefsError) console.error("[api/profile] notification_preferences upsert failed:", prefsError.message);
+    // A failed consent write must not look saved: an opt-out that silently failed keeps the customer on marketing.
+    if (prefsError) {
+      console.error("[api/profile] notification_preferences upsert failed:", prefsError.message);
+      return NextResponse.json({ message: prefsError.message, code: "DB_ERROR" }, { status: 500 });
+    }
   }
 
   return NextResponse.json({ data });

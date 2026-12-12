@@ -60,6 +60,21 @@ export async function POST(req: NextRequest) {
   const email = authUser?.user?.email;
   if (!email) return NextResponse.json({ error: "Client email not found" }, { status: 404 });
 
+  // The "time for a haircut" email is marketing: respect the email switch and the same opt-in gate
+  // as rebooking-nudge (deals_enabled strictly true, rebooking_enabled an OFF-only second switch).
+  // 409 rather than 200 so the dashboard does not mark the client as reminded.
+  const [{ data: emailPref }, { data: marketingPref }] = await Promise.all([
+    admin.from("profiles").select("notification_email").eq("id", client_id).maybeSingle(),
+    admin.from("notification_preferences").select("deals_enabled, rebooking_enabled").eq("user_id", client_id).maybeSingle(),
+  ]);
+  if (
+    emailPref?.notification_email === false ||
+    marketingPref?.deals_enabled !== true ||
+    marketingPref?.rebooking_enabled === false
+  ) {
+    return NextResponse.json({ sent: false, skipped: "no_marketing_consent" }, { status: 409 });
+  }
+
   const { data: profile } = await admin
     .from("public_profiles")
     .select("display_name")

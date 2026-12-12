@@ -57,13 +57,13 @@ export default function ErrorState({
       <div className="mb-5 flex items-center justify-center w-12 h-12 rounded-[14px] bg-s-error-bg">
         <Icon size={24} className="text-s-error" strokeWidth={2.4} />
       </div>
-      <h3 className="font-heading text-s-ink text-lg mb-1.5">{title}</h3>
+      <h3 className="font-heading text-s-ink text-[16px] font-[500] leading-[22px] mb-1.5">{title}</h3>
       {message && (
-        <p className="font-body text-s-ink-2 text-sm max-w-xs leading-relaxed mb-5">{message}</p>
+        <p className="font-body text-s-ink-2 text-[14px] font-[400] leading-5 max-w-xs mb-5">{message}</p>
       )}
       <button
         onClick={onRetry}
-        className="relative before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 px-5 py-2.5 rounded-pill bg-s-ink text-white text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2 hover:brightness-[1.06] active:scale-[0.97] transition-[transform,filter] duration-150 shadow-warm-sm"
+        className="relative before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[''] inline-flex items-center gap-2 px-5 py-2.5 rounded-pill bg-s-ink text-white text-[14px] font-[500] leading-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2 hover:brightness-[1.06] active:scale-[0.97] transition-[transform,filter] duration-150 shadow-warm-sm"
       >
         <RotateCcw size={14} strokeWidth={1.6} />
         {retryLabel}

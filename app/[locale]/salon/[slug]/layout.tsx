@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import { createServerSupabaseClient } from "@/lib/supabase";
 import { buildAlternates, generateBreadcrumbSchema, safeJsonLd } from "@/lib/seo";
-import { postalToCity } from "@/app/[locale]/_components/salon/_shared";
+import { postalToCity, SALON_CARD_CATEGORIES } from "@/app/[locale]/_components/salon/_shared";
 import { isSalonHidden } from "@/lib/salon-detail";
 
 const CATEGORY_LABELS: Record<string, Record<string, string>> = {
@@ -135,7 +135,8 @@ export default async function SalonLayout({
   // fetched once per request instead of twice on the server.
   const salon = await getSalonMeta(slug);
 
-  const firstCat = Array.isArray(salon?.categories) && salon.categories.length > 0
+  // Only categories with a landing route get a breadcrumb link (physio/fitness have none yet).
+  const firstCat = Array.isArray(salon?.categories) && (SALON_CARD_CATEGORIES as readonly string[]).includes(salon.categories[0])
     ? salon.categories[0]
     : null;
 

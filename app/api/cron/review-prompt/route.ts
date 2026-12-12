@@ -358,7 +358,11 @@ export async function GET(req: NextRequest) {
   // Mark all successfully-emailed bookings as prompted, batched into one update.
   if (sentBookingIds.length > 0) {
     const { error: updErr } = await supabase.from("bookings").update({ review_prompt_sent: true }).in("id", sentBookingIds);
-    if (updErr) console.error("[review-prompt] review_prompt_sent batch update failed:", updErr.message);
+    if (updErr) {
+      // Unmarked, the next hourly run (2h window) re-sends these prompts: surface it.
+      console.error("[review-prompt] review_prompt_sent batch update failed:", updErr.message);
+      errorMsgs.push(`review_prompt_sent update failed for ${sentBookingIds.length} booking(s): ${updErr.message}`);
+    }
   }
 
   return { sent: sentCount, google_pushes: googlePushCount, errors: capErrors(errorMsgs), processed: sentCount };

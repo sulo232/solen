@@ -100,7 +100,7 @@ export function CategoryHeroCarousel({
           inside (clipped by overflow-hidden). V3-D421i changes: the "Top bewertet" SECTION
           TITLE + the on-card BADGE are removed (no label), the card is enlarged to 5:4, and the
           pagination dots move INSIDE the card (below). `title` is kept for a11y aria only. */}
-      <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[22px] bg-s-ink shadow-elevation-2">
+      <div className="relative aspect-[5/4] w-full overflow-hidden rounded-[22px] bg-s-ink">
 
         {/* inner swipe track — fills + scrolls inside the fixed frame */}
         <div
@@ -149,16 +149,16 @@ export function CategoryHeroCarousel({
                         so the white-on-photo name matches the 600 ink-on-white name weight
                         used elsewhere; avoids the irradiation effect of a heavy weight on a
                         light-on-dark surface reading heavier than the same weight on light. */}
-                    <h3 className="font-display text-[24px] font-semibold leading-[1.05] tracking-[-0.02em] text-white">
+                    <h3 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-white">
                       {s.name}
                     </h3>
                     {s.average_rating != null && s.review_count != null && s.review_count > 0 && (
-                      <div className="mt-1.5 flex items-center gap-1.5 font-body text-[13.5px] tabular-nums">
+                      <div className="mt-1.5 flex items-center gap-1.5 font-body text-[14px] leading-5 tabular-nums">
                         <RatingStars value={s.average_rating} count={s.review_count} size="md" />
                       </div>
                     )}
                     {(price != null || addr) && (
-                      <div className="mt-0.5 font-body text-[13px] text-white/80">
+                      <div className="mt-0.5 font-body text-[14px] leading-5 text-white/80">
                         {/* "ab {N} CHF" — currency-suffix per the PriceFrom primitive
                             (CONTRADICTIONS.md §4); was "ab CHF {N}", the one deviation. */}
                         {price != null ? `${pick(FROM, locale)} ${price} CHF` : ""}

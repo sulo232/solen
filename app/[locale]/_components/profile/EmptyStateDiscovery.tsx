@@ -62,10 +62,10 @@ export default function EmptyStateDiscovery({
 
   return (
     <div className="flex min-h-[70vh] flex-col">
-      <h2 className="font-heading text-[22px] font-bold tracking-[-0.01em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {title}
       </h2>
-      <p className="mt-1.5 font-body text-[14px] leading-[1.55] text-s-ink-2">{lead}</p>
+      <p className="mt-1.5 font-body text-[14px] font-normal leading-5 text-s-ink-2">{lead}</p>
 
       {/* Discovery banner — DS-10 scrim, top stays clean */}
       <Link
@@ -80,8 +80,8 @@ export default function EmptyStateDiscovery({
           className="absolute inset-0 flex flex-col justify-end p-4"
           style={{ background: "linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.62))" }}
         >
-          <b className="font-heading text-[18px] font-bold text-white">{bannerTitle}</b>
-          <span className="mt-0.5 font-body text-[13px] text-white/85">{bannerSub}</span>
+          <b className="font-display text-[20px] font-[700] leading-[1.25] text-white">{bannerTitle}</b>
+          <span className="mt-0.5 font-body text-[14px] font-normal leading-5 text-white/85">{bannerSub}</span>
         </span>
       </Link>
 
@@ -95,17 +95,17 @@ export default function EmptyStateDiscovery({
             className={hintIcon === "heart" ? "text-[#FF3366]" : "text-s-ink"}
           />
         </span>
-        <p className="font-body text-[12.5px] leading-[1.5] text-s-ink-2">{hintText}</p>
+        <p className="font-body text-[14px] font-normal leading-5 text-s-ink-2">{hintText}</p>
       </div>
 
       {/* Real-salon rail anchored low */}
       <div className="mt-auto flex items-center justify-between pt-5">
-        <h3 className="font-heading text-[17px] font-semibold tracking-[-0.01em] text-s-ink">
+        <h3 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {railTitle}
         </h3>
         <Link
           href={railHref}
-          className="inline-flex items-center gap-0.5 font-body text-[13.5px] font-semibold text-s-ink transition-colors hover:text-s-ink-2"
+          className="inline-flex items-center gap-0.5 font-body text-[14px] font-[600] leading-5 text-s-ink transition-colors hover:text-s-ink-2"
         >
           Alle
           <ChevronRight size={14} strokeWidth={1.6} aria-hidden />
@@ -120,13 +120,13 @@ export default function EmptyStateDiscovery({
                 <img src={s.cover_photo_url} alt="" className="h-full w-full object-cover" />
               )}
             </span>
-            <span className="mt-2 block font-heading text-[14.5px] font-semibold text-s-ink">
+            <span className="mt-2 block font-heading text-[14px] font-[600] leading-5 text-s-ink">
               {s.name}
             </span>
-            <span className="mt-0.5 flex items-center gap-1 font-body text-[12.5px] text-s-ink-2">
+            <span className="mt-0.5 flex items-center gap-1 font-body text-[14px] font-normal leading-5 text-s-ink-2">
               <Star size={12} className="fill-s-star text-s-star" aria-hidden />
               {s.average_rating != null && (
-                <b className="font-semibold tabular-nums text-s-ink">{s.average_rating.toFixed(1)}</b>
+                <b className="font-[600] tabular-nums text-s-ink">{s.average_rating.toFixed(1)}</b>
               )}
               {s.review_count != null && s.review_count > 0 && (
                 <span className="tabular-nums text-s-accent">({s.review_count})</span>

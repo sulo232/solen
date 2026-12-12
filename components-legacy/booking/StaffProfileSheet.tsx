@@ -90,24 +90,24 @@ export default function StaffProfileSheet({
         <SheetBody>
           <div className="flex flex-col items-center border-b border-s-border pb-6 text-center">
             <Avatar src={staff.avatar_url} name={staff.name} size={88} />
-            <p className="mt-3 font-heading text-[19px] font-bold text-s-ink">{staff.name}</p>
-            {specialty && <p className="mt-1 text-[14px] text-s-ink-2">{specialty}</p>}
+            <p className="mt-3 font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{staff.name}</p>
+            {specialty && <p className="mt-1 text-[14px] font-[400] leading-5 text-s-ink-2">{specialty}</p>}
             {rating != null && reviewCount > 0 && (
               <RatingStars value={rating} count={reviewCount} mode="compact" size="lg" className="mt-2.5" />
             )}
             {staff.bio && (
-              <p className="mt-4 text-[14px] leading-relaxed text-s-ink-2">{staff.bio}</p>
+              <p className="mt-4 text-[14px] font-[400] leading-5 text-s-ink-2">{staff.bio}</p>
             )}
           </div>
 
           <div className="pt-6">
-            <p className="mb-4 font-heading text-[16px] font-bold text-s-ink">{tCommon('reviews')}</p>
+            <p className="mb-4 font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{tCommon('reviews')}</p>
             {loadingReviews ? (
               <div className="grid place-items-center py-6">
                 <Spinner size="sm" />
               </div>
             ) : reviews.length === 0 ? (
-              <p className="text-[14px] italic text-s-ink-2">{tCommon('noReviewsModeration')}</p>
+              <p className="text-[14px] font-[400] leading-5 italic text-s-ink-2">{tCommon('noReviewsModeration')}</p>
             ) : (
               <>
                 <div className="space-y-6">
@@ -118,14 +118,14 @@ export default function StaffProfileSheet({
                         <div className="flex items-center gap-2.5">
                           <Avatar src={r.profiles?.avatar_url} name={who} size="sm" />
                           <div className="min-w-0">
-                            <div className="truncate text-[14px] font-semibold text-s-ink">{who}</div>
-                            <div className="text-[12px] text-s-ink-2">{fmtDate(r.created_at)}</div>
+                            <div className="truncate text-[14px] font-[600] leading-5 text-s-ink">{who}</div>
+                            <div className="text-[14px] font-[400] leading-5 text-s-ink-2">{fmtDate(r.created_at)}</div>
                           </div>
                         </div>
                         {/* psych-ok: per-review 5-star row, not a summary (same as StaffProfilePage's review card) */}
                         <RatingStars value={r.rating} mode="five" size="md" className="mt-2.5" />
                         {r.comment && (
-                          <p className="mt-2.5 text-[14px] leading-relaxed text-s-ink-2">{r.comment}</p>
+                          <p className="mt-2.5 text-[14px] font-[400] leading-5 text-s-ink-2">{r.comment}</p>
                         )}
                       </article>
                     );
@@ -135,7 +135,7 @@ export default function StaffProfileSheet({
                   <button
                     type="button"
                     onClick={() => setShowAllReviews(true)}
-                    className="mt-6 w-full rounded-full border border-s-border py-3 font-heading text-[14px] font-semibold text-s-ink transition-colors hover:border-s-ink/25"
+                    className="mt-6 w-full rounded-full border border-s-border py-3 font-heading text-[14px] font-[600] leading-5 text-s-ink transition-colors hover:border-s-ink/25"
                   >
                     Alle ansehen
                   </button>

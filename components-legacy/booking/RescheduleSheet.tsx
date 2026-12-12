@@ -9,13 +9,33 @@ import { DateTimePicker, type DateTimeValue } from "@/app/[locale]/_components/p
 import Spinner from "@/components-legacy/ui/Spinner";
 import { formatCurrency } from "@/lib/format-currency";
 import type { Booking } from "./BookingCard";
+import { isAvailableSelection, pickerSlots, readAvailability } from "./DateTimeStep";
+import { zurichHhmm } from "@/lib/time/zurich";
 
 // Platform rule mirrored from app/api/bookings/[id]/reschedule/route.ts (RESCHEDULE_MIN_LEAD_HOURS).
 const RESCHEDULE_MIN_LEAD_HOURS = 24;
 
-interface RawSlot {
-  time: string;
-  isAvailable: boolean;
+export function rescheduleSelection(booking: Booking) {
+  if (!booking.salon_id || !booking.service_id || !booking.staff_member_id ||
+      booking.bundle_id === undefined || booking.extras_addons === undefined) return null;
+  const duration = (Date.parse(booking.ends_at) - Date.parse(booking.starts_at)) / 60000;
+  if (!Number.isSafeInteger(duration) || duration <= 0) return null;
+  let extras: unknown;
+  try { extras = booking.extras_addons === null ? [] : JSON.parse(booking.extras_addons); }
+  catch { return null; }
+  if (!Array.isArray(extras)) return null;
+  const serviceIds = [booking.service_id];
+  const optionIds: string[] = [];
+  for (const entry of extras) {
+    if (!entry || typeof entry.id !== "string" || !entry.id ||
+        (entry.option_id != null && (typeof entry.option_id !== "string" || !entry.option_id))) return null;
+    if (!serviceIds.includes(entry.id)) serviceIds.push(entry.id);
+    if (entry.option_id) optionIds.push(entry.option_id);
+  }
+  if (new Set(optionIds).size !== optionIds.length) return null;
+  return { salon_id: booking.salon_id, staff_id: booking.staff_member_id, service_ids: serviceIds.join(","),
+    ...(optionIds.length ? { option_ids: optionIds.join(",") } : {}),
+    ...(booking.bundle_id ? { bundle_id: booking.bundle_id } : {}), duration_minutes: String(duration) };
 }
 
 /**
@@ -51,91 +71,92 @@ export default function RescheduleSheet({
 
   const [value, setValue] = React.useState<DateTimeValue>({ date: null, time: null });
   const [unavailableDates, setUnavailableDates] = React.useState<Set<string>>(new Set());
-  const [slots, setSlots] = React.useState<{ time: string; available: boolean }[]>([]);
+  const [availability, setAvailability] = React.useState<Awaited<ReturnType<typeof readAvailability>>>(null);
   const [isLoadingSlots, setIsLoadingSlots] = React.useState(false);
   const [slotsError, setSlotsError] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [now, setNow] = React.useState(Date.now);
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, [isOpen]);
 
   // Reset local picker state each time the sheet opens (possibly for a different booking).
   React.useEffect(() => {
     if (!isOpen) return;
     setValue({ date: null, time: null });
-    setSlots([]);
+    setAvailability(null);
+    setUnavailableDates(new Set());
+    setSlotsError(null);
     setError(null);
   }, [isOpen, booking?.id]);
 
   const hoursUntilBooking = booking
-    ? (new Date(booking.starts_at).getTime() - Date.now()) / (1000 * 60 * 60)
+    ? (new Date(booking.starts_at).getTime() - now) / (1000 * 60 * 60)
     : 0;
   const windowPassed = hoursUntilBooking < RESCHEDULE_MIN_LEAD_HOURS;
 
-  const durationMinutes = booking
-    ? booking.service?.duration_minutes ??
-      Math.round((new Date(booking.ends_at).getTime() - new Date(booking.starts_at).getTime()) / (1000 * 60))
-    : 0;
-
-  const staffId = booking?.staff?.id ?? "";
+  const selection = booking ? rescheduleSelection(booking) : null;
+  const selectionKey = selection ? JSON.stringify([booking?.id, selection]) : "";
+  const date = value.date?.toString() ?? null;
+  const key = JSON.stringify([selectionKey, date]);
+  const currentAvailability = availability?.key === key ? availability : null;
+  const selectedSlot = currentAvailability?.slots.find((slot) => slot.startsAt === value.time);
+  const valid = isAvailableSelection(currentAvailability, key, date, selectedSlot?.time ?? null, value.time, now);
 
   // Fetch unavailable dates for this booking's salon/staff/service (mirrors DateTimeStep.tsx:80).
   React.useEffect(() => {
-    if (!isOpen || !booking || windowPassed) return;
-    let alive = true;
+    if (!isOpen || !selection || windowPassed) return;
+    const controller = new AbortController();
     (async () => {
       try {
-        const params = new URLSearchParams({
-          salon_id: booking.salon_id,
-          staff_id: staffId,
-          service_ids: booking.service_id,
-        });
-        const res = await fetch(`/api/availability/unavailable-dates?${params}`);
+        const params = new URLSearchParams(selection);
+        const res = await fetch(`/api/availability/unavailable-dates?${params}`, { signal: controller.signal });
         if (!res.ok) throw new Error("Failed to fetch unavailable dates");
         const data = await res.json();
-        if (alive) setUnavailableDates(new Set(data.unavailableDates || []));
+        if (!Array.isArray(data.unavailableDates)) throw new Error("Invalid unavailable dates");
+        if (!controller.signal.aborted) setUnavailableDates(new Set(data.unavailableDates));
       } catch (err) {
-        console.error("[RescheduleSheet] Failed to fetch unavailable dates:", err);
+        if (!controller.signal.aborted) {
+          console.error("[RescheduleSheet] Failed to fetch unavailable dates:", err);
+          setSlotsError(tTime("errorFetchingSlots"));
+        }
       }
     })();
     return () => {
-      alive = false;
+      controller.abort();
     };
-  }, [isOpen, booking, windowPassed, staffId]);
+  }, [isOpen, selectionKey, windowPassed, tTime]);
 
   // Fetch time slots when a date is picked (mirrors DateTimeStep.tsx:106).
   React.useEffect(() => {
-    if (!isOpen || !booking || !value.date || windowPassed) return;
-    let alive = true;
+    if (!isOpen || !selection || !date || windowPassed) return;
+    const controller = new AbortController();
     setIsLoadingSlots(true);
     setSlotsError(null);
+    setAvailability(null);
     (async () => {
       try {
-        const params = new URLSearchParams({
-          salon_id: booking.salon_id,
-          date: value.date!.toString(),
-          staff_id: staffId,
-          service_ids: booking.service_id,
-          duration_minutes: String(durationMinutes),
-        });
-        const res = await fetch(`/api/availability/time-slots?${params}`);
-        if (!res.ok) throw new Error("Failed to fetch time slots");
-        const data = await res.json();
-        if (alive) {
-          setSlots((data.slots ?? []).map((s: RawSlot) => ({ time: s.time, available: s.isAvailable })));
-        }
+        const result = await readAvailability(key, selection, date, Number(selection.duration_minutes), controller.signal);
+        if (!controller.signal.aborted) setAvailability(result);
       } catch (err) {
-        console.error("[RescheduleSheet] Failed to fetch time slots:", err);
-        if (alive) {
+        if (!controller.signal.aborted) {
+          console.error("[RescheduleSheet] Failed to fetch time slots:", err);
           setSlotsError(tTime("errorFetchingSlots"));
-          setSlots([]);
+          setAvailability(null);
         }
       } finally {
-        if (alive) setIsLoadingSlots(false);
+        if (!controller.signal.aborted) setIsLoadingSlots(false);
       }
     })();
     return () => {
-      alive = false;
+      controller.abort();
     };
-  }, [isOpen, booking, value.date, windowPassed, staffId, durationMinutes, tTime]);
+  }, [isOpen, selectionKey, date, key, windowPassed, tTime]);
 
   if (!booking) return null;
 
@@ -150,13 +171,14 @@ export default function RescheduleSheet({
       : null;
 
   const confirmReschedule = async () => {
-    if (!value.date || !value.time) return;
+    if (submitting || isLoadingSlots || !value.date || !value.time || !selection ||
+        Date.parse(booking.starts_at) - Date.now() < RESCHEDULE_MIN_LEAD_HOURS * 3600000 ||
+        !isAvailableSelection(currentAvailability, key, date, selectedSlot?.time ?? null, value.time)) return;
     setSubmitting(true);
     setError(null);
     try {
-      const dateStr = value.date.toString();
-      const newStartsAt = new Date(`${dateStr}T${value.time}:00`).toISOString();
-      const newEndsAt = new Date(new Date(newStartsAt).getTime() + durationMinutes * 60_000).toISOString();
+      const newStartsAt = value.time;
+      const newEndsAt = new Date(Date.parse(newStartsAt) + Number(selection.duration_minutes) * 60_000).toISOString();
       const response = await fetch(`/api/bookings/${booking.id}/reschedule`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -190,26 +212,26 @@ export default function RescheduleSheet({
         {windowPassed ? (
           // No point repeating the 24h policy line here, the message below already states it
           // specifically for this booking (copy economy: don't say the same fact twice).
-          <p className="rounded-card bg-s-bg-sunken px-[18px] py-4 text-[14px] leading-relaxed text-s-ink-2">
+          <p className="rounded-card bg-s-bg-sunken px-[18px] py-4 text-[14px] font-[400] leading-5 text-s-ink-2">
             {t("rescheduleWindowPassed")}
           </p>
         ) : (
-          <div className="flex gap-2 rounded-[12px] border border-s-border px-3 py-2.5 text-[12px] leading-relaxed text-s-ink-2">
+          <div className="flex gap-2 rounded-[12px] border border-s-border px-3 py-2.5 text-[14px] font-[400] leading-5 text-s-ink-2">
             <Info size={14} strokeWidth={1.6} className="mt-0.5 shrink-0" aria-hidden />
             <span>{paidChf > 0 ? t("rescheduleLeadPaid", { amount: formatCurrency(paidChf, locale) }) : t("rescheduleLead")}</span>
           </div>
         )}
 
-        {!windowPassed && (
+        {!windowPassed && selection && (
           <div className="mt-5">
             <DateTimePicker
               value={value}
               onChange={setValue}
               dateLayout="strip"
               selectedTone="accent"
-              slots={slots}
+              slots={pickerSlots(currentAvailability?.slots ?? [])}
               isLoadingSlots={isLoadingSlots}
-              minDate={today(getLocalTimeZone())}
+              minDate={today("Europe/Zurich")}
               isDateDisabled={(d) => unavailableDates.has(d.toString())}
               dateLabel={tDate("pickDate")}
               timeLabel={tTime("title")}
@@ -222,29 +244,31 @@ export default function RescheduleSheet({
               }}
               emptySlotContent={
                 slotsError ? (
-                  <p className="py-4 text-center text-sm text-s-ink-2">{slotsError}</p>
+                  <p className="py-4 text-center text-[14px] font-[400] leading-5 text-s-ink-2">{slotsError}</p>
                 ) : (
-                  <p className="py-4 text-center text-sm text-s-ink-2">{tTime("noSlotsAvailable")}</p>
+                  <p className="py-4 text-center text-[14px] font-[400] leading-5 text-s-ink-2">{tTime("noSlotsAvailable")}</p>
                 )
               }
             />
           </div>
         )}
 
-        {error && <p className="mt-4 text-sm text-s-error">{error}</p>}
+        {!windowPassed && !selection && <p className="mt-4 text-[14px] font-[400] leading-5 text-s-error">{tTime("errorFetchingSlots")}</p>}
+
+        {error && <p className="mt-4 text-[14px] font-[400] leading-5 text-s-error">{error}</p>}
       </SheetBody>
       <SheetCTARow layout="primary-only">
         <button
           type="button"
           onClick={confirmReschedule}
-          disabled={windowPassed || !value.date || !value.time || submitting}
-          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink text-[15px] font-semibold text-white transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+          disabled={windowPassed || !valid || isLoadingSlots || submitting}
+          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink text-[15px] font-[600] text-white transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {submitting && <Spinner size="sm" invert />}
           {windowPassed
             ? t("rescheduleWindowPassedCta")
             : targetLabel && value.time
-              ? t("rescheduleCta", { date: targetLabel, time: value.time })
+              ? t("rescheduleCta", { date: targetLabel, time: zurichHhmm(new Date(value.time)) })
               : t("reschedulePickPrompt")}
         </button>
       </SheetCTARow>

@@ -15,23 +15,36 @@ import { validateBody, profileNotificationsMarkReadSchema } from "@/lib/validati
  *   GET   → { items: latest 50, unread }
  *   PATCH → { all: true } or { ids: [...] } → read = true
  */
+// Rows the crons write only as sent-once guards (birthday-messages, rebooking-nudge, welcome-series,
+// salon-onboarding). They carry internal English text, so they never reach the customer's feed or badge.
+function hideSendMarkers<Q extends { not: (c: string, op: string, v: string) => Q }>(q: Q): Q {
+  return q
+    .not("type", "in", "(birthday_message,rebooking_nudge)")
+    .not("type", "like", "welcome_series_day%")
+    .not("type", "like", "salon_onboarding_day%");
+}
+
 export async function GET() {
   const supabase = await createServerSupabaseClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ message: "Unauthorized", code: "UNAUTHORIZED" }, { status: 401 });
 
   const [listRes, unreadRes] = await Promise.all([
-    supabase
-      .from("notifications")
-      .select("id, type, title, body, data, read, created_at")
-      .eq("user_id", user.id)
+    hideSendMarkers(
+      supabase
+        .from("notifications")
+        .select("id, type, title, body, data, read, created_at")
+        .eq("user_id", user.id),
+    )
       .order("created_at", { ascending: false })
       .limit(50),
-    supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .eq("read", false),
+    hideSendMarkers(
+      supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("read", false),
+    ),
   ]);
 
   if (listRes.error) {

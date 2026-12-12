@@ -121,7 +121,7 @@ const GuestBookingForm = forwardRef<GuestBookingFormHandle, GuestBookingFormProp
 
     const inputBase = cn( // mockup-ok: dead-class removal only, base input law already renders this fill/border/radius for type=text/tel/email (V3-D-input-fill-2026-07-17)
       "w-full px-3.5 py-3",
-      "font-body text-[15px] text-s-ink placeholder:text-s-ink-2",
+      "font-body text-[14px] font-[400] leading-5 text-s-ink placeholder:text-s-ink-2",
       "transition-[border-color,box-shadow] duration-150 ease-snap appearance-none",
     );
     /* !important: the base input law (globals.css) already out-specifies a plain
@@ -135,7 +135,7 @@ const GuestBookingForm = forwardRef<GuestBookingFormHandle, GuestBookingFormProp
         <div>
           <label
             htmlFor="guest-name"
-            className="flex items-center gap-1.5 text-[13px] font-medium text-s-ink mb-[7px]"
+            className="flex items-center gap-1.5 text-[14px] font-[500] leading-5 text-s-ink mb-[7px]"
           >
             <User size={14} strokeWidth={1.6} className="text-s-ink-2" aria-hidden />
             {t("nameLabel")}
@@ -159,7 +159,7 @@ const GuestBookingForm = forwardRef<GuestBookingFormHandle, GuestBookingFormProp
             <p
               id="guest-name-error"
               role="alert"
-              className="flex items-center gap-1.5 text-[12.5px] text-s-error mt-1.5"
+              className="flex items-center gap-1.5 text-[14px] font-[400] leading-5 text-s-error mt-1.5"
             >
               <AlertCircle size={13} aria-hidden />
               {errors.name}
@@ -171,14 +171,14 @@ const GuestBookingForm = forwardRef<GuestBookingFormHandle, GuestBookingFormProp
         <div>
           <label
             htmlFor="guest-phone"
-            className="flex items-center gap-1.5 text-[13px] font-medium text-s-ink mb-[7px]"
+            className="flex items-center gap-1.5 text-[14px] font-[500] leading-5 text-s-ink mb-[7px]"
           >
             <Phone size={14} strokeWidth={1.6} className="text-s-ink-2" aria-hidden />
             {t("phoneLabel")}
           </label>
           <div className="flex gap-2">
             <span
-              className="flex items-center shrink-0 px-3.5 rounded-input border border-s-border bg-s-bg-sunken text-[14px] font-medium text-s-ink"
+              className="flex items-center shrink-0 px-3.5 rounded-input border border-s-border bg-s-bg-sunken text-[14px] font-[500] leading-5 text-s-ink"
               aria-hidden
             >
               +41
@@ -202,13 +202,13 @@ const GuestBookingForm = forwardRef<GuestBookingFormHandle, GuestBookingFormProp
             <p
               id="guest-phone-error"
               role="alert"
-              className="flex items-center gap-1.5 text-[12.5px] text-s-error mt-1.5"
+              className="flex items-center gap-1.5 text-[14px] font-[400] leading-5 text-s-error mt-1.5"
             >
               <AlertCircle size={13} aria-hidden />
               {errors.phone}
             </p>
           ) : (
-            <p id="guest-phone-hint" className="text-[12px] text-s-ink-2 mt-1.5">
+            <p id="guest-phone-hint" className="text-[14px] font-[400] leading-5 text-s-ink-2 mt-1.5">
               {t("phoneHint")}
             </p>
           )}
@@ -218,11 +218,11 @@ const GuestBookingForm = forwardRef<GuestBookingFormHandle, GuestBookingFormProp
         <div>
           <label
             htmlFor="guest-email"
-            className="flex items-center gap-1.5 text-[13px] font-medium text-s-ink mb-[7px]"
+            className="flex items-center gap-1.5 text-[14px] font-[500] leading-5 text-s-ink mb-[7px]"
           >
             <Mail size={14} strokeWidth={1.6} className="text-s-ink-2" aria-hidden />
             {t("emailLabel")}
-            <span className="font-normal text-s-ink-2 text-[12px]">| {t("optional")}</span>
+            <span className="text-s-ink-2 text-[14px] font-[400] leading-5">| {t("optional")}</span>
           </label>
           {/* mockup-ok: dead-class removal only, base input law already renders this fill/border/radius (V3-D-input-fill-2026-07-17) */}
           <input
@@ -244,13 +244,13 @@ const GuestBookingForm = forwardRef<GuestBookingFormHandle, GuestBookingFormProp
             <p
               id="guest-email-error"
               role="alert"
-              className="flex items-center gap-1.5 text-[12.5px] text-s-error mt-1.5"
+              className="flex items-center gap-1.5 text-[14px] font-[400] leading-5 text-s-error mt-1.5"
             >
               <AlertCircle size={13} aria-hidden />
               {errors.email}
             </p>
           ) : (
-            <p id="guest-email-hint" className="text-[12px] text-s-ink-2 mt-1.5">
+            <p id="guest-email-hint" className="text-[14px] font-[400] leading-5 text-s-ink-2 mt-1.5">
               {t("emailHint")}
             </p>
           )}

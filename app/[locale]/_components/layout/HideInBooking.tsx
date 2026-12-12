@@ -20,6 +20,7 @@ export default function HideInBooking({
   hideOnDashboard = false,
   hideOnAccount = false,
   coverSalonDetail = false,
+  tabBar = false,
 }: {
   children: ReactNode;
   showOnAuth?: boolean;
@@ -37,6 +38,10 @@ export default function HideInBooking({
    *  self-contained hero with its own back arrow (Fresha pattern); opt the
    *  global Header + Breadcrumb out so the page leads with the hero. */
   coverSalonDetail?: boolean;
+  /** The wrapped child is the BottomNav tab bar: it stays on its own tab destinations. Saved
+   *  (/inspo/saved) is a tab, and hiding the bar there made it vanish the moment it was tapped,
+   *  which also killed the tab-switch morph (found 2026-10-07). */
+  tabBar?: boolean;
 }) {
   const pathname = usePathname() ?? "/";
   if (!pathname) return <>{children}</>;
@@ -69,7 +74,7 @@ export default function HideInBooking({
   // V3-D414: board detail + saved (/inspo/board/[id], /inspo/saved, /inspo/saved/[id]) are focused views
   // with their own back button. Drop the marketing chrome (city bar, header, breadcrumb, footer) so there aren't
   // doubled back/cancel controls stacked above them. The feed (/inspo) is unaffected and keeps its header.
-  if (/\/inspo\/(board|saved)(\/|$)/.test(pathname)) return null;
+  if (/\/inspo\/(board|saved)(\/|$)/.test(pathname) && !(tabBar && /\/inspo\/saved\/?$/.test(pathname))) return null;
 
   // The look-detail page (/inspo/<uuid>) is a focused PDP-style view: a full-bleed hero with its own frosted
   // back + heart over the photo. Drop the global chrome so the hero leads and the back isn't doubled. Matched by the

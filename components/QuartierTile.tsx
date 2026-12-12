@@ -33,7 +33,7 @@ export default function QuartierTile({
   return (
     <Link
       href={`/${locale}/coiffeur?quartier=${slug}`}
-      className="relative flex-shrink-0 w-40 h-24 rounded-card bg-white shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between p-3 overflow-hidden group"
+      className="relative flex-shrink-0 w-40 h-24 rounded-card bg-white border border-s-border transition-all duration-200 flex flex-col justify-between p-3 overflow-hidden group"
     >
       {/* Icon background */}
       {(() => {
@@ -43,15 +43,15 @@ export default function QuartierTile({
 
       {/* Top row */}
       <div className="flex items-start justify-between">
-        <p className="font-heading font-semibold text-s-ink text-sm leading-tight">{name}</p>
+        <p className="font-heading font-[500] text-s-ink text-[14px] leading-5">{name}</p>
         {favorited && <Heart className="w-4 h-4 fill-s-coral text-s-coral shrink-0" />}
       </div>
 
       {/* Bottom row */}
       <div className="flex items-center gap-1.5">
-        <span className="text-xs data-text text-s-ink/50">{count} Salons</span>
+        <span className="text-[14px] leading-5 data-text text-s-ink/50">{count} Salons</span>
         {visited && (
-          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-pill bg-s-coral/10 text-s-coral text-[10px] font-medium">
+          <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-pill bg-s-coral/10 text-s-coral text-[13px] font-[600] leading-[18px]">
             <CheckCircle className="w-2.5 h-2.5" />
             Besucht
           </span>

@@ -49,11 +49,12 @@ export async function GET(request: NextRequest) {
     const dateStr = targetDate.toISOString().split("T")[0];
 
     // Find salons created on that day (already a single query, unchanged).
-    const { data: salons } = await admin
+    const { data: salons, error: salonsError } = await admin
       .from("salons")
       .select("id, owner_id, name, cover_photo_url, description_de")
       .gte("created_at", `${dateStr}T00:00:00Z`)
       .lt("created_at", `${dateStr}T23:59:59Z`);
+    if (salonsError) { errorMsgs.push(`day${daysAgo} salon read failed: ${salonsError.message}`); continue; }
 
     if (!salons?.length) continue;
 
@@ -64,10 +65,13 @@ export async function GET(request: NextRequest) {
     // RING 3a: batch the per-salon reads (owner email+locale, sent-once guard,
     // and, day 4/8 only, the active-services count) into ONE IN-list query
     // each for the whole day-group instead of one query per salon.
-    const [{ data: profiles }, { data: alreadySentRows }] = await Promise.all([
+    const [{ data: profiles, error: profilesError }, { data: alreadySentRows, error: sentError }] = await Promise.all([
       admin.from("profiles").select("id, email, locale, notification_email").in("id", ownerIds),
       admin.from("notifications").select("user_id, data").eq("type", notifType).in("user_id", ownerIds),
     ]);
+    // A failed sent-once read would re-send the whole day-group, so skip it and turn the run red.
+    const guardError = profilesError ?? sentError;
+    if (guardError) { errorMsgs.push(`day${daysAgo} guard read failed: ${guardError.message}`); continue; }
 
     const profileById = new Map((profiles ?? []).map((p) => [p.id, p]));
     const alreadySent = new Set(
@@ -76,11 +80,12 @@ export async function GET(request: NextRequest) {
 
     let serviceCountBySalon: Map<string, number> | null = null;
     if (daysAgo === 4 || daysAgo === 8) {
-      const { data: activeServices } = await admin
+      const { data: activeServices, error: servicesError } = await admin
         .from("services")
         .select("salon_id")
         .in("salon_id", salonIds)
         .eq("is_active", true);
+      if (servicesError) { errorMsgs.push(`day${daysAgo} services read failed: ${servicesError.message}`); continue; }
       serviceCountBySalon = new Map();
       for (const row of activeServices ?? []) {
         serviceCountBySalon.set(row.salon_id, (serviceCountBySalon.get(row.salon_id) ?? 0) + 1);

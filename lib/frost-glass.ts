@@ -20,3 +20,16 @@ export const FROST_GLASS: CSSProperties = {
   border: "1px solid rgba(255, 255, 255, 0.6)",
   boxShadow: "0 1px 3px rgba(0, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.4)",
 };
+
+/**
+ * FROST_PILL: the label pill that sits on a photo (card badge, Popular looks name). Owner 2026-10-22:
+ * the fresha.com recipe (70% white, 6px blur) read "too transparent", asked for more blur. 85% white
+ * and 12px blur keep the photo's colour showing through while the label stays on a calm field.
+ * Shadow is Fresha's measured badge shadow.
+ */
+export const FROST_PILL: CSSProperties = {
+  background: "rgba(255, 255, 255, 0.85)",
+  backdropFilter: "blur(12px)",
+  WebkitBackdropFilter: "blur(12px)",
+  boxShadow: "0 1px 6px rgba(19, 19, 19, 0.12), 0 0 0 1px rgba(19, 19, 19, 0.04)",
+};

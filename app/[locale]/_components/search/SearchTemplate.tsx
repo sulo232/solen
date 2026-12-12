@@ -34,6 +34,7 @@
  * Fresha's US/UK markets; map opens on demand). Mobile uses FAB toggle.
  */
 
+import { NavSearchIcon } from "../layout/NavIcons";
 import * as React from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -44,12 +45,11 @@ import { useCookieConsent } from "@/app/[locale]/_components/primitives/CookieCo
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import Image from "next/image";
 import {
-  ArrowLeft,
+  ChevronLeft,
   ChevronDown,
   X,
   Map as MapIcon,
   List as ListIcon,
-  Search,
   Menu,
   // V3-D388: amenity facet icons — same lucide set SalonAdditionalInfo uses on
   // the PDP, so the filter sheet and the salon page read as one icon language.
@@ -86,7 +86,8 @@ import { cn } from "@/lib/utils";
 import { SalonResultCard } from "./SalonResultCard";
 import { MapSalonDetail } from "./MapSalonDetail";
 import { CategoryBrowseRails } from "./CategoryBrowseRails";
-import { CategoryMobileRails } from "./CategoryMobileRails";
+import { CategoryMobileRails, WalkInMobileList } from "./CategoryMobileRails";
+import { SkeletonCard, SkeletonRail } from "../primitives/SkeletonCard";
 import type { SalonCategory } from "@/lib/types";
 import { AMENITIES_SELF_REPORTED } from "../salon/_shared";
 import { getCityName, getCityCoords, slugFromCity, DEFAULT_CITY_SLUG, ALL_CITIES_PARAM, type CitySlug } from "@/lib/cities";
@@ -177,6 +178,13 @@ type Salon = {
   // all 264 service rows carry all four.
   min_price_service_fr?: string | null;
   min_price_service_it?: string | null;
+  // The ONE service a card names + its price (most-booked service); card_price_varies => keep "from".
+  card_price?: number | null;
+  card_price_varies?: boolean;
+  card_service_de?: string | null;
+  card_service_en?: string | null;
+  card_service_fr?: string | null;
+  card_service_it?: string | null;
   distance_meters?: number | null;
   latitude?: number | null;
   longitude?: number | null;
@@ -275,7 +283,6 @@ function SalonCardSkeleton() {
         className={cn(
           // V3-D350: rounded-card to match the Airbnb result card photo radius.
           "aspect-square w-full rounded-card",
-          "bg-gradient-to-r from-s-bg-sunken via-white to-s-bg-sunken",
           "skeleton-shimmer",
         )}
         aria-hidden
@@ -921,7 +928,9 @@ export default function SearchTemplate({
   // I2 mockup-ok (public/_mockups/home-v3/search-a.html .sa-band, "padding 4px 0 8px"):
   // bottom was 0 at rest, approved chrome wants a constant 8. Range collapsed to
   // [8, 8] so the value matches without touching the scrollProgress mechanism itself.
-  const bandPaddingBottom = useTransform(scrollProgress, [0, 1], [8, 8]); // mockup-ok
+  // 2026-10-07: 8 -> 12 to match the home band (HomeSearchPill pb-3), now that CategoryPillRow's
+  // top padding is 8 instead of 20; pill-to-chips stays 20 on every route.
+  const bandPaddingBottom = useTransform(scrollProgress, [0, 1], [12, 12]); // mockup-ok
   const pillShadowOpacity = useTransform(scrollProgress, [0, 1], [0, 0.13]);
   const pillBoxShadow = useTransform(
     pillShadowOpacity,
@@ -1364,8 +1373,11 @@ export default function SearchTemplate({
             // now carries the constant approved value. `pillBoxShadow`/`pillShadowOpacity`
             // stay declared (untouched state per the I2 brief) but are no longer consumed here.
           >
-            <Search size={12} strokeWidth={2.4} className="shrink-0 text-s-ink" /> {/* mockup-ok: variant C icon, owner pick 2026-08-10 */}
-            <span className="min-w-0 flex-1">
+            <NavSearchIcon size={18} strokeWidth={2} className="shrink-0 text-s-ink" /> {/* owner 2026-10-07: his Search SVG in every search bar */}
+            {/* Not flex-1: the label used to fill the bar and centre itself, leaving the icon
+                stranded at the left edge ("not balanced", owner 2026-10-07). Icon and label now
+                centre together, exactly like the home pill. */}
+            <span className="min-w-0">
               {/* I2 mockup-ok (search-a.html .sa-l1): 14px -> 16px, the approved chrome's
                   first-line size. */}
               <span className="block truncate font-body text-[14px] font-medium text-s-ink"> {/* mockup-ok: variant C label, owner pick 2026-08-10 */}
@@ -1472,7 +1484,7 @@ export default function SearchTemplate({
             // height/width-only change (h-9 w-9 to h-11 w-11), same colors, radius, icon.
             className={cn(
               "grid h-11 w-11 shrink-0 place-items-center rounded-full border",
-              "transition-[background-color,border-color,color,transform] duration-150 ease-glide",
+              "transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-glide",
               "active:scale-[0.94] active:duration-[80ms]",
               "focus-visible:outline-none",
               activeFilterCount > 0
@@ -1507,7 +1519,7 @@ export default function SearchTemplate({
             </span>
           </button>
           <div
-            className="scrollbar-none flex min-w-0 flex-1 items-center gap-2 overflow-x-auto"
+            className="scrollbar-none -my-3 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-2 -mx-2 py-3" // py-3/-my-3 and px-2/-mx-2: room for the picked pill's shadow, same layout
             style={{ scrollbarWidth: "none" }}
           >
             {/* V3-D386: dropdown filter pills (match the map sheet). Sort lives in
@@ -1527,15 +1539,15 @@ export default function SearchTemplate({
                   // mockup-ok: 44px a11y floor (CLAUDE.md design contract, interactive controls >= 44px / h-11);
                   // height-only change (h-9 to h-11), same colors, radius, text.
                   className={cn(
-                    "inline-flex h-11 shrink-0 items-center gap-1 rounded-pill pl-3.5 pr-2.5 font-body text-[13.5px] font-medium leading-none",
-                    "transition-[background-color,border-color,color,transform] duration-150 ease-glide",
+                    "inline-flex h-11 shrink-0 items-center gap-1 rounded-pill pl-[18px] pr-2.5 font-body text-[15px] font-[500] leading-[18px]",
+                    "transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-glide",
                     "active:scale-[0.97] active:duration-[80ms]",
                     "focus-visible:outline-none",
                     p.active
                       // Owner 2026-07-01: selected = NEUTRAL (ink hairline + sunken fill + ink text),
                       // NOT blue. Supersedes the V3-D450 blue-pill , owner "don't like the blue, grey/sink it".
-                      ? "border border-transparent bg-s-bg-sunken text-s-ink font-semibold"
-                      : "border border-s-border bg-white text-s-ink hover:bg-s-bg-sunken",
+                      ? "border border-transparent bg-white text-s-ink shadow-[0_2px_8px_rgba(0,0,0,0.10)]"
+                      : "border border-transparent bg-s-bg-sunken text-s-ink", // Owner 2026-11-17 (/dev/chip-questions B, "the black fill fuck no"): chips rest grey, no edge; the picked one is white and lifted. 15/500, no weight change.
                   )}
                 >
                   {/* V3-D421L (owner: "stop adding dotts everywhere"): no leading dot.
@@ -1557,7 +1569,7 @@ export default function SearchTemplate({
 
       {/* Optional aboveSlot (e.g. CoiffeurAboveGrid) — collapsed details */}
       {aboveSlot && (
-        <div className="mx-auto w-full max-w-[1280px] px-3 pt-4 md:px-6">
+        <div className="mx-auto w-full max-w-[1280px] px-4 pt-4 md:px-6">
           {aboveSlot}
         </div>
       )}
@@ -1591,7 +1603,7 @@ export default function SearchTemplate({
         ) : error ? (
           <span />
         ) : total > 0 ? (
-          <p className="font-display text-[16px] font-semibold tracking-[-0.01em] text-s-ink">
+          <p className="font-display text-[16px] font-medium leading-[22px] tracking-[-0.01em] text-s-ink">
             {/* tabular-nums so the count doesn't reflow/jitter as filters change the digit count. */}
             <span className="tabular-nums">{total}</span> {pluralSalons(total, tx)}
             {activeCity ? <>{t("inCity", { city: cityName })}</> : null}
@@ -1617,17 +1629,17 @@ export default function SearchTemplate({
               aria-expanded={sortOpen}
               aria-label={t("sortAria", { label: sortLabel })}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-pill border px-3 py-1.5",
-                "font-body text-[13px] font-medium leading-none",
-                "transition-[border-color,transform] duration-150 ease-glide",
+                "inline-flex items-center gap-1.5 rounded-pill border pl-[18px] pr-3 py-1.5",
+                "font-body text-[15px] font-[500] leading-[18px]",
+                "transition-[background-color,box-shadow,transform] duration-150 ease-glide",
                 "active:scale-[0.97] active:duration-[80ms]",
                 "focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2",
                 // mockup-ok: 44px a11y floor (CLAUDE.md design contract, interactive controls >= 44px / h-11);
                 // height-only change (min-h-[36px] to min-h-[44px]), same colors, radius, text.
                 "min-h-[44px]",
                 sort !== "rating"
-                  ? "border-s-border bg-s-bg-sunken text-s-ink font-semibold hover:bg-s-border"
-                  : "border-s-border bg-white text-s-ink hover:bg-s-bg-sunken",
+                  ? "border-transparent bg-white text-s-ink shadow-[0_2px_8px_rgba(0,0,0,0.10)]"
+                  : "border-transparent bg-s-bg-sunken text-s-ink", // Owner 2026-11-17 (/dev/chip-questions B, "the black fill fuck no"): chips rest grey, no edge; the picked one is white and lifted. 15/500, no weight change.
               )}
             >
               <span>{sortLabel}</span>
@@ -1653,9 +1665,9 @@ export default function SearchTemplate({
                     }}
                     className={cn(
                       "block w-full rounded-[10px] px-3 py-2 text-left",
-                      "font-body text-[14px] transition-colors duration-150",
+                      "font-body text-[14px] leading-5 transition-colors duration-150",
                       opt.value === sort
-                        ? "bg-s-bg-sunken font-semibold text-s-ink"
+                        ? "bg-s-bg-sunken font-medium text-s-ink"
                         : "text-s-ink hover:bg-s-bg-sunken",
                     )}
                   >
@@ -1671,7 +1683,7 @@ export default function SearchTemplate({
       {/* Result grid + optional desktop map split */}
       <div
         className={cn(
-          "mx-auto w-full max-w-[1280px] px-3 pb-12 pt-4 md:px-6",
+          "mx-auto w-full max-w-[1280px] px-4 pb-12 pt-4 md:px-6",
           mapOpen && "md:grid md:grid-cols-[1fr_minmax(380px,46%)] md:gap-6",
         )}
       >
@@ -1684,16 +1696,34 @@ export default function SearchTemplate({
           {error ? (
             <ErrorState onRetry={() => router.refresh()} message={error} />
           ) : loading ? (
-            <div
-              className={cn(
-                "grid grid-cols-2 gap-x-3 gap-y-4 md:gap-x-5 md:gap-y-6",
-                mapOpen ? "lg:grid-cols-2" : "md:grid-cols-3 lg:grid-cols-4",
-              )}
-            >
-              {Array.from({ length: 8 }).map((_, i) => (
-                <SalonCardSkeleton key={i} />
-              ))}
-            </div>
+            <>
+              {/* Phone loader copies what the phone will actually show (owner 2026-10-07, the
+                  walk-in list "looks really weird"): it drew a 2-column grid that the phone never
+                  renders. Category routes show rails, walk-in and /search show one card per row. */}
+              <div className="md:hidden">
+                {activeCategory && !walkIn && !listLayout && !gridLayout ? (
+                  <div className="-mx-4">
+                    <SkeletonRail />
+                    <SkeletonRail />
+                  </div>
+                ) : (
+                  <div className="flex flex-col gap-6">
+                    <SkeletonCard />
+                    <SkeletonCard />
+                  </div>
+                )}
+              </div>
+              <div
+                className={cn(
+                  "hidden md:grid grid-cols-2 gap-x-3 gap-y-4 md:gap-x-5 md:gap-y-6",
+                  mapOpen ? "lg:grid-cols-2" : "md:grid-cols-3 lg:grid-cols-4",
+                )}
+              >
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <SalonCardSkeleton key={i} />
+                ))}
+              </div>
+            </>
           ) : salons.length === 0 ? (
             <EmptyState
               locale={locale}
@@ -1730,13 +1760,24 @@ export default function SearchTemplate({
                   CATEGORY route (activeCategory set), this flat feed is replaced by
                   CategoryMobileRails (Top <Category> / Nearby / Available this week). /search
                   (no activeCategory) keeps this exact flat feed unchanged. */}
+              {!listLayout && !gridLayout && walkIn && (
+                <div className="md:hidden">
+                  <WalkInMobileList
+                    salons={salons}
+                    title={t("pillWalkIn")}
+                    category={activeCategory ? safeCategory([activeCategory]) : undefined}
+                    cityName={cityName}
+                    favoriteIds={favoriteIds}
+                  />
+                </div>
+              )}
               {!listLayout && !gridLayout && !walkIn && (
                 <div className="md:hidden">
                   {activeCategory ? (
                     <CategoryMobileRails
                       salons={salons}
                       locale={locale}
-                      category={activeCategory}
+                      category={safeCategory([activeCategory])}
                       categoryLabel={categoryLabel}
                       cityName={cityName}
                       favoriteIds={favoriteIds}
@@ -1769,8 +1810,9 @@ export default function SearchTemplate({
                           // label, and an AVERAGE is not a floor , half the salon's services cost
                           // less than it, so the advertised starting price was unreachable. PBV
                           // Art. 13 requires a from-price to be the genuine lower limit.
-                          priceFromCHF={s.min_price ?? null}
-                          priceFromService={nameForLocale({ de: s.min_price_service_de ?? null, en: s.min_price_service_en ?? null, fr: s.min_price_service_fr ?? null, it: s.min_price_service_it ?? null }, locale)}
+                          priceFromCHF={s.card_price ?? null}
+                          priceVaries={s.card_price_varies ?? false}
+                          priceFromService={nameForLocale({ de: s.card_service_de ?? null, en: s.card_service_en ?? null, fr: s.card_service_fr ?? null, it: s.card_service_it ?? null }, locale)}
                           reviewCount={s.review_count ?? null}
                           services={s.services}
                           isSaved={favoriteIds.has(s.id)}
@@ -1794,7 +1836,7 @@ export default function SearchTemplate({
               <div
                 className={cn(
                   "salon-card-stagger",
-                  !listLayout && !gridLayout && !walkIn && "hidden md:grid",
+                  !listLayout && !gridLayout && "hidden md:grid",
                   listLayout
                     ? cn(
                         // V3-D355: list rows stack vertically. Map closed on desktop:
@@ -1844,8 +1886,9 @@ export default function SearchTemplate({
                     }
                     distanceMeters={s.distance_meters ?? null}
                     // min_price, not avg_price , see the note on the sibling card above.
-                    priceFromCHF={s.min_price ?? null}
-                    priceFromService={nameForLocale({ de: s.min_price_service_de ?? null, en: s.min_price_service_en ?? null, fr: s.min_price_service_fr ?? null, it: s.min_price_service_it ?? null }, locale)}
+                    priceFromCHF={s.card_price ?? null}
+                    priceVaries={s.card_price_varies ?? false}
+                    priceFromService={nameForLocale({ de: s.card_service_de ?? null, en: s.card_service_en ?? null, fr: s.card_service_fr ?? null, it: s.card_service_it ?? null }, locale)}
                     // V3-D373 (Fresha-match): review count -> its own "category · N
                     // reviews" line; location is "area, town" (built in city= above).
                     reviewCount={s.review_count ?? null}
@@ -1871,7 +1914,7 @@ export default function SearchTemplate({
                     disabled={loadingMore}
                     className={cn(
                       "inline-flex items-center gap-2 rounded-btn bg-s-ink px-6 py-3",
-                      "font-body text-[14px] font-semibold text-white",
+                      "font-body text-[15px] font-[600] text-white",
                       "transition-[background-color,transform,opacity] duration-150 ease-glide",
                       "hover:bg-black active:scale-[0.97] active:duration-[80ms]",
                       "focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2",
@@ -1957,8 +2000,9 @@ export default function SearchTemplate({
             (activeCity ? cityName : undefined),
           distanceMeters: s.distance_meters ?? null,
           // min_price, not avg_price , an average under a "from" label is not a floor.
-          priceFromCHF: s.min_price ?? null,
-          priceFromService: nameForLocale({ de: s.min_price_service_de ?? null, en: s.min_price_service_en ?? null, fr: s.min_price_service_fr ?? null, it: s.min_price_service_it ?? null }, locale),
+          priceFromCHF: s.card_price ?? null,
+          priceVaries: s.card_price_varies ?? false,
+          priceFromService: nameForLocale({ de: s.card_service_de ?? null, en: s.card_service_en ?? null, fr: s.card_service_fr ?? null, it: s.card_service_it ?? null }, locale),
           reviewCount: s.review_count ?? null,
           nextSlot: nextSlotLabel(s.services, locale),
           services: s.services,
@@ -2012,7 +2056,8 @@ export default function SearchTemplate({
                   aria-label={t("backToList")}
                   className="-my-2.5 grid h-11 w-8 shrink-0 place-items-center text-s-ink transition-transform active:scale-95"
                 >
-                  <ArrowLeft size={20} strokeWidth={2.2} aria-hidden />
+                  {/* Same chevron as the shared BackButton (owner 2026-10-07: reuse the back button on the map); it stays inside the approved one-pill map bar. */}
+                  <ChevronLeft size={22} strokeWidth={2.2} aria-hidden />
                 </button>
                 <button
                   type="button"
@@ -2021,7 +2066,7 @@ export default function SearchTemplate({
                   aria-haspopup="dialog"
                   className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                 >
-                  <Search size={18} strokeWidth={1.9} className="shrink-0 text-s-ink-2" />
+                  <NavSearchIcon size={18} strokeWidth={1.8} className="shrink-0 text-s-ink-2" />
                   {/* Two lines (query/category + city), matching the normal bar's content; the pill's
                       min-h-[67px] pins the height IDENTICAL to the normal bar (owner: identical size).
                       No "Suchen" placeholder (owner). */}
@@ -2030,7 +2075,7 @@ export default function SearchTemplate({
                       {q || (activeCategory ? tNav(activeCategory) : null) || cityName}
                     </span>
                     {(q || activeCategory) && (
-                      <span className="block truncate font-body text-[12.5px] font-normal text-s-ink-2">{cityName}</span>
+                      <span className="block truncate font-body text-[14px] leading-5 font-normal text-s-ink-2">{cityName}</span>
                     )}
                   </span>
                 </button>
@@ -2073,7 +2118,7 @@ export default function SearchTemplate({
                     {/* V3-D386: no collapsed swiper, the sheet just lowers over the map
                         (Fresha). Always the dropdown filter pills + count + vertical list. */}
                     <div
-                      className="scrollbar-none flex items-center gap-2 overflow-x-auto px-4 pb-2.5 pt-1"
+                      className="scrollbar-none -mb-1 flex items-center gap-2 overflow-x-auto px-4 pb-3.5 pt-1" // pb-3.5/-mb-1: room for the picked pill's shadow
                       style={{ scrollbarWidth: "none" }}
                     >
                       {filterPills.map((p) => (
@@ -2085,12 +2130,12 @@ export default function SearchTemplate({
                           aria-haspopup={TOGGLE_PILLS.has(p.key) ? undefined : "dialog"}
                           aria-pressed={TOGGLE_PILLS.has(p.key) ? p.active : undefined}
                           className={cn(
-                            "inline-flex h-9 shrink-0 items-center gap-1 rounded-pill pl-3.5 pr-2.5 font-body text-[13.5px] font-medium leading-none",
-                            "transition-[background-color,border-color,color,transform] duration-150 ease-glide active:scale-[0.97] active:duration-[80ms]",
+                            "inline-flex h-11 shrink-0 items-center gap-1 rounded-pill pl-[18px] pr-2.5 font-body text-[15px] font-[500] leading-[18px]",
+                            "transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-glide active:scale-[0.97] active:duration-[80ms]",
                             "focus-visible:outline-none",
                             p.active
-                              ? "border border-transparent bg-s-bg-sunken text-s-ink font-semibold"
-                              : "border border-s-border bg-white text-s-ink hover:bg-s-bg-sunken",
+                              ? "border border-transparent bg-white text-s-ink shadow-[0_2px_8px_rgba(0,0,0,0.10)]"
+                              : "border border-transparent bg-s-bg-sunken text-s-ink", // Owner 2026-11-17 (/dev/chip-questions B, "the black fill fuck no"): chips rest grey, no edge; the picked one is white and lifted. 15/500, no weight change.
                           )}
                         >
                           {p.label}
@@ -2100,7 +2145,7 @@ export default function SearchTemplate({
                     </div>
                     {/* centered + not bold + generic "places" (owner 2026-07-02: approved map-full
                         mockup centered it; "places" not "salons" since it may be a tattoo/other store). */}
-                    <div className="px-4 pb-2 pt-1 text-center font-body text-[12.5px] text-s-ink-2">
+                    <div className="px-4 pb-2 pt-1 text-center font-body text-[14px] leading-5 text-s-ink-2">
                       {t("salonsInArea", { count: salons.length })}
                     </div>
                     {/* hairline removed (owner 2026-07-02: "it's enough that the count is there"). */}
@@ -2180,7 +2225,7 @@ export default function SearchTemplate({
 
       {/* belowSlot — per-category SEO content (FAQ / About / etc.) */}
       {belowSlot && (
-        <div className="mx-auto w-full max-w-[1280px] px-3 pb-16 md:px-6">
+        <div className="mx-auto w-full max-w-[1280px] px-4 pb-16 md:px-6">
           {belowSlot}
         </div>
       )}
@@ -2225,7 +2270,7 @@ export default function SearchTemplate({
               "md:hidden",
               "fixed bottom-[86px] left-1/2 z-float -translate-x-1/2",
               "inline-flex items-center gap-2 rounded-pill bg-s-ink px-[18px] py-[11px]",
-              "font-body text-[13.5px] font-medium text-white",
+              "font-body text-[13px] font-[600] leading-[18px] text-white",
               "shadow-[0_6px_20px_rgba(50,47,44,0.18),0_2px_6px_rgba(50,47,44,0.10)]",
               "transition-[opacity,transform] duration-200 ease-glide",
               "hover:bg-black active:scale-[0.97] active:duration-[80ms]",
@@ -2409,16 +2454,16 @@ function C1State({
 }) {
   return (
     <div className="flex flex-col items-center px-6 pt-10 pb-9 text-center">
-      <div className="grid h-[68px] w-[68px] place-items-center rounded-full bg-s-bg-sunken text-s-ink shadow-[0_2px_8px_rgba(10,10,10,0.06)]">
+      <div className="grid h-[68px] w-[68px] place-items-center rounded-full bg-s-bg-sunken text-s-ink">
         <Icon size={30} strokeWidth={1.5} />
       </div>
-      <h2 className="font-display mt-5 max-w-xs text-[20px] font-semibold leading-snug tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display mt-5 max-w-xs text-[20px] font-[700] leading-[1.25] tracking-[-0.02em] text-s-ink">
         {headline}
       </h2>
       <button
         type="button"
         onClick={primary.onClick}
-        className="mt-6 flex w-full max-w-xs items-center justify-center gap-2 rounded-btn bg-s-ink px-6 py-3.5 font-body text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-black"
+        className="mt-6 flex w-full max-w-xs items-center justify-center gap-2 rounded-btn bg-s-ink px-6 py-3.5 font-body text-[15px] font-[600] text-white transition-colors duration-150 hover:bg-black"
       >
         {primary.Icon ? <primary.Icon size={18} strokeWidth={1.9} /> : null}
         {primary.label}
@@ -2564,10 +2609,10 @@ function ErrorState({
         <AlertCircle size={28} strokeWidth={1.75} className="text-s-error" />
       </div>
       {/* V3-D240 (W2): match LOCKFILE Section H2 — 20px semibold. */}
-      <h2 className="font-display mt-5 text-[20px] font-semibold leading-tight tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display mt-5 text-[20px] font-[700] leading-[1.25] tracking-[-0.02em] text-s-ink">
         {t("errorTitle")}
       </h2>
-      <p className="font-body mt-2 max-w-md text-[14px] leading-relaxed text-s-ink-2">
+      <p className="font-body mt-2 max-w-md text-[14px] leading-5 text-s-ink-2">
         {message}
       </p>
       <button
@@ -2575,7 +2620,7 @@ function ErrorState({
         onClick={onRetry}
         className={cn(
           "mt-5 inline-flex items-center gap-2 rounded-btn bg-s-ink px-5 py-2.5",
-          "font-body text-[14px] font-semibold text-white",
+          "font-body text-[15px] font-[600] text-white",
           "transition-colors duration-150 hover:bg-black",
           "focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2",
         )}

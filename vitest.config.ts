@@ -14,9 +14,12 @@
 import path from "node:path";
 
 const config = {
+  // tsconfig keeps jsx "preserve" for Next; tests that import a .tsx module need vitest's
+  // own transform (vitest 4 = oxc) to compile JSX, or they fail to parse.
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     environment: "node",
-    include: ["tests/**/*.test.ts"],
+    include: ["tests/**/*.test.ts", "tests/components/pay-confirm-online-retry.test.tsx"],
     globals: false,
   },
   resolve: {

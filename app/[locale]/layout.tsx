@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, getTranslations, unstable_setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { locales } from "@/i18n";
 import { PostHogProvider } from "@/components-legacy/PostHogProvider";
 // V3-D195 (2026-05-26): primitives Toast singleton + portal. The legacy
@@ -51,7 +51,7 @@ export default async function LocaleLayout({
   // next-intl v3: establish the request locale so getMessages() + the client provider
   // resolve the URL locale for client components (without this, requestLocale falls back
   // to the de default and every en/fr/it client component renders German).
-  unstable_setRequestLocale(locale);
+  setRequestLocale(locale);
   const messages = await getMessages();
   // A1-html-lang (2026-07-26): the skip link used to be a literal German string
   // ("Zum Inhalt springen") rendered inside this locale-aware tree, so it stayed
@@ -166,7 +166,7 @@ export default async function LocaleLayout({
               is exactly what the owner killed on 2026-07-15. HideInBooking's own list already
               covers booking, checkout and the queue tracker, where a commit action owns the bottom
               of the screen (the sticky-CTA floor, hierarchy-density-06). */}
-          <HideInBooking hideOnDashboard coverSalonDetail>
+          <HideInBooking hideOnDashboard coverSalonDetail tabBar>
             <BottomNav locale={locale} />
           </HideInBooking>
           {/* CookieConsentProvider auto-mounts the banner; placed at provider

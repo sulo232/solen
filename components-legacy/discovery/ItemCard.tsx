@@ -104,7 +104,7 @@ export default memo(function ItemCard({
 
         {/* Haircut-type chip — bottom-left on the photo (hidden in the Pinterest-clean minimal variant) */}
         {styleTag && !minimal && (
-          <span className="absolute bottom-1.5 left-1.5 max-w-[80%] truncate rounded-full bg-white/90 px-2 py-0.5 text-[12px] font-medium text-s-ink shadow-elevation-1 backdrop-blur-[2px]">
+          <span className="absolute bottom-1.5 left-1.5 max-w-[80%] truncate rounded-full bg-white/90 px-2 py-0.5 text-[13px] font-[600] leading-[18px] text-s-ink shadow-elevation-1 backdrop-blur-[2px]">
             {styleTag}
           </span>
         )}
@@ -113,7 +113,7 @@ export default memo(function ItemCard({
       {/* Creator — V3-D389: salon items show the studio name + a store mark (real local studio, taps to the salon);
           TikTok items show the @handle. Both use the CardMeta recipe (text-s-ink-2 / font-normal). */}
       {creator && (
-        <span className="mt-1.5 flex items-center gap-1 font-body text-[12px] font-normal text-s-ink-2">
+        <span className="mt-1.5 flex items-center gap-1 font-body text-[14px] font-[400] leading-5 text-s-ink-2">
           {isSalon && <Store size={12} className="shrink-0" aria-hidden />}
           <span className="truncate">{creator}</span>
         </span>

@@ -318,7 +318,7 @@ export default function MapView({ salons, selectedId, onSelect, enhanced = false
           // Lucide "star" glyph, filled semantic yellow (#FFC32B = s-star), the same icon as
           // the mockup's Star fill-s-star strokeWidth 0. No review count (owner spec).
           inner.innerHTML =
-            '<svg width="12" height="12" viewBox="0 0 24 24" fill="#FFC32B" stroke="none" style="flex-shrink:0" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
+            '<svg width="12" height="12" viewBox="0 0 24 24" fill="#EFBC51" stroke="none" style="flex-shrink:0" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>' +
             `<span>${rating.toFixed(1)}</span>`;
           salonPillsRef.current.set(salonId, inner);
         } else {

@@ -80,7 +80,7 @@ function SendButton({
       type="button"
       onClick={submit}
       disabled={submitting || disabled || !stripe}
-      className="mt-4 flex w-full items-center justify-center gap-2 rounded-btn bg-s-ink py-3.5 font-heading text-sm font-semibold text-white transition-[transform,filter] hover:brightness-[1.06] active:scale-[0.98] disabled:opacity-50"
+      className="mt-4 flex w-full items-center justify-center gap-2 rounded-btn bg-s-ink py-3.5 font-heading text-[15px] font-[600] text-white transition-[transform,filter] hover:brightness-[1.06] active:scale-[0.98] disabled:opacity-50"
     >
       {submitting && <Spinner size="sm" invert />}
       {chf(amount, locale)} {label}
@@ -157,35 +157,35 @@ export default function TipFlow({
   }, [done, onClose]);
 
   const Avatar = (
-    <div className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-s-bg-sunken font-heading text-base font-semibold text-s-ink">
+    <div className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-s-bg-sunken font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
       {recipientPhoto ? <Image src={recipientPhoto} alt="" fill className="object-cover" unoptimized /> : initial}
     </div>
   );
 
   if (done) {
     return (
-      <div className="flex flex-col items-center px-6 py-12 text-center">
+      <div className="flex flex-col items-center px-4 py-12 text-center">
         {/* SuccessMark on the tip peak (motion sheet 22) — replaces the static pale check */}
         <div className="mb-4">
           <SuccessMark size={64} />
         </div>
-        <p className="celebrate-rise mb-1.5 font-heading text-[13px] font-semibold text-s-success" style={{ animationDelay: "0.46s" }}>
+        <p className="celebrate-rise mb-1.5 font-heading text-[14px] font-[600] leading-5 text-s-success" style={{ animationDelay: "0.46s" }}>
           {chf(amount, locale)} {l.sent}
         </p>
-        <h1 className="celebrate-rise font-heading text-[20px] font-semibold text-s-ink" style={{ animationDelay: "0.56s" }}>{l.thanks}</h1>
-        <p className="celebrate-rise mt-1.5 max-w-[15rem] text-[13px] text-s-ink-2" style={{ animationDelay: "0.66s" }}>{recipientName} {l.sub}</p>
+        <h1 className="celebrate-rise font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink" style={{ animationDelay: "0.56s" }}>{l.thanks}</h1>
+        <p className="celebrate-rise mt-1.5 max-w-[15rem] text-[14px] leading-5 text-s-ink-2" style={{ animationDelay: "0.66s" }}>{recipientName} {l.sub}</p>
       </div>
     );
   }
 
   return (
-    <div className="px-5 pb-7 pt-2">
+    <div className="px-4 pb-7 pt-2">
       {/* Recipient — name + service · salon + rating (uniform with the walk-in pay barber row) */}
         <div className="mb-6 flex items-center gap-3">
           {Avatar}
           <div className="min-w-0">
-            <h1 className="truncate font-heading text-[17px] font-semibold leading-tight text-s-ink">{recipientName}</h1>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[13px] text-s-ink-2">
+            <h1 className="truncate font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{recipientName}</h1>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[14px] leading-5 text-s-ink-2">
               {contextLine && <span className="truncate">{contextLine}</span>}
               {recipientRating != null && recipientRating > 0 && (
                 <span className="flex shrink-0 items-center gap-1">
@@ -199,7 +199,7 @@ export default function TipFlow({
         </div>
 
         {/* Amount */}
-        <p className="mb-3 font-body text-[13px] font-semibold text-s-ink">{l.choose}</p>
+        <p className="mb-3 font-body text-[16px] font-[500] leading-[22px] text-s-ink">{l.choose}</p>
         <div className="grid grid-cols-2 gap-2.5">
           {presets.map((p) => {
             const sel = !useCustom && selected === p;
@@ -208,7 +208,7 @@ export default function TipFlow({
                 key={p}
                 type="button"
                 onClick={() => { setSelected(p); setUseCustom(false); }}
-                className={`rounded-[16px] border py-4 text-center font-heading text-[17px] font-bold tabular-nums transition-colors ${
+                className={`rounded-[16px] border py-4 text-center font-heading text-[15px] font-[600] tabular-nums transition-colors ${
                   sel ? "border-s-ink bg-s-ink text-white" : "border-s-border text-s-ink hover:border-s-ink"
                 }`}
               >
@@ -219,7 +219,7 @@ export default function TipFlow({
           <button
             type="button"
             onClick={() => setUseCustom(true)}
-            className={`rounded-[16px] border py-4 text-center font-heading text-[15px] font-bold transition-colors ${
+            className={`rounded-[16px] border py-4 text-center font-heading text-[15px] font-[600] transition-colors ${
               useCustom ? "border-s-ink bg-s-ink text-white" : "border-s-border text-s-ink hover:border-s-ink"
             }`}
           >
@@ -229,7 +229,7 @@ export default function TipFlow({
 
         {useCustom && (
           <div className="mt-2.5 flex items-center gap-2 rounded-[16px] border border-s-ink px-4 py-3.5">
-            <span className="shrink-0 text-[15px] font-semibold text-s-ink-2">CHF</span>
+            <span className="shrink-0 text-[16px] font-[500] text-s-ink-2">CHF</span>
             {/* mockup-ok: !important prevents a look change, not a new one. The wrapper div
                 owns the visible chrome (border-s-ink + rounded-[16px] + px-4 py-3.5); this
                 bare input must stay invisible inside it, or the widened base input law
@@ -257,13 +257,13 @@ export default function TipFlow({
         {/* Card + 100% pill + send (single screen) */}
         {demo ? (
           <div className="mt-4">
-            <div className="flex items-center gap-2.5 rounded-input border border-s-border bg-s-bg-sunken px-3.5 py-4 text-[13px] text-s-ink-2">
+            <div className="flex items-center gap-2.5 rounded-input border border-s-border bg-s-bg-sunken px-3.5 py-4 text-[14px] leading-5 text-s-ink-2">
               <CreditCard size={18} strokeWidth={1.9} className="shrink-0 text-s-ink" /> Karte MM / JJ CVC
             </div>
             <button
               type="button"
               onClick={() => setDone(true)}
-              className="mt-4 flex w-full items-center justify-center gap-2 rounded-btn bg-s-ink py-3.5 font-heading text-sm font-semibold text-white transition-[transform,filter] hover:brightness-[1.06] active:scale-[0.98]"
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-btn bg-s-ink py-3.5 font-heading text-[15px] font-[600] text-white transition-[transform,filter] hover:brightness-[1.06] active:scale-[0.98]"
             >
               {chf(amount, locale)} {l.send}
             </button>
@@ -273,7 +273,7 @@ export default function TipFlow({
             <div className="mt-4">
               <PaymentElement />
               {error && (
-                <div className="mt-3 flex items-start gap-1.5 rounded-input bg-s-error-bg p-3 text-[12px] text-s-error">
+                <div className="mt-3 flex items-start gap-1.5 rounded-input bg-s-error-bg p-3 text-[14px] leading-5 text-s-error">
                   <AlertCircle size={14} strokeWidth={1.6} className="mt-0.5 shrink-0" /> <span>{error}</span>
                 </div>
               )}
@@ -291,7 +291,7 @@ export default function TipFlow({
         ) : (
           <div className="mt-8 flex justify-center">
             {error ? (
-              <div className="flex items-start gap-1.5 rounded-input bg-s-error-bg p-3 text-[13px] text-s-error">
+              <div className="flex items-start gap-1.5 rounded-input bg-s-error-bg p-3 text-[14px] leading-5 text-s-error">
                 <AlertCircle size={15} strokeWidth={1.9} className="mt-0.5 shrink-0" /> <span>{error}</span>
               </div>
             ) : (
@@ -306,7 +306,7 @@ export default function TipFlow({
             <button
               type="button"
               onClick={onClose}
-              className="font-body text-[13.5px] font-semibold text-s-ink-2 transition-colors hover:text-s-ink"
+              className="font-body text-[15px] font-[600] text-s-ink-2 transition-colors hover:text-s-ink"
             >
               {l.noTip}
             </button>

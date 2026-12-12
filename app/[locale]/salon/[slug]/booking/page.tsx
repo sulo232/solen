@@ -3,13 +3,15 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { createAdminSupabaseClient, getSessionUser } from '@/lib/supabase';
 import { BookingProvider } from '@/lib/booking-context';
+import { effectivePaymentMode } from '@/lib/bookings/payment-mode';
+import { canTakeOnlinePayment } from '@/lib/stripe';
 import { BookingWizard, EmptyServicesState } from '@/components-legacy/booking';
 import type { StaffMember, Salon } from '@/lib/types';
 import { isSalonHidden, isViewerAdmin } from '@/lib/salon-detail';
 
 interface BookingSalonPageProps {
   params: Promise<{ locale: string; slug: string }>;
-  searchParams: Promise<{ staff?: string; service?: string; services?: string; start?: string; date?: string; note?: string; bundle?: string }>;
+  searchParams: Promise<{ staff?: string; service?: string; services?: string; start?: string; date?: string; note?: string; bundle?: string; step?: string; open?: string }>;
 }
 
 // GAP #5 punch (round 2, 2026-07-18): a NaN-only Date() check does NOT catch day-of-month
@@ -26,12 +28,15 @@ function isRealCalendarDate(ymd: string): boolean {
 export async function generateMetadata({
   params,
 }: BookingSalonPageProps): Promise<Metadata> {
-  const { locale, slug } = await params;
+  const { locale } = await params;
 
-  return {
-    title: 'Book your appointment | Solen',
-    description: 'Secure your appointment with just a few clicks.',
+  const copy: Record<string, { title: string; description: string }> = {
+    de: { title: 'Termin buchen | Solen', description: 'Buchen Sie Ihren Termin in wenigen Schritten.' },
+    en: { title: 'Book your appointment | Solen', description: 'Book your appointment in a few steps.' },
+    fr: { title: 'Prendre rendez-vous | Solen', description: 'Prenez rendez-vous en quelques étapes.' },
+    it: { title: 'Prenota un appuntamento | Solen', description: 'Prenoti il Suo appuntamento in pochi passaggi.' },
   };
+  return copy[locale] ?? copy.de;
 }
 
 export default async function BookingSalonPage({
@@ -39,7 +44,7 @@ export default async function BookingSalonPage({
   searchParams,
 }: BookingSalonPageProps) {
   const { locale, slug } = await params;
-  const { staff: staffParam, service: serviceParam, services: servicesParam, start: startParam, date: dateParam, note: noteParam, bundle: bundleParam } = await searchParams;
+  const { staff: staffParam, service: serviceParam, services: servicesParam, start: startParam, date: dateParam, note: noteParam, bundle: bundleParam, step: stepParam, open: openParam } = await searchParams;
   const supabase = createAdminSupabaseClient();
   const t = await getTranslations({ locale, namespace: 'booking' });
 
@@ -60,7 +65,7 @@ export default async function BookingSalonPage({
       `id, owner_id, name, slug, description_de, description_en, address, latitude, longitude,
       cover_photo_url, average_rating, review_count, cancellation_window_hours,
       payment_mode, payment_mode_admin, payment_mode_enforced, deposit_percent, phone,
-      accepts_online_payment, vat_registered, vat_rate, is_active, listed_on_marketplace, is_test`
+      accepts_online_payment, stripe_account_id, online_booking_enabled, vat_registered, vat_rate, is_active, listed_on_marketplace, is_test`
     )
     .eq('slug', slug)
     .single();
@@ -229,16 +234,16 @@ export default async function BookingSalonPage({
           .in('service_id', serviceIds)
       ).data ?? []
     : [];
-  const serviceOptions = serviceIds.length
-    ? (
-        await supabase
+  const optionsResult = serviceIds.length
+    ? await supabase
           .from('service_options')
           .select(
             'id, service_id, name_de, name_en, name_fr, name_it, price, duration_minutes, sort_order'
           )
           .in('service_id', serviceIds)
-      ).data ?? []
-    : [];
+    : { data: [], error: null };
+  if (optionsResult.error) throw new Error('Unable to load service options');
+  const serviceOptions = optionsResult.data ?? [];
 
   // Owner 2026-06-24: if BOTH ?staff and ?service were deep-linked, make sure the stylist actually OFFERS that
   // service, else drop the stylist preselect (a mismatched stylist must never seed). Fallback matches StaffStep:
@@ -248,6 +253,18 @@ export default async function BookingSalonPage({
     const sm = staffServices.filter((m) => m.staff_member_id === initialStaffId);
     if (sm.length > 0 && !sm.some((m) => m.service_id === initialService.id)) safeStaffId = undefined;
   }
+  // Same rule for the salon page's multi-service handoff (?services=a,b&staff=x): the stylist must do every one.
+  if (safeStaffId && initialServices?.length) {
+    const sm = staffServices.filter((m) => m.staff_member_id === safeStaffId);
+    if (sm.length > 0 && !initialServices.every((sv) => sm.some((m) => m.service_id === sv.id))) safeStaffId = undefined;
+  }
+
+  // Owner 2026-10-07 (book-in-place 1B/2C): services picked on the salon page land past the services
+  // step. ?step=datetime only holds when a valid stylist is already chosen (or the salon has one);
+  // otherwise the stylist step comes first, exactly as after tapping Continue on step 1.
+  const hasStaffStep = staff.length > 1;
+  // ?open=<id>: a service with a required option or add-ons opens its sheet on the services step.
+  const openServiceId = openParam && svcList.some((sv) => sv.id === openParam) ? openParam : undefined;
 
   // A5 BUG-1 (2026-07-03): the bundle card links with ?bundle=<id>; carry it into the wizard so
   // PayConfirmStep's POST /api/bookings body includes bundle_id (the server then recomputes the
@@ -265,17 +282,30 @@ export default async function BookingSalonPage({
       .maybeSingle();
     if (bundleRow) initialBundleId = bundleRow.id as string;
   }
+  const seededServices = initialServices?.length ? initialServices : initialService ? [initialService] : [];
+  const missingOptionService = !initialBundleId
+    ? seededServices.find((service) => serviceOptions.some((option) => option.service_id === service.id))
+    : undefined;
+  const initialStep =
+    !missingOptionService && initialServices?.length && (stepParam === "staff" || stepParam === "datetime")
+      ? stepParam === "datetime" && (safeStaffId || !hasStaffStep)
+        ? ("datetime" as const)
+        : hasStaffStep ? ("staff" as const) : ("datetime" as const)
+      : undefined;
 
   // No bookable services (onboarded-but-empty, or all deactivated) → the wizard would dump
   // the user on a dead step 1. Show the empty state with real paths forward instead (audit #8).
-  const hasServices = Array.isArray(services) && services.length > 0;
+  const online = canTakeOnlinePayment(salon);
+  const { stripe_account_id: _account, ...publicSalon } = salon;
+  const hasServices = Array.isArray(services) && services.length > 0 &&
+    salon.online_booking_enabled !== false && (effectivePaymentMode(salon) === 'at_salon' || online);
   const salonAny = salon as unknown as { phone: string | null; cover_photo_url: string | null; average_rating: number | null; review_count: number | null; address: string | null };
   // is_active is nullable in the DB but the query already filters .eq('is_active', true), so every
   // returned row genuinely has it true; coalesce to satisfy BookingWizard's Service (non-null) type.
   const bookingServices = services.map((s) => ({ ...s, is_active: s.is_active ?? true }));
 
   return (
-    <BookingProvider salonId={salon.id} knownServices={bookingServices} knownStaffIds={staff.map((member) => member.id)} initialStaffId={safeStaffId} initialService={initialService} initialServices={initialServices} initialStart={startParam} initialDate={initialDate} initialNote={noteParam} initialBundleId={initialBundleId}>
+    <BookingProvider salonId={salon.id} knownServices={bookingServices} knownOptions={serviceOptions} knownStaffIds={staff.map((member) => member.id)} initialStaffId={safeStaffId} initialService={initialService} initialServices={initialServices} initialStart={startParam} initialDate={initialDate} initialNote={noteParam} initialBundleId={initialBundleId} initialStep={initialStep}>
       {/* Mockup 20 (owner-approved 2026-06-11): Fresha bones — sunken body,
           no salon-name header bar; nav (back + X) + the big task title live
           inside the wizard. */}
@@ -286,12 +316,13 @@ export default async function BookingSalonPage({
             <BookingWizard
               services={bookingServices}
               staffList={staff}
-              salon={salon as unknown as Salon}
+              salon={{ ...publicSalon, accepts_online_payment: online } as unknown as Salon}
               staffServices={staffServices}
               serviceAddons={serviceAddons}
               serviceOptions={serviceOptions}
               isLoggedIn={isLoggedIn}
               salonHasRedeemableVoucher={salonHasRedeemableVoucher}
+              openServiceId={openServiceId ?? missingOptionService?.id}
             />
           ) : (
             <EmptyServicesState

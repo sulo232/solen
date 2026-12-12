@@ -10,7 +10,7 @@
  *
  * mockup-ok: grounded 1:1 in the APPROVED /dev/bundles-products Option A grammar
  * (app/[locale]/dev/bundles-products/page.tsx OptionA/ProductRow/AddButton):
- *   - GroupCard = rounded-[24px] border-s-border bg-white shadow-whisper (SalonServices grouped-card grammar)
+ *   - GroupCard = rounded-[24px] border-s-border bg-white (SalonServices grouped-card grammar)
  *   - ProductRow = 44x44 rounded-[10px] photo square + name (15/600) + size/description line (12 s-ink-2)
  *     + CHF price (14/600 tabular-nums) + neutral-outline pill "Add"
  *   - pick-up-at-visit note = Store icon + s-ink-2 12px caption
@@ -97,16 +97,16 @@ export function SalonProducts({
     // Loading: a minimal shimmer row set (Skeleton grammar) sized to the final layout.
     return (
       <section id="section-products">
-        <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {t("products")}
         </h2>
-        <div className="mt-5 overflow-hidden rounded-[24px] border border-s-border bg-white shadow-whisper">
+        <div className="mt-5 overflow-hidden rounded-[24px] border border-s-border bg-white">
           {[0, 1].map((i) => (
             <div key={i} className="flex items-center gap-3 border-t border-s-border px-4 py-3.5 first:border-t-0">
-              <div className="h-11 w-11 shrink-0 animate-shimmer rounded-[10px] bg-gradient-to-r from-s-bg-sunken via-white to-s-bg-sunken bg-[length:200%_100%]" />
+              <div className="h-11 w-11 shrink-0 s-skeleton rounded-[10px]" />
               <div className="flex-1">
-                <div className="h-4 w-1/2 animate-shimmer rounded bg-gradient-to-r from-s-bg-sunken via-white to-s-bg-sunken bg-[length:200%_100%]" />
-                <div className="mt-2 h-3 w-2/3 animate-shimmer rounded bg-gradient-to-r from-s-bg-sunken via-white to-s-bg-sunken bg-[length:200%_100%]" />
+                <div className="h-4 w-1/2 s-skeleton rounded" />
+                <div className="mt-2 h-3 w-2/3 s-skeleton rounded" />
               </div>
             </div>
           ))}
@@ -118,7 +118,7 @@ export function SalonProducts({
   if (error || !products) {
     return (
       <section id="section-products">
-        <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {t("products")}
         </h2>
         <p className="mt-4 text-[14px] text-s-ink-2">{t("productsError")}</p>
@@ -176,11 +176,11 @@ export function SalonProducts({
 
   return (
     <section id="section-products">
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {t("products")}
       </h2>
 
-      <div className="mt-5 overflow-hidden rounded-[24px] border border-s-border bg-white shadow-whisper">
+      <div className="mt-5 overflow-hidden rounded-[24px] border border-s-border bg-white">
         {products.map((p) => (
           <ProductRow
             key={p.id}
@@ -195,7 +195,7 @@ export function SalonProducts({
       </div>
 
       {/* Pick up at your visit , grounded in the mockup caption line. */}
-      <p className="mt-2.5 flex items-center gap-1.5 px-1 text-[12px] text-s-ink-2">
+      <p className="mt-2.5 flex items-center gap-1.5 px-1 text-[14px] leading-5 text-s-ink-2">
         <Store size={13} strokeWidth={1.9} className="shrink-0" aria-hidden />
         {t("productsPickup")}
       </p>
@@ -204,8 +204,8 @@ export function SalonProducts({
       {selected.size > 0 && phase !== "paid" && (
         <div className="mt-4 rounded-[20px] border border-s-border bg-white p-4">
           <div className="flex items-center justify-between">
-            <span className="text-[13px] font-medium text-s-ink-2">{t("productsTotal")}</span>
-            <span className="font-body text-[16px] font-bold text-s-ink tabular-nums">
+            <span className="text-[14px] leading-5 font-medium text-s-ink-2">{t("productsTotal")}</span>
+            <span className="font-body text-[14px] font-[500] leading-5 text-s-ink tabular-nums">
               {formatCurrency(totalRappen / 100, locale)}
             </span>
           </div>
@@ -227,11 +227,11 @@ export function SalonProducts({
                 type="button"
                 onClick={startCheckout}
                 disabled={phase === "loading"}
-                className="mt-4 flex h-11 w-full items-center justify-center rounded-full bg-s-ink font-body text-[15px] font-semibold text-white transition-[filter,transform] hover:brightness-[1.06] active:scale-[0.97] active:duration-[80ms] active:ease-glide disabled:opacity-50"
+                className="mt-4 flex h-11 w-full items-center justify-center rounded-full bg-s-ink font-body text-[15px] font-[600] text-white transition-[filter,transform] hover:brightness-[1.06] active:scale-[0.97] active:duration-[80ms] active:ease-glide disabled:opacity-50"
               >
                 {t("productsCheckout")}
               </button>
-              {payError && <p className="mt-2 text-[12px] text-s-error">{payError}</p>}
+              {payError && <p className="mt-2 text-[14px] leading-5 text-s-error">{payError}</p>}
             </>
           )}
         </div>
@@ -241,7 +241,7 @@ export function SalonProducts({
       {phase === "paid" && (
         <div className="mt-4 rounded-[20px] border border-s-success/30 bg-s-success-bg p-4">
           <p className="font-body text-[14px] font-semibold text-s-success">{t("productsPaid")}</p>
-          <p className="mt-1 text-[12.5px] text-s-ink-2">{t("productsPaidNote")}</p>
+          <p className="mt-1 text-[14px] leading-5 text-s-ink-2">{t("productsPaidNote")}</p>
         </div>
       )}
     </section>
@@ -281,19 +281,19 @@ function ProductRow({
           )}
         </div>
         <div className="min-w-0">
-          <p className={`truncate font-body text-[15px] font-semibold ${soldOut ? "text-s-ink-2" : "text-s-ink"}`}>
+          <p className={`truncate font-body text-[14px] font-[500] leading-5 ${soldOut ? "text-s-ink-2" : "text-s-ink"}`}>
             {product.name}
           </p>
           {product.description && (
-            <p className="mt-0.5 truncate text-[12px] text-s-ink-2">{product.description}</p>
+            <p className="mt-0.5 truncate text-[14px] leading-5 text-s-ink-2">{product.description}</p>
           )}
           {soldOut && (
-            <p className="mt-0.5 text-[12px] font-medium text-s-ink-2">{soldOutLabel}</p>
+            <p className="mt-0.5 text-[14px] leading-5 font-medium text-s-ink-2">{soldOutLabel}</p>
           )}
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-3 pl-3">
-        <span className={`font-body text-[14px] font-semibold tabular-nums ${soldOut ? "text-s-ink-2" : "text-s-ink"}`}>
+        <span className={`font-body text-[14px] font-[500] leading-5 tabular-nums ${soldOut ? "text-s-ink-2" : "text-s-ink"}`}>
           {formatCurrency(product.price / 100, locale)}
         </span>
         {/* mockup-ok: A5 R5 close-out nit-2 , icon-only Add per copy-economy rule (icon unambiguous next

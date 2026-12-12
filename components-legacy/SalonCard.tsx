@@ -124,17 +124,17 @@ export default function SalonCard({ salon, variant = "default", locale = "de", s
         </div>
         <div className="min-w-0">
           {/* Q26 uppercase caps removed 2026-07-26: no-caps gate (project CLAUDE.md taste rule #10) */}
-          <p className="font-heading text-sm text-s-ink truncate leading-[1.05]" style={{ letterSpacing: "0.01em" }}>{salon.name}</p>
-          <p className="text-xs text-s-ink-2 font-body truncate">{salon.address}</p>
+          <p className="font-heading text-[14px] font-[500] leading-5 text-s-ink truncate" style={{ letterSpacing: "0.01em" }}>{salon.name}</p>
+          <p className="text-[14px] font-[400] leading-5 text-s-ink-2 font-body truncate">{salon.address}</p>
           {(salon.average_rating > 0 || salon.review_count > 0) ? (
             <div className="flex items-center gap-1 mt-0.5">
               {/* Q43 + SOLEN_UI #5b: stars are amber, NOT coral */}
               <Star className="w-3 h-3 fill-s-star text-s-star" aria-hidden />
-              <span className="text-xs text-s-ink-2 tabular-nums">{salon.average_rating.toFixed(1)}</span>
+              <span className="text-[14px] font-[400] leading-5 text-s-ink-2 tabular-nums">{salon.average_rating.toFixed(1)}</span>
             </div>
           ) : (
             <div className="flex items-center gap-1 mt-0.5">
-              <span className="text-xs font-body font-medium text-s-ink bg-s-bg-sunken px-1.5 py-0.5 rounded-pill">{t("new")}</span>
+              <span className="text-[13px] font-[600] leading-[18px] font-body text-s-ink bg-s-bg-sunken px-1.5 py-0.5 rounded-pill">{t("new")}</span>
             </div>
           )}
         </div>
@@ -151,7 +151,7 @@ export default function SalonCard({ salon, variant = "default", locale = "de", s
       {/* Date-based availability overlay */}
       {availability?.status === "unavailable" && (
         <div className="absolute inset-0 bg-white/60 rounded-[inherit] z-10 pointer-events-none flex items-end p-3">
-          <span className="text-xs font-body text-[s-ink/60] pointer-events-auto">
+          <span className="text-[14px] font-[400] leading-5 font-body text-[s-ink/60] pointer-events-auto">
             {availability.nextDate
               ? t("nextAvailable", { date: new Date(availability.nextDate).toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }) })
               : t("noAvailability")}
@@ -159,7 +159,7 @@ export default function SalonCard({ salon, variant = "default", locale = "de", s
         </div>
       )}
       {availability?.status === "available" && (
-        <span className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-pill bg-s-success/90 text-white text-[12px] font-medium font-body">
+        <span className="absolute top-2 right-2 z-10 px-2 py-0.5 rounded-pill bg-s-success/90 text-white text-[13px] font-[600] leading-[18px] font-body">
           {t("availableToday")}
         </span>
       )}
@@ -199,7 +199,7 @@ export default function SalonCard({ salon, variant = "default", locale = "de", s
                 return <CategoryIcon className="w-8 h-8 text-s-ink-2" strokeWidth={1.5} aria-hidden />;
               })()}
               {salon.name?.trim()?.[0] && (
-                <span className="font-heading text-s-ink-2 text-[15px]" aria-hidden>
+                <span className="font-heading text-s-ink-2 text-[14px] font-[400] leading-5" aria-hidden>
                   {salon.name.trim()[0]}
                 </span>
               )}
@@ -251,7 +251,7 @@ export default function SalonCard({ salon, variant = "default", locale = "de", s
           {/* Availability badge */}
           {showAvailability && salon.next_available_slot && (
             <div className="absolute right-2" style={{ top: onFavoriteToggle ? (salon.last_minute_discount_percent > 0 ? "5rem" : "3rem") : (salon.last_minute_discount_percent > 0 ? "2rem" : "0.5rem") }}>
-              <span className="px-2 py-0.5 rounded-pill bg-s-success text-white text-[12px] font-body font-medium">
+              <span className="px-2 py-0.5 rounded-pill bg-s-success text-white text-[13px] font-[600] leading-[18px] font-body">
                 {t("availableToday")}
               </span>
             </div>
@@ -307,25 +307,25 @@ export default function SalonCard({ salon, variant = "default", locale = "de", s
               (no-caps gate, project CLAUDE.md taste rule #10) */}
           {/* mockup-ok: saloncard-before-after/index.html, owner-approved 2026-07-26 */}
           <div className="flex items-start justify-between gap-2">
-            <h3 className="font-heading text-s-ink text-[15px] leading-[1.1] truncate">
+            <h3 className="font-heading text-s-ink text-[14px] font-[500] leading-5 truncate">
               {salon.name}
             </h3>
             {salon.average_rating > 0 ? (
               /* Q43 + SOLEN_UI #5b: stars are amber `#F3A864`, NOT coral. Tabular numerics on rating + count. */
-              <span className="shrink-0 flex items-center gap-0.5 text-sm font-semibold text-s-ink leading-6">
+              <span className="shrink-0 flex items-center gap-0.5 text-[14px] font-[600] leading-5 text-s-ink">
                 <Star className="w-3.5 h-3.5 fill-s-star text-s-star mb-0.5" aria-hidden />
                 <span className="tabular-nums">{salon.average_rating.toFixed(1)}</span>
-                <span className="text-s-ink-2 font-normal text-xs tabular-nums">({salon.review_count})</span>
+                <span className="text-s-ink-2 text-[14px] font-[400] leading-5 tabular-nums">({salon.review_count})</span>
               </span>
             ) : salon.review_count === 0 ? (
-              <span className="shrink-0 text-xs font-heading text-white bg-s-ink px-2 py-0.5 rounded-pill uppercase tracking-[.06em]">
+              <span className="shrink-0 text-[13px] leading-[18px] font-[600] font-heading text-white bg-s-ink px-2 py-0.5 rounded-pill">
                 {t("new")}
               </span>
             ) : null}
           </div>
 
           {/* Line 2: Business type · Quartier */}
-          <p className="text-sm text-s-ink-2 leading-5 truncate">
+          <p className="text-[14px] font-[400] leading-5 text-s-ink-2 truncate">
             {showDistance && salon.distance_km != null
               ? `${salon.quartier ? formatQuartier(salon.quartier) : getNeighborhood(salon.postal_code)} ${salon.distance_km.toFixed(1)} km`
               : `${((c: string) => c.charAt(0).toUpperCase() + c.slice(1))(salon.categories?.[0] || "Salon")} ${salon.quartier ? formatQuartier(salon.quartier) : getNeighborhood(salon.postal_code)}`}
@@ -352,7 +352,7 @@ export default function SalonCard({ salon, variant = "default", locale = "de", s
               it: serviceName.min_price_service_it ?? null,
             }, locale ?? "de");
             return (
-              <p className="text-sm text-s-ink-2 leading-5 tabular-nums">
+              <p className="text-[14px] font-[400] leading-5 text-s-ink-2 tabular-nums">
                 {named ? `${named} ${tCommon("fromPrice", { price: money })}` : money}
               </p>
             );
@@ -375,7 +375,7 @@ export default function SalonCard({ salon, variant = "default", locale = "de", s
               label = t("nextAppointmentDate", { date: dateStr, time: timeStr });
             }
             return (
-              <p className="text-xs font-medium leading-5 text-s-success">
+              <p className="text-[14px] font-[500] leading-5 text-s-success">
                 {label}
               </p>
             );
@@ -383,7 +383,7 @@ export default function SalonCard({ salon, variant = "default", locale = "de", s
 
           {/* Line 5: Social proof (Phase 3.5) */}
           {(salon.booking_count_week ?? 0) >= 3 && (
-            <p className="text-xs text-s-ink-2 leading-5">
+            <p className="text-[14px] font-[400] leading-5 text-s-ink-2">
               {t("bookedTimesThisWeek", { count: salon.booking_count_week })}
             </p>
           )}

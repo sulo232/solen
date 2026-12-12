@@ -208,7 +208,7 @@ export function SalonLocation({
   if (variant === "card-overlay") {
     return (
       <section id="section-location">
-        <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {t("location")}
         </h2>
 
@@ -222,7 +222,7 @@ export function SalonLocation({
                 longitude={salon.longitude}
                 latitude={salon.latitude}
                 stylePath={stylePath}
-                label={`Karte: ${salon.address}`}
+                label={`${t("location")}: ${salon.address}`}
                 transitStop={transitStop}
                 mapDesign={mapDesign}
               />
@@ -237,11 +237,11 @@ export function SalonLocation({
               aria-label={t("openInGoogleMaps", { name: salon.name })}
               className={`absolute inset-x-3 bottom-3 z-10 flex ${
                 transitChipVariant === "inline-pill" ? "items-end" : "items-center"
-              } justify-between gap-3 rounded-2xl bg-white p-3.5 shadow-elevation-3 transition-opacity hover:opacity-90`}
+              } justify-between gap-3 rounded-2xl border border-s-border bg-white p-3.5 transition-opacity hover:opacity-90`}
             >
               <span className="min-w-0">
                 <span className="block truncate font-body text-[14px] font-semibold text-s-ink">{salon.name}</span>
-                <span className="mt-0.5 flex items-center gap-1 text-[12.5px] text-s-ink-2">
+                <span className="mt-0.5 flex items-center gap-1 text-[14px] leading-5 text-s-ink-2">
                   <MapPin size={12} className="shrink-0 text-s-ink-2" strokeWidth={2} />
                   <span className="truncate">{salon.address}</span>
                 </span>
@@ -257,7 +257,7 @@ export function SalonLocation({
                   // the name + tram/bus glyph live on the map marker instead.
                   <span className="flex shrink-0 flex-col items-center gap-0.5 leading-none">
                     <Footprints size={20} strokeWidth={2.2} className="shrink-0 text-s-accent" />
-                    <span className="text-[13px] font-semibold text-s-accent">{formatWalkMinutes(transitStop.walkMinutes)}</span>
+                    <span className="text-[14px] leading-5 font-semibold text-s-accent">{formatWalkMinutes(transitStop.walkMinutes)}</span>
                   </span>
                 ) : (
                   <TransitChip variant={transitChipVariant} Icon={TransitIcon} stop={transitStop} />
@@ -274,14 +274,14 @@ export function SalonLocation({
   if (variant === "compact") {
     return (
       <section id="section-location">
-        <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {t("location")}
         </h2>
 
         <div className="mt-5 flex items-center gap-4">
           {canRenderMap && (
             <div className="relative aspect-[2/1] w-[152px] shrink-0 overflow-hidden rounded-2xl border border-s-border">
-              <LocationMapCanvas longitude={salon.longitude} latitude={salon.latitude} stylePath={stylePath} label={`Karte: ${salon.address}`} />
+              <LocationMapCanvas longitude={salon.longitude} latitude={salon.latitude} stylePath={stylePath} label={`${t("location")}: ${salon.address}`} />
             </div>
           )}
           <div className="min-w-0 flex-1 font-body text-[14px]">
@@ -308,13 +308,13 @@ export function SalonLocation({
   // tap-to-open-Maps link (2026-07-23, see file header).
   return (
     <section id="section-location">
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {t("location")}
       </h2>
 
       {canRenderMap && (
         <div className="relative mt-5 aspect-[4/3] w-full overflow-hidden rounded-2xl border border-s-border">
-          <LocationMapCanvas longitude={salon.longitude} latitude={salon.latitude} stylePath={stylePath} label={`Karte: ${salon.address}`} />
+          <LocationMapCanvas longitude={salon.longitude} latitude={salon.latitude} stylePath={stylePath} label={`${t("location")}: ${salon.address}`} />
         </div>
       )}
 
@@ -424,8 +424,8 @@ function TransitChip({
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-s-bg-sunken">
           <Icon size={18} strokeWidth={1.9} className="text-s-ink-2" />
         </span>
-        <span className="text-[12px] font-bold leading-none text-s-accent">{minutesLabel}</span>
-        <span className="max-w-[88px] truncate text-[10.5px] font-medium leading-none text-s-ink">{name}</span>
+        <span className="text-[13px] font-[600] leading-[18px] text-s-accent">{minutesLabel}</span>
+        <span className="max-w-[88px] truncate text-[13px] font-medium leading-[18px] text-s-ink">{name}</span>
       </span>
     );
   }
@@ -439,9 +439,9 @@ function TransitChip({
       <span className="flex shrink-0 items-center gap-2">
         <span className="flex items-center gap-1.5 rounded-full bg-s-bg-sunken px-2.5 py-1">
           <Icon size={14} strokeWidth={1.6} className="shrink-0 text-s-ink-2" />
-          <span className="max-w-[76px] truncate text-[11.5px] font-medium text-s-ink">{name}</span>
+          <span className="max-w-[76px] truncate text-[13px] font-medium leading-[18px] text-s-ink">{name}</span>
         </span>
-        <span className="text-[12px] font-bold text-s-accent">{minutesLabel}</span>
+        <span className="text-[13px] font-[600] leading-[18px] text-s-accent">{minutesLabel}</span>
       </span>
     );
   }
@@ -453,10 +453,10 @@ function TransitChip({
     <span className="flex shrink-0 flex-col items-end gap-0.5 text-right">
       <span className="flex items-center gap-1 text-s-ink-2">
         <Icon size={13} strokeWidth={2.25} className="shrink-0" />
-        <span className="text-[9.5px] font-bold uppercase tracking-[0.08em]">{transitTypeLabel(stop.type)}</span>
+        <span className="text-[13px] font-[600] leading-[18px]">{transitTypeLabel(stop.type)}</span>
       </span>
-      <span className="max-w-[100px] truncate text-[12px] font-semibold text-s-ink">{name}</span>
-      <span className="text-[11.5px] font-bold text-s-accent">{minutesLabel}</span>
+      <span className="max-w-[100px] truncate text-[14px] leading-5 font-medium text-s-ink">{name}</span>
+      <span className="text-[13px] font-[600] leading-[18px] text-s-accent">{minutesLabel}</span>
     </span>
   );
 }

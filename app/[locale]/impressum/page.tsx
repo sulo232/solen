@@ -11,7 +11,7 @@ export default function ImpressumPage() {
           long-form-prose sweep (globals.css:223-225, owner-approved law TASTE_LOG.md:187 2026-07-15). */}
       <div className="prose-measure mx-auto px-4 pt-8">
         {/* V3-D296: tracking-wider (too loose for LOCKFILE -0.03em); ALL-CAPS dropped; weight 700 per LOCKFILE §2 Page H2 role */}
-        <h1 className="font-display text-4xl md:text-5xl font-semibold tracking-tight text-s-ink mb-2">
+        <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-2">
           Impressum
         </h1>
         <p className="text-sm text-s-ink-2 mb-10">
@@ -22,7 +22,7 @@ export default function ImpressumPage() {
         <div className="space-y-8">
 
           <section>
-            <h2 className="font-display text-s-ink text-lg font-semibold mb-3 pb-2 border-b border-s-border">
+            <h2 className="font-display text-s-ink text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] mb-3 pb-2 border-b border-s-border">
               Betreiberin der Website
             </h2>
             <dl className="space-y-2 text-sm">
@@ -46,7 +46,7 @@ export default function ImpressumPage() {
           </section>
 
           <section>
-            <h2 className="font-display text-s-ink text-lg font-semibold mb-3 pb-2 border-b border-s-border">
+            <h2 className="font-display text-s-ink text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] mb-3 pb-2 border-b border-s-border">
               Handelsregister & Steuer
             </h2>
             <dl className="space-y-2 text-sm">
@@ -66,10 +66,10 @@ export default function ImpressumPage() {
           </section>
 
           <section>
-            <h2 className="font-display text-s-ink text-lg font-semibold mb-3 pb-2 border-b border-s-border">
+            <h2 className="font-display text-s-ink text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] mb-3 pb-2 border-b border-s-border">
               Haftungsausschluss
             </h2>
-            <div className="space-y-3 text-sm text-s-ink-2 leading-relaxed">
+            <div className="space-y-3 text-sm text-s-ink-2 leading-5">
               <p>
                 Die Inhalte dieser Website wurden mit grösster Sorgfalt erstellt. Für die Richtigkeit,
                 Vollständigkeit und Aktualität der Inhalte kann jedoch keine Gewähr übernommen werden.
@@ -90,7 +90,7 @@ export default function ImpressumPage() {
 
         </div>
 
-        <p className="mt-12 text-xs text-s-ink-2">
+        <p className="mt-12 text-[14px] leading-5 text-s-ink-2">
           Stand: März 2026
         </p>
       </div>

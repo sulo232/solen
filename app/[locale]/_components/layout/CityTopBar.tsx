@@ -188,7 +188,7 @@ export default function CityTopBar({ locale }: Props) {
       </button>
 
       {/* Message — truncates on narrow viewports */}
-      <p className="min-w-0 flex-1 truncate font-body text-[13px] leading-[1.4] text-s-ink-2">
+      <p className="min-w-0 flex-1 truncate font-body text-[14px] leading-5 text-s-ink-2">
         {copy.sentence_pre}{" "}
         <strong className="font-semibold text-s-ink">{cityName}</strong>.{" "}
         <span className="hidden sm:inline">{copy.sentence_post}</span>
@@ -236,7 +236,7 @@ export default function CityTopBar({ locale }: Props) {
                     setCity(c.slug);
                     setOpen(false);
                   }}
-                  className={`block w-full px-3 py-2 text-left font-body text-[13px] transition-colors hover:bg-s-bg-sunken ${
+                  className={`block w-full px-3 py-2 text-left font-body text-[14px] leading-5 transition-colors hover:bg-s-bg-sunken ${
                     isActive
                       ? "font-bold text-s-ink"
                       : "font-medium text-s-ink"

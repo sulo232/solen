@@ -156,8 +156,8 @@ function PayInner({
         <div className="mb-4 flex h-[62px] w-[62px] items-center justify-center rounded-full bg-s-bg-sunken">
           <Spinner size="lg" />
         </div>
-        <p className="font-heading text-[18px] font-semibold tracking-[-0.02em] text-s-ink">{c.processing}</p>
-        <p className="mt-1.5 max-w-[280px] text-[12.5px] leading-[1.5] text-s-ink-2">{c.processingHint}</p>
+        <p className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{c.processing}</p>
+        <p className="mt-1.5 max-w-[280px] text-[14px] font-[400] leading-5 text-s-ink-2">{c.processingHint}</p>
       </div>
     );
   }
@@ -173,7 +173,7 @@ function PayInner({
       {declined && (
         <div role="alert" className="flex items-start gap-2 rounded-[10px] bg-s-error-bg px-3 py-2.5">
           <AlertCircle size={14} strokeWidth={1.6} className="mt-[1px] shrink-0 text-s-error" aria-hidden />
-          <p className="font-body text-[12px] leading-[1.4] text-s-error">{declined}</p>
+          <p className="font-body text-[14px] font-[400] leading-5 text-s-error">{declined}</p>
         </div>
       )}
 
@@ -182,7 +182,7 @@ function PayInner({
         type="button"
         onClick={handlePay}
         disabled={!stripe || !elements}
-        className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-s-ink font-body text-[14.5px] font-semibold text-white transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-s-ink font-body text-[14px] font-[600] leading-5 text-white transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
       >
         <Lock size={16} strokeWidth={1.9} aria-hidden />
         {payCta}
@@ -192,7 +192,7 @@ function PayInner({
         <button
           type="button"
           onClick={onUseOtherMethod}
-          className="h-[44px] w-full rounded-full border border-s-border bg-transparent font-body text-[13.5px] font-semibold text-s-ink-2 transition-colors duration-150 hover:bg-s-bg-sunken"
+          className="h-[44px] w-full rounded-full border border-s-border bg-transparent font-body text-[13px] font-[600] leading-[18px] text-s-ink-2 transition-colors duration-150 hover:bg-s-bg-sunken"
         >
           {locale === "en"
             ? "Other payment method"
@@ -204,7 +204,7 @@ function PayInner({
         </button>
       )}
 
-      <div className="flex items-center justify-center gap-1.5 text-[12px] font-medium text-s-ink-2">
+      <div className="flex items-center justify-center gap-1.5 text-[14px] font-[500] leading-5 text-s-ink-2">
         <Lock size={12} aria-hidden />
         {c.secure}
       </div>

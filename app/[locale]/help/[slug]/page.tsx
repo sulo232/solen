@@ -88,21 +88,21 @@ export default function HelpArticlePage() {
       {/* V3-D306: arbitrary s-ink/X opacities → canonical s-ink-2; H1 normalized to Page H2 spec; H2/H3 weighted per LOCKFILE §2 */}
       <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-12">
         {/* Article */}
-        <h1 className="font-display text-2xl sm:text-[40px] font-semibold tracking-tight text-s-ink leading-[1.05] mb-2">
+        <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-2">
           {article.title}
         </h1>
-        <p className="text-xs font-body text-s-ink-2 mb-8">
+        <p className="text-[14px] leading-5 font-body text-s-ink-2 mb-8">
           Aktualisiert: {new Date(article.updated_at).toLocaleDateString(locale === "fr" ? "fr-CH" : locale === "it" ? "it-CH" : locale === "en" ? "en-CH" : "de-CH")}
         </p>
 
         {/* Markdown-like content rendering */}
-        <div className="prose prose-sm max-w-none font-body text-s-ink leading-relaxed">
+        <div className="prose max-w-none font-body text-s-ink text-[16px] leading-[26px]">
           {article.content.split("\n").map((line, i) => {
             if (line.startsWith("## ")) {
-              return <h2 key={i} className="font-display text-xl font-semibold tracking-tight text-s-ink mt-6 mb-2">{line.slice(3)}</h2>;
+              return <h2 key={i} className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mt-6 mb-2">{line.slice(3)}</h2>;
             }
             if (line.startsWith("### ")) {
-              return <h3 key={i} className="font-display text-lg font-semibold text-s-ink mt-4 mb-1">{line.slice(4)}</h3>;
+              return <h3 key={i} className="text-[16px] font-[500] leading-[22px] text-s-ink mt-4 mb-1">{line.slice(4)}</h3>;
             }
             if (line.startsWith("- ")) {
               return <li key={i} className="ml-4 list-disc">{line.slice(2)}</li>;

@@ -333,10 +333,11 @@ function CookieBanner({ onVisibilityChange }: { onVisibilityChange: (visible: bo
         // slab. The cream was reading as a third surface color that didn't
         // match anything else; white-glass mirrors the header so the page
         // feels bookended by the same material at top + bottom.
-        "bg-white/80 backdrop-blur-[22px] backdrop-saturate-[1.7] border border-s-border",
-        "md:border-t md:border-l-0 md:border-r-0 md:border-b-0",
-        "shadow-[0_8px_32px_rgba(50,47,44,0.12)]",
-        "md:shadow-[0_-4px_16px_rgba(50,47,44,0.08)]",
+        // Owner 2026-10-22: no frost. Solid white; it floats over the page, so it keeps Uber's one
+        // floating shadow (uber--app-2026.md) and drops the border.
+        "bg-white md:border-t md:border-s-border",
+        "shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_4px_16px_rgba(0,0,0,0.08)]",
+        "md:shadow-none",
         "transition-transform duration-[400ms] ease-glide",
       )}
     >
@@ -358,10 +359,10 @@ function CookieBanner({ onVisibilityChange }: { onVisibilityChange: (visible: bo
             <Cookie size={20} strokeWidth={2.2} />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="font-body font-semibold text-[15px] md:text-[16px] leading-[1.3] text-s-ink mb-0.5">
+            <div className="font-body font-semibold text-[16px] leading-[22px] text-s-ink mb-0.5">
               {t("title")}
             </div>
-            <p className="font-body font-normal text-[13px] md:text-[14px] leading-[1.45] text-s-ink-2">
+            <p className="font-body font-normal text-[14px] leading-5 text-s-ink-2">
               {t("subtitle")}
             </p>
           </div>
@@ -375,8 +376,8 @@ function CookieBanner({ onVisibilityChange }: { onVisibilityChange: (visible: bo
             aria-label={t("customizeAria")}
             className={cn(
               "shrink-0 grid h-9 w-9 place-items-center rounded-full",
-              "bg-white border border-s-border text-s-ink-2 cursor-pointer",
-              "hover:bg-s-bg-sunken hover:text-s-ink transition-[colors,transform] duration-150 ease-snap",
+              "bg-s-bg-sunken border-0 text-s-ink-2 cursor-pointer",
+              "hover:bg-s-border hover:text-s-ink transition-[colors,transform] duration-150 ease-snap",
               "active:scale-95 active:duration-[80ms]",
               "focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2",
               "md:hidden",
@@ -408,9 +409,9 @@ function CookieBanner({ onVisibilityChange }: { onVisibilityChange: (visible: bo
             onClick={acceptNecessary}
             className={cn(
               "flex-1 md:flex-none font-body font-semibold text-[14px] text-s-ink",
-              "bg-white border border-s-border cursor-pointer",
+              "bg-s-bg-sunken border-0 cursor-pointer",
               "px-4 py-2.5 md:px-5 md:py-3 rounded-full",
-              "hover:bg-s-bg-sunken transition-[colors,transform] duration-150 ease-snap",
+              "hover:bg-s-border transition-[colors,transform] duration-150 ease-snap",
               "active:scale-[0.97] active:duration-[80ms]",
               "focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2",
             )}
@@ -477,8 +478,8 @@ function CookieSettingsModal({ isOpen, onOpenChange }: CookieSettingsModalProps)
         <div className="bg-s-bg-base border border-s-border rounded-[12px] px-4">
           <div className="flex items-center justify-between gap-4 py-[14px] border-b border-s-border">
             <div className="flex flex-col">
-              <span className="font-body font-semibold text-[15px] text-s-ink">{t("necessaryTitle")}</span>
-              <span className="font-body font-normal text-[13px] text-s-ink-2 mt-1">
+              <span className="font-body font-medium text-[16px] leading-[22px] text-s-ink">{t("necessaryTitle")}</span>
+              <span className="font-body font-normal text-[14px] leading-5 text-s-ink-2 mt-1">
                 {t("necessaryDesc")}
               </span>
             </div>
@@ -487,8 +488,8 @@ function CookieSettingsModal({ isOpen, onOpenChange }: CookieSettingsModalProps)
 
           <div className="flex items-center justify-between gap-4 py-[14px] border-b border-s-border">
             <div className="flex flex-col">
-              <span className="font-body font-semibold text-[15px] text-s-ink">{t("analyticsTitle")}</span>
-              <span className="font-body font-normal text-[13px] text-s-ink-2 mt-1">
+              <span className="font-body font-medium text-[16px] leading-[22px] text-s-ink">{t("analyticsTitle")}</span>
+              <span className="font-body font-normal text-[14px] leading-5 text-s-ink-2 mt-1">
                 {t("analyticsDesc")}
               </span>
             </div>
@@ -497,8 +498,8 @@ function CookieSettingsModal({ isOpen, onOpenChange }: CookieSettingsModalProps)
 
           <div className="flex items-center justify-between gap-4 py-[14px]">
             <div className="flex flex-col">
-              <span className="font-body font-semibold text-[15px] text-s-ink">{t("marketingTitle")}</span>
-              <span className="font-body font-normal text-[13px] text-s-ink-2 mt-1">
+              <span className="font-body font-medium text-[16px] leading-[22px] text-s-ink">{t("marketingTitle")}</span>
+              <span className="font-body font-normal text-[14px] leading-5 text-s-ink-2 mt-1">
                 {t("marketingDesc")}
               </span>
             </div>
@@ -506,7 +507,7 @@ function CookieSettingsModal({ isOpen, onOpenChange }: CookieSettingsModalProps)
           </div>
         </div>
 
-        <p className="text-[13px] text-s-ink-2 mt-4">
+        <p className="text-[14px] leading-5 text-s-ink-2 mt-4">
           {t("footerNote")}{" "}
           <a href={`/${locale}/privacy`} className="text-s-ink hover:text-s-ink transition-colors">
             {t("privacyLink")}

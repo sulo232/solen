@@ -85,13 +85,13 @@ const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY 
 // Primary "pay the surcharge" commit = solid VIVID orange (s-surcharge), NOT ink — the
 // surcharge IS the message (V3-D424, mockup .btn-primary). Caution=orange, not happy-blue.
 const ctaSurcharge =
-  "flex h-[50px] w-full items-center justify-center gap-2 rounded-btn bg-s-surcharge font-display text-[15px] font-medium tracking-[-0.005em] text-white transition-transform duration-100 ease-snap active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-s-bg-sunken disabled:text-s-ink-disabled disabled:active:scale-100";
+  "flex h-[50px] w-full items-center justify-center gap-2 rounded-btn bg-s-surcharge font-display text-[15px] font-[600] text-white transition-transform duration-100 ease-snap active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-s-bg-sunken disabled:text-s-ink-disabled disabled:active:scale-100";
 const secondaryBtn =
-  "flex h-[48px] w-full items-center justify-center gap-2 rounded-btn border border-s-border bg-white font-display text-[15px] font-medium text-s-ink transition-colors duration-150 ease-snap hover:bg-s-bg-sunken";
+  "flex h-[48px] w-full items-center justify-center gap-2 rounded-btn border border-s-border bg-white font-display text-[15px] font-[600] text-s-ink transition-colors duration-150 ease-snap hover:bg-s-bg-sunken";
 // "Ablehnen" = calm outline secondary: hairline + muted ink, never a red fill (mockup
 // .btn-secondary). Declining costs nothing — it shouldn't read as destructive.
 const declineBtn =
-  "flex h-[46px] w-full items-center justify-center gap-2 rounded-btn border border-s-border bg-white font-display text-[14px] font-medium text-s-ink-2 transition-colors duration-150 ease-snap hover:bg-s-bg-sunken disabled:cursor-not-allowed disabled:opacity-50";
+  "flex h-[46px] w-full items-center justify-center gap-2 rounded-btn border border-s-border bg-white font-display text-[14px] font-[500] leading-5 text-s-ink-2 transition-colors duration-150 ease-snap hover:bg-s-bg-sunken disabled:cursor-not-allowed disabled:opacity-50";
 
 /** Post-action outcome the FE renders (mockup states 4 success / 5 failed; plus the
  *  explicit-decline view). "failed" = card declined, 3-D Secure cancelled, or the charge
@@ -328,10 +328,10 @@ export default function UpchargeApproveView({
           <div className="mb-5 flex h-[68px] w-[68px] items-center justify-center rounded-pill bg-s-bg-sunken text-s-ink-2">
             {closed ? <Receipt size={28} strokeWidth={2} aria-hidden /> : <CircleAlert size={30} strokeWidth={2} aria-hidden />}
           </div>
-          <h2 className="font-display text-[20px] font-semibold tracking-[-0.018em]">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">
             {closed ? t("upNoneTitle") : t("notFoundTitle")}
           </h2>
-          <p className="mt-2.5 max-w-[280px] text-[13px] leading-[1.55] text-s-ink-2">
+          <p className="mt-2.5 max-w-[280px] text-[14px] font-[400] leading-5 text-s-ink-2">
             {closed ? t("upNoneBody") : t("notFoundBody")}
           </p>
           {receiptHref && (
@@ -366,10 +366,10 @@ export default function UpchargeApproveView({
                   <Spinner size="lg" coral />
                 )}
               </span>
-              <h2 className="font-display text-[20px] font-semibold tracking-[-0.018em]">
+              <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">
                 {t(is3ds ? "up3dsHead" : "upProcessingHead")}
               </h2>
-              <p className="mt-2.5 max-w-[300px] text-[13px] leading-[1.55] text-s-ink-2">
+              <p className="mt-2.5 max-w-[300px] text-[14px] font-[400] leading-5 text-s-ink-2">
                 {is3ds ? t("up3dsSub", { amount: fmtMoney(extra, locale) }) : t("upProcessingSub")}
               </p>
             </div>
@@ -378,7 +378,7 @@ export default function UpchargeApproveView({
         {/* mockup state-2 footer note: encrypted via Stripe */}
         <div className="sticky bottom-0 mt-auto border-t border-s-border bg-gradient-to-t from-white from-[78%] to-transparent px-4 pb-[18px] pt-3.5 md:px-8">
           <div className="mx-auto w-full max-w-[460px]">
-            <div className="flex items-center justify-center gap-1.5 text-[12px] font-medium text-s-ink-2">
+            <div className="flex items-center justify-center gap-1.5 text-[14px] font-[500] leading-5 text-s-ink-2">
               <ShieldCheck size={14} strokeWidth={1.6} aria-hidden />
               {t("upSecuredStripe")}
             </div>
@@ -405,12 +405,12 @@ export default function UpchargeApproveView({
               <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-pill bg-s-success-bg">
                 <Check size={30} strokeWidth={2.4} className="text-s-success" aria-hidden />
               </span>
-              <h2 className="font-display text-[22px] font-semibold tracking-[-0.015em]">
+              <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">
                 {t("upApprovedHead")}
               </h2>
-              <p className="mt-2 text-[14px] leading-[1.5] text-s-ink-2">{t("upApprovedSub")}</p>
-              <div className="mt-5 font-mono-code text-[30px] font-semibold tracking-[-0.01em] text-s-ink">
-                <span className="mr-1.5 text-[16px] font-medium text-s-ink-2">CHF</span>
+              <p className="mt-2 text-[14px] font-[400] leading-5 text-s-ink-2">{t("upApprovedSub")}</p>
+              <div className="mt-5 font-mono-code font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
+                <span className="mr-1.5 text-[16px] font-[500] leading-[22px] text-s-ink-2">CHF</span>
                 {amountOnly(extra, locale)}
               </div>
             </div>
@@ -430,7 +430,7 @@ export default function UpchargeApproveView({
                 </Link>
               </div>
             )}
-            <p className="mt-4 text-[12px] leading-[1.5] text-s-ink-2">{t("upReportWithin")}</p>
+            <p className="mt-4 text-[14px] font-[400] leading-5 text-s-ink-2">{t("upReportWithin")}</p>
           </div>
         </div>
       </Frame>
@@ -454,10 +454,10 @@ export default function UpchargeApproveView({
               <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-pill bg-s-closed/[0.08]">
                 <X size={28} strokeWidth={2.4} className="text-s-closed" aria-hidden />
               </span>
-              <h2 className="font-display text-[22px] font-semibold tracking-[-0.015em]">
+              <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">
                 {t("upDeclinedHead")}
               </h2>
-              <p className="mt-2 text-[14px] leading-[1.5] text-s-ink-2">
+              <p className="mt-2 text-[14px] font-[400] leading-5 text-s-ink-2">
                 {t("upDeclinedSub", { amount: fmtMoney(original, locale) })}
               </p>
             </div>
@@ -470,7 +470,7 @@ export default function UpchargeApproveView({
 
             <div className="mt-4 flex items-start gap-2.5 rounded-card bg-s-accent-pale px-3.5 py-[13px]">
               <Info size={17} strokeWidth={1.9} className="mt-[1px] flex-shrink-0 text-s-accent" aria-hidden />
-              <p className="text-[12.5px] leading-[1.5] text-s-ink">{t("upDeclinedNote")}</p>
+              <p className="text-[14px] font-[400] leading-5 text-s-ink">{t("upDeclinedNote")}</p>
             </div>
 
             <div className="mt-4">
@@ -505,20 +505,20 @@ export default function UpchargeApproveView({
               <span className="mb-4 flex h-16 w-16 items-center justify-center rounded-pill bg-s-error-bg">
                 <X size={28} strokeWidth={2.4} className="text-s-error" aria-hidden />
               </span>
-              <h2 className="font-display text-[22px] font-semibold tracking-[-0.015em]">
+              <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">
                 {t("upFailedHead")}
               </h2>
-              <p className="mt-2 max-w-[320px] text-[14px] leading-[1.5] text-s-ink-2">
+              <p className="mt-2 max-w-[320px] text-[14px] font-[400] leading-5 text-s-ink-2">
                 {t("upFailedSub")}
               </p>
             </div>
 
             {/* "Outstanding" block — the extra is still unpaid (mockup .block) */}
             <div className="mt-5 rounded-card border border-s-border px-3.5 py-[13px]">
-              <div className="mb-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-s-ink/40">
+              <div className="mb-1 text-[13px] font-[600] leading-[18px] text-s-ink/40">
                 {t("upFailedOpenLabel")}
               </div>
-              <p className="text-[13px] leading-[1.45] text-s-ink/[0.72]">
+              <p className="text-[14px] font-[400] leading-5 text-s-ink/[0.72]">
                 {t("upFailedOpenBody", { amount: fmtMoney(extra, locale) })}
               </p>
             </div>
@@ -528,7 +528,7 @@ export default function UpchargeApproveView({
         {/* sticky CTA bar — "appointment unchanged" note + red retry (mockup state-5 .cta-bar) */}
         <div className="sticky bottom-0 mt-auto border-t border-s-border bg-gradient-to-t from-white from-[78%] to-transparent px-4 pb-[18px] pt-3.5 md:px-8">
           <div className="mx-auto w-full max-w-[460px]">
-            <div className="mb-3 flex items-center gap-2 text-[12px] text-s-ink-2">
+            <div className="mb-3 flex items-center gap-2 text-[14px] font-[400] leading-5 text-s-ink-2">
               <Info size={16} strokeWidth={1.9} className="flex-shrink-0 text-s-ink/40" aria-hidden />
               <span>{t("upUnchanged")}</span>
             </div>
@@ -558,15 +558,15 @@ export default function UpchargeApproveView({
                 className="h-11 w-11 flex-shrink-0 rounded-[12px] object-cover"
               />
             ) : (
-              <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[12px] bg-s-bg-sunken font-display text-[15px] font-semibold text-s-ink">
+              <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-[12px] bg-s-bg-sunken font-display text-[15px] font-[600] text-s-ink">
                 {salonInitials(booking?.salon_name)}
               </span>
             )}
             <div className="min-w-0">
-              <div className="truncate font-display text-[15px] font-semibold tracking-[-0.01em] text-s-ink">
+              <div className="truncate font-display text-[14px] font-[600] leading-5 text-s-ink">
                 {booking?.salon_name ?? t("upTheSalon")}
               </div>
-              <div className="mt-[2px] truncate text-[12.5px] text-s-ink-2">
+              <div className="mt-[2px] truncate text-[14px] font-[400] leading-5 text-s-ink-2">
                 {booking?.reference_code
                   ? `${t("upBarNeedsApproval")} ${booking.reference_code}`
                   : t("upBarNeedsApproval")}
@@ -576,29 +576,29 @@ export default function UpchargeApproveView({
 
           {/* FOCAL surcharge band — light orange card, vivid-orange label + big number */}
           <div className="mt-5 rounded-card bg-s-surcharge-bg p-[18px] text-center">
-            <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-s-surcharge">
+            <div className="text-[13px] font-[600] leading-[18px] text-s-surcharge">
               {t("upCalcExtra")}
             </div>
-            <div className="mt-1 font-display text-[38px] font-bold leading-none tracking-[-0.02em] text-s-surcharge [font-variant-numeric:tabular-nums]">
+            <div className="mt-1 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-surcharge [font-variant-numeric:tabular-nums]">
               + {fmtMoney(extra, locale)}
             </div>
           </div>
 
           {/* breakdown: already paid → surcharge → new total (neutral ink) */}
           <div className="mt-3.5 overflow-hidden rounded-card border border-s-border">
-            <div className="flex items-center justify-between px-3.5 py-3 text-[14px]">
+            <div className="flex items-center justify-between px-3.5 py-3 text-[14px] font-[400] leading-5">
               <span className="text-s-ink-2">{t("upCalcOriginal")}</span>
               <span className="font-display font-semibold text-s-ink [font-variant-numeric:tabular-nums]">
                 {fmtMoney(original, locale)}
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-s-border px-3.5 py-3 text-[14px]">
+            <div className="flex items-center justify-between border-t border-s-border px-3.5 py-3 text-[14px] font-[400] leading-5">
               <span className="text-s-ink-2">{t("upCalcExtra")}</span>
               <span className="font-display font-semibold text-s-ink [font-variant-numeric:tabular-nums]">
                 + {fmtMoney(extra, locale)}
               </span>
             </div>
-            <div className="flex items-center justify-between border-t border-s-border bg-s-bg-sunken px-3.5 py-3 text-[14px]">
+            <div className="flex items-center justify-between border-t border-s-border bg-s-bg-sunken px-3.5 py-3 text-[14px] font-[400] leading-5">
               <span className="font-display font-semibold text-s-ink">{t("upCalcNewTotal")}</span>
               <span className="font-display font-semibold text-s-ink [font-variant-numeric:tabular-nums]">
                 {fmtMoney(newTotal, locale)}
@@ -609,10 +609,10 @@ export default function UpchargeApproveView({
           {/* the salon's reason */}
           {dispute?.salon_reason && (
             <div className="mt-[18px] rounded-card border border-s-border px-3.5 py-[13px]">
-              <div className="mb-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-s-ink/40">
+              <div className="mb-1 text-[13px] font-[600] leading-[18px] text-s-ink/40">
                 {t("upWhy")}
               </div>
-              <p className="text-[13.5px] leading-[1.45] text-s-ink/[0.72]">“{dispute.salon_reason}”</p>
+              <p className="text-[14px] font-[400] leading-5 text-s-ink/[0.72]">“{dispute.salon_reason}”</p>
             </div>
           )}
         </div>
@@ -622,7 +622,7 @@ export default function UpchargeApproveView({
       <div className="sticky bottom-0 mt-auto border-t border-s-border bg-gradient-to-t from-white from-[78%] to-transparent px-4 pb-[18px] pt-3.5 md:px-8">
         <div className="mx-auto w-full max-w-[460px]">
           {actionError && (
-            <p role="alert" className="mb-3 flex items-center gap-1.5 text-[12.5px] font-medium text-s-closed">
+            <p role="alert" className="mb-3 flex items-center gap-1.5 text-[14px] font-[500] leading-5 text-s-closed">
               <CircleAlert size={14} strokeWidth={1.6} aria-hidden />
               {actionError}
             </p>
@@ -633,7 +633,7 @@ export default function UpchargeApproveView({
               translated fragments rather than a new hardcoded sentence. The whole line is
               subdued grey (mockup's connective text); only the AMOUNT carries weight
               (mockup emphasizes the charge amount, not a label). */}
-          <div className="mb-3 flex items-center gap-2 text-[12px] text-s-ink-2">
+          <div className="mb-3 flex items-center gap-2 text-[14px] font-[400] leading-5 text-s-ink-2">
             <CreditCard size={16} strokeWidth={1.9} className="flex-shrink-0 text-s-ink/40" aria-hidden />
             <span>
               {t("upSavedCard")}
@@ -700,11 +700,11 @@ function Frame({
             (pill, no border, no shadow). Composing the registered primitive per FLOORS LAW 9. */}
         <BackButton href={backHref} variant="flat" label={t("back")} className="flex-shrink-0" />
         <div className="min-w-0">
-          <div className="font-display text-[15px] font-semibold leading-tight tracking-[-0.01em]">
+          <div className="font-display text-[14px] font-[600] leading-5">
             {title}
           </div>
           {subtitle && (
-            <div className="mt-[1px] truncate font-body text-[12px] font-normal text-s-ink-2">
+            <div className="mt-[1px] truncate font-body text-[14px] font-[400] leading-5 text-s-ink-2">
               {subtitle}
             </div>
           )}
@@ -714,7 +714,7 @@ function Frame({
       {isGuest && (
         <div className="flex items-center gap-2 border-b border-s-border bg-s-accent-pale px-4 py-[9px] md:px-8">
           <Lock size={15} strokeWidth={1.9} className="flex-shrink-0 text-s-accent" aria-hidden />
-          <span className="text-[12px] leading-[1.35] text-s-ink">{t("guestBanner")}</span>
+          <span className="text-[14px] font-[400] leading-5 text-s-ink">{t("guestBanner")}</span>
         </div>
       )}
 
@@ -740,9 +740,9 @@ function StatusBar({ tone, label, trailing }: { tone: StatusTone; label: string;
   return (
     <div className={cn("flex items-center gap-2.5 border-b border-s-border px-4 py-3 md:px-8", surface)}>
       <span className={cn("h-[7px] w-[7px] flex-shrink-0 rounded-pill", dot)} aria-hidden />
-      <span className="text-[13px] font-medium">{label}</span>
+      <span className="text-[14px] font-[500] leading-5">{label}</span>
       {trailing && (
-        <span className="ml-auto font-mono-code text-[12.5px] font-medium">{trailing}</span>
+        <span className="ml-auto font-mono-code text-[14px] font-[500] leading-5">{trailing}</span>
       )}
     </div>
   );
@@ -771,8 +771,8 @@ function Kv({
 }) {
   return (
     <div className={cn("flex items-baseline justify-between gap-4 px-4 py-3", !last && "border-b border-s-border/60")}>
-      <span className="flex-shrink-0 text-[13.5px] text-s-ink-2">{k}</span>
-      <span className={cn("text-right text-[13.5px] font-medium text-s-ink", mono && "font-mono-code")}>{v}</span>
+      <span className="flex-shrink-0 text-[14px] font-[400] leading-5 text-s-ink-2">{k}</span>
+      <span className={cn("text-right text-[14px] font-[500] leading-5 text-s-ink", mono && "font-mono-code")}>{v}</span>
     </div>
   );
 }

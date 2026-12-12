@@ -233,6 +233,31 @@ describe("applyCustomerCancelMoney: uncaptured-hold release (deposit_held)", () 
     expect(paymentIntentsCancelMock).toHaveBeenCalledTimes(1);
   });
 
+  it("already-canceled PI (full Stripe message) releases the hold: db write happens", async () => {
+    paymentIntentsCancelMock.mockRejectedValue({
+      code: "payment_intent_unexpected_state",
+      message: "You cannot cancel this PaymentIntent because it has a status of canceled. Only a PaymentIntent with one of the following statuses may be canceled: requires_payment_method, requires_capture, requires_confirmation, requires_action, processing.",
+    });
+    const db = makeDbStub([{ data: { id: "b-1" }, error: null }]);
+
+    await applyCustomerCancelMoney(db, heldBooking(), FLAT_POLICY, "customer cancel");
+
+    expect(db.from).toHaveBeenCalledTimes(1);
+  });
+
+  it("a SUCCEEDED (captured) PI is NOT treated as already-canceled: the hold is not released", async () => {
+    // Real message names the current status, then lists the cancelable ones ("...may be canceled: ...").
+    paymentIntentsCancelMock.mockRejectedValue({
+      code: "payment_intent_unexpected_state",
+      message: "You cannot cancel this PaymentIntent because it has a status of succeeded. Only a PaymentIntent with one of the following statuses may be canceled: requires_payment_method, requires_capture, requires_confirmation, requires_action, processing.",
+    });
+    const db = makeDbStub([]); // any .from() (the payment_status release write) would throw
+
+    await applyCustomerCancelMoney(db, heldBooking(), FLAT_POLICY, "customer cancel");
+
+    expect(db.from).not.toHaveBeenCalled();
+  });
+
   it("does not throw when paymentIntents.cancel fails for a real reason, and leaves the hold in place", async () => {
     paymentIntentsCancelMock.mockRejectedValue({ code: "api_connection_error", message: "network error" });
     const db = makeDbStub([]); // release path never reached: no .from() call expected

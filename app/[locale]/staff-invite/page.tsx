@@ -84,17 +84,17 @@ export default function StaffInvitePage() {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white rounded-[12px] shadow-warm-md max-w-md w-full p-8"
+        className="bg-white rounded-[12px] border border-s-border max-w-md w-full p-8"
       >
         {success ? (
           <div className="text-center">
             <div className="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center bg-s-ink/10">
               <Check size={24} strokeWidth={2.4} className="text-s-success" />
             </div>
-            <h2 className="font-heading text-lg text-s-ink mb-2">{l.success}</h2>
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-2">{l.success}</h2>
             {salonName && <p className="text-sm text-s-ink-2 mb-1">{salonName}</p>}
             <p className="text-sm text-s-ink-2 mb-6">{l.successDesc}</p>
-            <Link href={`/${locale}/dashboard`} className="inline-block px-6 py-2.5 rounded-btn bg-s-ink text-white text-sm font-medium hover:brightness-[1.06] transition-colors">
+            <Link href={`/${locale}/dashboard`} className="inline-block px-6 py-2.5 rounded-btn bg-s-ink text-white text-[15px] font-[600] hover:brightness-[1.06] transition-colors">
               {l.goToDashboard}
             </Link>
           </div>
@@ -112,8 +112,8 @@ export default function StaffInvitePage() {
                 <Users size={22} strokeWidth={2.2} className="text-s-ink" />
               </div>
               <div>
-                <h1 className="font-heading text-lg text-s-ink">{l.title}</h1>
-                <p className="text-xs text-s-ink/40">{l.role}</p>
+                <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{l.title}</h1>
+                <p className="text-[14px] leading-5 text-s-ink-2">{l.role}</p>
               </div>
             </div>
 
@@ -122,7 +122,7 @@ export default function StaffInvitePage() {
             <button
               onClick={handleAccept}
               disabled={loading || !token}
-              className="w-full py-3 rounded-btn bg-s-ink text-white font-semibold text-sm hover:brightness-[1.06] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-btn bg-s-ink text-white font-[600] text-[15px] hover:brightness-[1.06] transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {loading && <Spinner size="sm" invert />}
               {l.accept}

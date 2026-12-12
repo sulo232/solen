@@ -96,13 +96,13 @@ export function SalonAppCta({
 
   return (
     <section className="border-t border-s-border pt-6">
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {t("discoverMore")}
       </h2>
 
-      {/* Category pills. TabPill is the locked selected-state treatment (gray sunken fill + ink +
-          semibold), composed rather than restyled here. */}
-      <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* Category pills. TabPill owns the selected-state treatment (grey at rest, picked one white and
+          lifted, 2026-11-17), composed rather than restyled here. pt-1/pb-3/-mb-2 give its shadow room. */}
+      <div className="-mx-4 -mb-2 mt-3 flex gap-2 overflow-x-auto px-4 pt-1 pb-3 scroll-px-4 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>*]:snap-start md:mx-0 md:px-0 md:scroll-px-0">{/* owner 2026-10-07: chips ran out at the gutter with a hard cut and no snap; now edge to edge with snap */}
         {pills.map((p) => (
           <TabPill key={p.slug} active={activeCat === p.slug} onClick={() => setActiveCat(p.slug)} size="sm">
             {p.label}

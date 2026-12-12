@@ -78,6 +78,13 @@ function confirmUrl(baseUrl: string, locale: string): string {
   return `${baseUrl}/${locale}/dashboard/settings?tab=verification`;
 }
 
+// A failed counter write must fail the salon (caught below, into errors): swallowed, the next
+// month repeats the same warning forever and never reaches the freeze step.
+async function setWarnings(admin: AdminClient, salonId: string, n: number) {
+  const { error } = await admin.from("salons").update({ verification_warnings: n }).eq("id", salonId);
+  if (error) throw new Error(`verification_warnings=${n} write failed: ${error.message}`);
+}
+
 export async function runFreezeEscalation(admin: AdminClient): Promise<FreezeEscalationResult> {
   const result: FreezeEscalationResult = { processed: 0, warned: 0, frozen: 0, errors: [] };
 
@@ -134,17 +141,17 @@ export async function runFreezeEscalation(admin: AdminClient): Promise<FreezeEsc
         // confirm. A race just means the reset wins on the next read (idempotent either way,
         // no money moves here), same shape as the existing unprotected admin warn/freeze
         // writes this module calls into below.
-        await admin.from("salons").update({ verification_warnings: 1 }).eq("id", salon.id);
+        await setWarnings(admin, salon.id, 1);
         result.warned++;
       } else if (warnings === 1 && pastTwoWeekGate) {
         await sendEmail(salonVerificationWarning(ownerEmail, { salon: salon.name, confirmUrl: url, warningNum: 2 }, locale));
         // cas-ok: see reasoning above, same counter.
-        await admin.from("salons").update({ verification_warnings: 2 }).eq("id", salon.id);
+        await setWarnings(admin, salon.id, 2);
         result.warned++;
       } else if (warnings === 2 && pastTwoWeekGate) {
         await sendEmail(salonVerificationWarning(ownerEmail, { salon: salon.name, confirmUrl: url, warningNum: 3 }, locale));
         // cas-ok: see reasoning above, same counter.
-        await admin.from("salons").update({ verification_warnings: 3 }).eq("id", salon.id);
+        await setWarnings(admin, salon.id, 3);
         result.warned++;
       } else if (warnings >= 3 && pastTwoWeekGate) {
         const cutoffIso = new Date().toISOString();
@@ -170,6 +177,8 @@ export async function runFreezeEscalation(admin: AdminClient): Promise<FreezeEsc
           "verification escalation: unconfirmed 6+ months",
           "salon-freeze-escalation",
         );
+        // Read/cancel-write failures that left bookings uncancelled (already logged by the helper).
+        result.errors.push(...suspendResult.errors);
         if (suspendResult.refundFailures > 0) {
           console.error(`[freeze-escalation] salon ${salon.id}: ${suspendResult.refundFailures} refund(s) failed during freeze`);
           result.errors.push(`salon ${salon.id}: ${suspendResult.refundFailures} refund(s) failed during freeze`);

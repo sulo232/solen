@@ -20,7 +20,7 @@ function ConsentLine() {
   const locale = useLocale();
   const t = useTranslations("authRegister");
   return (
-    <p className="mt-3 text-center font-body text-[13px] font-normal text-s-ink-2">
+    <p className="mt-3 text-center font-body text-[14px] font-normal leading-5 text-s-ink-2">
       {t("consentPrefix")}{" "}
       <Link href={`/${locale}/terms`} className="text-s-accent hover:underline">
         {t("terms")}
@@ -67,10 +67,10 @@ function StepEmail({
 
   return (
     <div>
-      <h1 className="font-heading text-[28px] font-semibold leading-tight tracking-[-0.5px] text-s-ink">
+      <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
         {t("welcomeTitle")}
       </h1>
-      <p className="mt-2 font-body text-[15px] font-normal text-s-ink-2">
+      <p className="mt-2 font-body text-[14px] font-normal leading-5 text-s-ink-2">
         {t("emailStepLead")}{" "}
         <Link
           href={`/${locale}/auth/login`}
@@ -98,7 +98,7 @@ function StepEmail({
             onEmailChange(value);
             if (emailError) setEmailError(emailErrorFor(value));
           }}
-          className="!h-12 py-3 text-sm placeholder:text-s-ink/30"
+          className="!h-12 py-3 text-[16px] placeholder:text-s-ink/30"
         />
         {emailError ? (
           <FieldHelper id="register-email-error" tone="error" className="mt-2">
@@ -107,7 +107,7 @@ function StepEmail({
         ) : (
           <p
             id="register-email-hint"
-            className="mt-2 font-body text-[13px] font-normal text-s-ink-2"
+            className="mt-2 font-body text-[14px] font-normal leading-5 text-s-ink-2"
           >
             {t("emailHint")}
           </p>
@@ -115,7 +115,7 @@ function StepEmail({
         <button
           type="submit"
           disabled={!email.trim()}
-          className="mt-6 flex h-12 w-full items-center justify-center rounded-[16px] bg-s-ink text-[14px] font-semibold text-white transition-transform duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 md:text-[15px]"
+          className="mt-6 flex h-12 w-full items-center justify-center rounded-[16px] bg-s-ink text-[15px] font-[600] text-white transition-transform duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 md:text-[15px]"
         >
           {t("continue")}
         </button>
@@ -263,16 +263,16 @@ function StepRegister({
           <Mail size={24} strokeWidth={2.4} className="text-s-ink" />
         </div>
         <div>
-          <p className="text-[18px] font-semibold text-s-ink">
+          <p className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
             {t("successTitle")}
           </p>
-          <p className="text-[13px] text-s-ink-2 mt-1.5 leading-relaxed">
+          <p className="text-[14px] font-normal leading-5 text-s-ink-2 mt-1.5">
             {t("successBody")}
           </p>
         </div>
         <button
           onClick={onNext}
-          className="text-[13px] text-s-ink-2 underline underline-offset-2 hover:text-s-ink transition-colors mt-2"
+          className="text-[14px] font-normal leading-5 text-s-ink-2 underline underline-offset-2 hover:text-s-ink transition-colors mt-2"
         >
           {t("continue")}
         </button>
@@ -282,10 +282,10 @@ function StepRegister({
 
   return (
     <div>
-      <h1 className="font-heading text-[28px] font-semibold leading-tight tracking-[-0.5px] text-s-ink">
+      <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
         {t("welcomeTitle")}
       </h1>
-      <p className="mt-2 font-body text-[15px] font-normal text-s-ink-2">
+      <p className="mt-2 font-body text-[14px] font-normal leading-5 text-s-ink-2">
         {isSalon ? t("businessDetailsSubtitle") : t("detailsSubtitle")}
       </p>
 
@@ -314,7 +314,7 @@ function StepRegister({
             if (passwordError) setPasswordError(passwordErrorFor(v));
           }}
           onBlur={() => setPasswordError(passwordErrorFor(password))}
-          className="!h-12 py-3 text-sm placeholder:text-s-ink/30"
+          className="!h-12 py-3 text-[16px] placeholder:text-s-ink/30"
         />
 
         {/* mockup-ok: ig1, owner-approved TASTE_LOG.md 2026-07-16 "IG-principles round 1". Strength bar reuses ImageUpload.tsx:265-273 geometry (slim pill, ink fill). */}
@@ -330,7 +330,7 @@ function StepRegister({
                 style={{ transform: `scaleX(${strength.score / 4})` }}
               />
             </div>
-            <p className="text-[12px] text-s-ink-2">
+            <p className="text-[14px] font-normal leading-5 text-s-ink-2">
               {tp(strength.level)}
               {strength.cause !== "clear" && `: ${tp(strength.cause)}`}
             </p>
@@ -356,7 +356,7 @@ function StepRegister({
               it the same day: white fill, grey resting line, nothing happens on tap. */}
             <label
               htmlFor="register-salon-name"
-              className="block text-[15px] text-s-ink mb-2"
+              className="block text-[16px] font-[500] leading-[22px] text-s-ink mb-2"
             >
               {" "}
               {/* mockup-ok: he picked C from the three variants on /dev/form-labels, TASTE_LOG 2026-08-09 */}
@@ -370,7 +370,7 @@ function StepRegister({
               placeholder={t("salonNamePlaceholder")}
               value={salonName}
               onChange={(e) => setSalonName(e.target.value)}
-              className="!h-12 py-3 text-sm placeholder:text-s-ink/30"
+              className="!h-12 py-3 text-[16px] placeholder:text-s-ink/30"
             />
           </div>
         ) : (
@@ -381,7 +381,7 @@ function StepRegister({
               it the same day: white fill, grey resting line, nothing happens on tap. */}
             <label
               htmlFor="register-birthday"
-              className="block text-[15px] text-s-ink mb-2"
+              className="block text-[16px] font-[500] leading-[22px] text-s-ink mb-2"
             >
               {" "}
               {/* mockup-ok: he picked C from the three variants on /dev/form-labels, TASTE_LOG 2026-08-09 */}
@@ -402,7 +402,7 @@ function StepRegister({
                 if (ageError) setAgeError(ageErrorFor(v));
               }}
               onBlur={() => setAgeError(ageErrorFor(birthday))}
-              className="!h-12 py-3 text-sm placeholder:text-s-ink/30"
+              className="!h-12 py-3 text-[16px] placeholder:text-s-ink/30"
             />
             {/* states-forms-02: single-field validation error, inline under the field. */}
             {ageError && (
@@ -418,7 +418,7 @@ function StepRegister({
           disabled={
             !email || !password || (isSalon ? !salonName : !birthday) || saving
           }
-          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-[16px] bg-s-ink text-[14px] font-semibold text-white transition-transform duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 md:text-[15px]"
+          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-[16px] bg-s-ink text-[15px] font-[600] text-white transition-transform duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 md:text-[15px]"
         >
           {saving && <Spinner size="sm" invert />}
           {t("createAccount")}
@@ -427,7 +427,7 @@ function StepRegister({
         <ConsentLine />
 
         {!isSalon && (
-          <p className="mt-8 text-center font-body text-[15px] font-normal text-s-ink-2">
+          <p className="mt-8 text-center font-body text-[14px] font-normal leading-5 text-s-ink-2">
             {t("businessPrompt")}{" "}
             <button
               type="button"

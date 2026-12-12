@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   return (
     <div className="min-h-screen bg-white flex flex-col px-6 pt-8 pb-[calc(160px+env(safe-area-inset-bottom))]">
       <div className="w-full max-w-sm mx-auto">
-        <h1 className="text-[28px] font-semibold tracking-[-0.02em] leading-[1.1] text-s-ink">
+        <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
           {t("welcome_back")}
         </h1>
         {/* mockup-ok: public/_mockups/login-uncluttered-2026-08-20.html, "B, with your three changes" panel, owner-approved */}
@@ -28,10 +28,10 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
           </Suspense>
         </div>
 
-        <p className="text-center mt-5 text-[13px] text-s-ink-2">
+        <p className="text-center mt-5 text-[14px] font-normal leading-5 text-s-ink-2">
           {t("no_account_yet")}{" "}
           <Link href={`/${locale}/auth/register`}
-            className="text-s-ink font-semibold">
+            className="text-s-ink font-[600]">
             {t("register_title")}
           </Link>
         </p>

@@ -51,7 +51,7 @@ export default function StampCard({
 
       {/* Top: salon info */}
       <div className="p-4 pb-3">
-        <p className="text-[12px] font-heading uppercase tracking-[.18em] text-s-ink/35 mb-2">
+        <p className="text-[14px] font-[400] leading-5 font-heading text-s-ink/35 mb-2">
           Treuekarte
         </p>
         <Link
@@ -62,12 +62,12 @@ export default function StampCard({
             {salonImageUrl ? (
               <Image src={salonImageUrl} alt={salonName} fill className="object-cover" sizes="40px" />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-sm font-heading text-s-ink/30">
+              <div className="w-full h-full flex items-center justify-center text-[14px] font-[400] leading-5 font-heading text-s-ink/30">
                 {salonName[0]}
               </div>
             )}
           </div>
-          <p className="font-heading text-sm text-s-ink truncate">
+          <p className="font-heading text-[14px] font-[400] leading-5 text-s-ink truncate">
             {salonName}
           </p>
         </Link>
@@ -112,10 +112,10 @@ export default function StampCard({
 
       {/* Bottom: reward + progress — V3-D328 (Section A): retired s-amber → s-warning */}
       <div className="px-4 pb-4 flex items-center justify-between gap-2">
-        <p className="text-xs font-heading text-s-warning">
+        <p className="text-[14px] font-[400] leading-5 font-heading text-s-warning">
           {rewardText}
         </p>
-        <span className="text-[12px] font-heading text-s-ink-2 whitespace-nowrap uppercase tracking-[.08em]">
+        <span className="text-[14px] font-[400] leading-5 font-heading text-s-ink-2 whitespace-nowrap">
           {stampsCollected}/{stampsTotal}
         </span>
       </div>
@@ -123,7 +123,7 @@ export default function StampCard({
       {/* Complete overlay — V3-D328: retired s-coral border + green rgba bg + s-coral text → s-success tokens */}
       {isComplete && (
         <div className="absolute bottom-0 left-0 right-0 border-t border-s-success/20 bg-s-success-bg px-4 py-2.5 text-center">
-          <p className="text-[12px] font-heading uppercase tracking-[.12em] text-s-success">
+          <p className="text-[14px] font-[400] leading-5 font-heading text-s-success">
             Belohnung freigeschaltet.
           </p>
         </div>

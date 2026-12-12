@@ -93,30 +93,32 @@ export function SalonHeader({
               desktop, 600 weight, leading 1.1), a literal already reserved for this exact
               element, not invented here. Weight stays 600 (A1 "keep 600 for the salon
               name"). */}
-          <h1 className="font-display text-[clamp(30px,2.8vw,34px)] font-semibold leading-[1.1] tracking-[-0.02em] text-s-ink">
+          <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
             {salon.name}
           </h1>
 
           {/* Meta (owner ask 2026-08-15): rating, count and open-status on ONE
               line, status to the right; address stays its own row below. */}
-          <div className="font-body mt-3 space-y-2 text-[14px] text-s-ink-2 md:text-[15px]">
-            {/* Rating — star + value via <RatingStars> (compact, no count: the
-                count stays a separate clickable accent button → #section-reviews). */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              {salon.average_rating != null ? (
-                <strong className="font-semibold text-s-ink">
-                  <RatingStars value={salon.average_rating} size="md" />
-                </strong>
-              ) : (
-                <strong className="font-semibold text-s-ink">—</strong>
-              )}
+          <div className="font-body mt-3 space-y-2 text-[14px] leading-5 text-s-ink-2">{/* owner 2026-10-07: one size for rating, count, status and address so the row balances */}
+            {/* Rating, owner 2026-10-07: "4.7 ★ (15)" as one unit via <RatingStars count>; the
+                whole unit jumps to #section-reviews. */}
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              {salon.average_rating == null && <strong className="font-semibold text-s-ink">—</strong>}
               <button
                 type="button"
                 onClick={scrollToReviews}
-                aria-label={t("showNReviews", { count: salon.review_count })}
-                className="text-s-accent transition-[opacity,transform] hover:opacity-80 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
+                aria-label={
+                  salon.average_rating != null
+                    ? `${salon.average_rating.toFixed(1)}, ${t("showNReviews", { count: salon.review_count })}`
+                    : t("showNReviews", { count: salon.review_count })
+                }
+                className="text-s-ink-2 transition-[opacity,transform] hover:opacity-80 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
               >
-                {formatCount(salon.review_count, locale)}
+                {salon.average_rating != null ? (
+                  <RatingStars value={salon.average_rating} count={salon.review_count} className="font-semibold" />
+                ) : (
+                  formatCount(salon.review_count, locale)
+                )}
               </button>
               <MetaDot />
               {/* Open status: tap to jump to the opening hours */}

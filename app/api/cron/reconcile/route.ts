@@ -146,7 +146,7 @@ export async function GET(req: NextRequest) {
         //     into the "non_booking" skip bucket below. ---
         if (meta.type === "gift_card") {
           checkedPurchases++;
-          const { data: card } = await admin
+          const { data: card, error: cardErr } = await admin
             .from("gift_cards")
             .select("id, is_active")
             // postgrest-js's eq() type requires NonNullable, but the cast doesn't touch the
@@ -154,6 +154,11 @@ export async function GET(req: NextRequest) {
             // match), byte-identical to pre-typing behavior.
             .eq("stripe_payment_intent_id", piId as string)
             .maybeSingle();
+          // A failed read is an incomplete check (red run), not a missing row.
+          if (cardErr) {
+            errors.push(`charge ${charge.id}: gift_cards read failed: ${cardErr.message}`);
+            continue;
+          }
           if (!card) {
             mismatches.push({
               kind: "missing_purchase",
@@ -187,7 +192,7 @@ export async function GET(req: NextRequest) {
         if (meta.type === "retail_purchase" || meta.type === "package_purchase") {
           checkedPurchases++;
           const purchaseTable = meta.type === "retail_purchase" ? "retail_purchases" : "package_purchases";
-          const { data: purchase } = await admin
+          const { data: purchase, error: purchaseErr } = await admin
             .from(purchaseTable)
             .select("id, paid_amount, refunded_amount")
             // postgrest-js's eq() type requires NonNullable, but the cast doesn't touch the
@@ -195,6 +200,10 @@ export async function GET(req: NextRequest) {
             // match), byte-identical to pre-typing behavior.
             .eq("stripe_payment_intent_id", piId as string)
             .maybeSingle();
+          if (purchaseErr) {
+            errors.push(`charge ${charge.id}: ${purchaseTable} read failed: ${purchaseErr.message}`);
+            continue;
+          }
 
           if (!purchase) {
             mismatches.push({
@@ -246,21 +255,28 @@ export async function GET(req: NextRequest) {
           | { id: string; paid_amount: number | null; refunded_amount: number | null; status: string | null; payment_status: string | null }
           | null = null;
 
+        let bookingErr: { message: string } | null = null;
         if (piId) {
-          const { data } = await admin
+          const { data, error } = await admin
             .from("bookings")
             .select("id, paid_amount, refunded_amount, status, payment_status")
             .eq("payment_intent_id", piId)
             .maybeSingle();
           booking = data ?? null;
+          bookingErr = error;
         }
-        if (!booking && metaBookingId) {
-          const { data } = await admin
+        if (!booking && !bookingErr && metaBookingId) {
+          const { data, error } = await admin
             .from("bookings")
             .select("id, paid_amount, refunded_amount, status, payment_status")
             .eq("id", metaBookingId)
             .maybeSingle();
           booking = data ?? null;
+          bookingErr = error;
+        }
+        if (bookingErr) {
+          errors.push(`charge ${charge.id}: bookings read failed: ${bookingErr.message}`);
+          continue;
         }
 
         if (!booking) {
@@ -302,12 +318,14 @@ export async function GET(req: NextRequest) {
         // The webhook upserts one payout row per PI on payment_intent.succeeded.
         // Only expect it when money was actually captured.
         if (charge.amount_captured > 0 && piId) {
-          const { data: payout } = await admin
+          const { data: payout, error: payoutErr } = await admin
             .from("salon_payouts")
             .select("id")
             .eq("stripe_payment_intent_id", piId)
             .maybeSingle();
-          if (!payout) {
+          if (payoutErr) {
+            errors.push(`charge ${charge.id}: salon_payouts read failed: ${payoutErr.message}`);
+          } else if (!payout) {
             mismatches.push({
               kind: "missing_payout",
               payment_intent: piId,
@@ -350,11 +368,15 @@ export async function GET(req: NextRequest) {
             : refund.payment_intent?.id ?? null;
         if (!piId) continue; // refund not tied to a PI — nothing to map.
 
-        const { data: booking } = await admin
+        const { data: booking, error: refundBookingErr } = await admin
           .from("bookings")
           .select("id, refunded_amount, payment_intent_id")
           .eq("payment_intent_id", piId)
           .maybeSingle();
+        if (refundBookingErr) {
+          errors.push(`refund ${refund.id}: bookings read failed: ${refundBookingErr.message}`);
+          continue;
+        }
 
         // No booking on this PI: it's a walk-in / voucher / non-booking refund,
         // OR a package/retail purchase refund. The charge loop above now
@@ -429,12 +451,14 @@ export async function GET(req: NextRequest) {
   const staleRefundSweep = { checked: 0, completed: 0, cleared: 0, skipped: 0 };
   try {
     const staleCutoffIso = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-    const { data: stalePending } = await refundPendingSweepDb
+    const { data: stalePending, error: staleReadErr } = await refundPendingSweepDb
       .from("bookings")
       .select("id, payment_intent_id, paid_amount, refunded_amount, payment_status, refund_pending_at")
       .not("refund_pending_at", "is", null)
       .lt("refund_pending_at", staleCutoffIso)
       .limit(PAGE_SIZE);
+    // A failed read means the sweep never ran, not "0 stale markers".
+    if (staleReadErr) throw new Error(`stale marker read failed: ${staleReadErr.message}`);
 
     for (const row of (stalePending ?? []) as StalePendingRefundRow[]) {
       staleRefundSweep.checked++;
@@ -456,6 +480,7 @@ export async function GET(req: NextRequest) {
       } catch (stripeListErr) {
         console.error(`[cron/reconcile] refund_pending_at sweep: stripe.refunds.list failed for PI ${pi} (booking ${row.id}):`, stripeListErr);
         staleRefundSweep.skipped++;
+        errors.push(`refund_pending_at sweep: stripe.refunds.list failed for booking ${row.id}: ${stripeListErr instanceof Error ? stripeListErr.message : String(stripeListErr)}`);
         continue;
       }
 
@@ -479,6 +504,7 @@ export async function GET(req: NextRequest) {
           .maybeSingle();
         if (clearErr) {
           console.error(`[cron/reconcile] refund_pending_at sweep: failed to clear confirmed marker for booking ${row.id}:`, clearErr.message);
+          errors.push(`refund_pending_at sweep: clear failed for booking ${row.id}: ${clearErr.message}`);
         } else if (!clearRow) {
           console.log(`[cron/reconcile] refund_pending_at sweep: booking ${row.id} marker changed underneath the sweep, skipped`);
           staleRefundSweep.skipped++;
@@ -500,6 +526,7 @@ export async function GET(req: NextRequest) {
           .maybeSingle();
         if (completeErr) {
           console.error(`[cron/reconcile] refund_pending_at sweep: failed to complete booking update for ${row.id}:`, completeErr.message);
+          errors.push(`refund_pending_at sweep: correction failed for booking ${row.id}: ${completeErr.message}`);
         } else if (!completeRow) {
           console.log(`[cron/reconcile] refund_pending_at sweep: booking ${row.id} marker changed underneath the sweep, skipped`);
           staleRefundSweep.skipped++;

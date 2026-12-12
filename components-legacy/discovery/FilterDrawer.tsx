@@ -82,7 +82,7 @@ export default function FilterDrawer(props: FilterDrawerProps) {
 
             {/* Header: title · circled ✕ */}
             <div className="flex items-center justify-between px-5 pb-1 pt-3">
-              <p className="font-heading text-[18px] font-bold tracking-[-0.02em] text-s-ink">{t("filter_label")}</p>
+              <p className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{t("filter_label")}</p>
               <button onClick={() => setOpen(false)} aria-label={t("close")} className="grid h-[34px] w-[34px] place-items-center rounded-full border border-s-border bg-white text-s-ink transition-colors duration-150 hover:bg-s-bg-sunken">
                 <X size={15} strokeWidth={1.9} />
               </button>
@@ -123,7 +123,7 @@ export default function FilterDrawer(props: FilterDrawerProps) {
                   )}
                   <button
                     onClick={() => setOpen(false)}
-                    className="h-11 flex-1 rounded-pill bg-s-ink font-heading text-[15px] font-bold text-white transition-transform duration-150 active:scale-[0.97]"
+                    className="h-11 flex-1 rounded-pill bg-s-ink font-heading text-[15px] font-[600] text-white transition-transform duration-150 active:scale-[0.97]"
                   >
                     {t("apply")}
                   </button>

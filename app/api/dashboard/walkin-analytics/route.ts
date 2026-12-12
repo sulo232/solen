@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase";
 import { recentAvgServiceMinutes } from "@/lib/barber/walkin-ticket";
 import { requireSalonAccess } from "@/lib/auth/require";
+import { zurichCalendarRange, zurichYmd } from "@/lib/time/zurich";
+import { zurichCivil } from "@/lib/salon-hours";
 
 // Real walk-in analytics, computed from the live queue (barber_walkin_queue) — the single
 // source of truth for ALL walk-ins. No fabricated values: every metric below is derived from
@@ -86,14 +88,15 @@ export async function GET(request: Request) {
   // ── Real per-day trend series over the period ────────────────────────────────────────────
   // Bucket rows by calendar day, then derive each series from the real bucket. No Math.random.
   const trendDays = period === "week" ? 7 : 30;
-  const dayKey = (d: Date) => d.toISOString().slice(0, 10); // YYYY-MM-DD
+  // Days are Zurich civil dates; the runtime is UTC, so toISOString() moved 00:00-02:00 walk-ins to the day before.
+  const dayKey = zurichYmd;
+  const todayYmd = zurichYmd(now);
+  const [ty, tm, td] = todayYmd.split("-").map(Number);
 
   // Pre-seed every day in the window to 0 so the series length is stable for the sparkline.
   const days: string[] = [];
   for (let i = trendDays - 1; i >= 0; i--) {
-    const d = new Date(now);
-    d.setDate(now.getDate() - i);
-    days.push(dayKey(d));
+    days.push(new Date(Date.UTC(ty, tm - 1, td - i)).toISOString().slice(0, 10));
   }
 
   const perDay = new Map<string, { walkins: number; completed: number; abandoned: number; durSum: number; durN: number }>();
@@ -139,8 +142,7 @@ export async function GET(request: Request) {
   // ── Hourly breakdown for today (8–20h), real walk-in joins ────────────────────────────────
   const breakdown = url.searchParams.get("breakdown");
   if (breakdown === "hourly") {
-    const todayStart = new Date(now);
-    todayStart.setHours(0, 0, 0, 0);
+    const todayStart = new Date(zurichCalendarRange(todayYmd, todayYmd)!.start);
 
     const { data: todayQueue } = await admin
       .from("barber_walkin_queue")
@@ -152,7 +154,7 @@ export async function GET(request: Request) {
     const hourlyMap = new Map<number, number>();
     for (const q of todayQueue ?? []) {
       if (!q.joined_at) continue;
-      const h = new Date(q.joined_at).getHours();
+      const h = zurichCivil(new Date(q.joined_at)).hour;
       if (h >= 8 && h <= 20) {
         hourlyMap.set(h, (hourlyMap.get(h) ?? 0) + 1);
       }

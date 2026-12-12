@@ -64,18 +64,3 @@ export function localizedFieldOrNull(
   }
   return null;
 }
-
-/**
- * Which locales a row is actually translated into. For an admin/dashboard completeness view,
- * and for the sweep script to find what still needs doing.
- */
-export function translatedLocales(
-  row: Record<string, unknown> | null | undefined,
-  base: string,
-): AppLocale[] {
-  if (!row) return [];
-  return (["de", "en", "fr", "it"] as AppLocale[]).filter((l) => {
-    const v = row[`${base}_${l}`];
-    return typeof v === "string" && v.trim() !== "";
-  });
-}

@@ -19,6 +19,7 @@ function from(table: string, session = false) {
     in: (key: string, value: any[]) => { filters.push(["in", key, value]); return query; },
     gte: (key: string, value: any) => { filters.push(["gte", key, value]); return query; },
     lte: (key: string, value: any) => { filters.push(["lte", key, value]); return query; },
+    lt: (key: string, value: any) => { filters.push(["lt", key, value]); return query; },
     order: (key: string) => { orderKey = key; return query; },
     limit: (n: number) => { max = n; return query; },
     range: (_from: number, to: number) => { max = to + 1; return query; },
@@ -32,7 +33,7 @@ function from(table: string, session = false) {
       if (failure?.table === table && failure.op === op) return Promise.resolve({ data: null, error: { message: "mock database failure" } }).then(resolve, reject);
       const inserted = op === "insert" ? [{ id: "new-row", ...patch }] : [];
       if (op === "insert") (rows[table] ??= []).push(...inserted);
-      let found = (op === "insert" ? inserted : rows[table] ?? []).filter(row => (!session || table !== "services" || row.is_active === true || rows.salons.some(store => store.id === row.salon_id && store.owner_id === actor)) && filters.every(([operator, key, value]) => operator === "eq" ? row[key] === value : operator === "in" ? value.includes(row[key]) : operator === "gte" ? row[key] >= value : row[key] <= value));
+      let found = (op === "insert" ? inserted : rows[table] ?? []).filter(row => (!session || table !== "services" || row.is_active === true || rows.salons.some(store => store.id === row.salon_id && store.owner_id === actor)) && filters.every(([operator, key, value]) => operator === "eq" ? row[key] === value : operator === "in" ? value.includes(row[key]) : operator === "gte" ? row[key] >= value : operator === "lt" ? row[key] < value : row[key] <= value));
       if (orderKey) found.sort((a, b) => String(a[orderKey!]).localeCompare(String(b[orderKey!])));
       found = found.slice(0, max);
       if (op === "update") found.forEach(row => Object.assign(row, patch));

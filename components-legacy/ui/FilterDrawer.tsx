@@ -88,7 +88,7 @@ export default function FilterDrawer({
     >
       {mode === 'drawer' && (
         <div className="flex items-center justify-between mb-4">
-          <span className="font-heading text-sm text-s-ink">
+          <span className="font-heading text-[14px] font-[400] leading-5 text-s-ink">
             {t('filter')}
           </span>
           <button
@@ -104,7 +104,7 @@ export default function FilterDrawer({
       {allPills.map((p) => (
         <div key={p.id} className={mode === 'drawer' ? 'mb-4' : ''}>
           {mode === 'drawer' && (
-            <p className="text-xs font-heading uppercase tracking-[0.12em] text-s-ink-2 mb-2">
+            <p className="text-[14px] font-[400] leading-5 font-heading text-s-ink-2 mb-2">
               {p.label}
             </p>
           )}
@@ -116,7 +116,7 @@ export default function FilterDrawer({
                   key={sub.id}
                   onClick={() => toggleSub(p.id, sub)}
                   className={[
-                    'px-3 py-1.5 rounded-pill text-xs font-body border transition-colors duration-150',
+                    'px-3 py-1.5 rounded-pill text-[13px] font-[600] leading-[18px] font-body border transition-colors duration-150',
                     active
                       ? 'bg-s-ink text-white border-s-accent'
                       : 'bg-[--surface] text-s-ink border-s-border hover:border-s-accent/40',

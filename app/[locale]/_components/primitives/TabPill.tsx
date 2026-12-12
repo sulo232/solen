@@ -12,9 +12,11 @@ import { cn } from "@/lib/utils";
  * single source. Generic primitive — will be used by search filters too.
  *
  * Layer: 1 (chrome) — TabPill is a navigation/filter affordance, not a
- * semantic-color signal. Active state = soft gray fill (s-bg-sunken) + ink
- * text — the locked selection treatment, shared with the search filters
- * (not ink-fill, not accent, no check).
+ * semantic-color signal. Owner 2026-11-17 (/dev/chip-questions, "the black fill
+ * fuck no", picked "B. Grey, pressed in"): outline chips rest grey (s-bg-sunken,
+ * no edge, no shadow) and the picked one is white and lifted with the category
+ * pills' 0 2px 8px .10 shadow; ink text both ways, no weight change. sm is
+ * 15/500 with 18px sides and a 64px minimum so "All" stays a capsule.
  *
  * Variants:
  *   - `outline` (default) — visible border. For filter chips, segment controls.
@@ -59,7 +61,10 @@ const tabPillVariants = cva(
     // THIS MOVES EVERY SCREEN, which is why it waited for him by name: 29 files import this
     // primitive, and CLAUDE.md's radius row ("button/chip pill") is updated in the same commit so
     // the written rule and the shipped component do not disagree.
-    "rounded-[16px] font-body",
+    // SUPERSEDED 2026-10-07, owner on the PDP service chips: "Why are they like square? I don't
+    // like that it's square, so fix that." Round capsule now, matching the Uber renewal ledger
+    // (chips are grey capsules). The 16px corner reasoning above is kept as the record.
+    "rounded-full font-body",
     "transition-[color,background-color,border-color,box-shadow,transform] duration-150 ease-glide",
     "active:scale-[0.97] active:duration-[80ms]",
     "focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2",
@@ -80,18 +85,22 @@ const tabPillVariants = cva(
       // selected/unselected pair in this codebase, text-s-ink-2 font-medium), and
       // 400 read too light against text-s-ink-2 on the hairline border when rendered.
       // Active stays font-semibold (600), unchanged.
+      // Weight lives in size/compounds: plain class order decides a font-* clash (no twMerge).
       tone: {
-        active:   "font-semibold",
-        inactive: "font-medium",
+        active:   "",
+        inactive: "",
       },
       size: {
         // mockup-ok: 44px a11y floor (CLAUDE.md design contract, "interactive
         // controls >= 44px (h-11)"); height-only change, same colors/radius/text.
-        sm: "h-11 px-3 text-[13px]",
+        sm: "h-11 min-w-[64px] justify-center px-[18px] text-[15px] font-[500]", // mockup-ok: /dev/chip-questions
         md: "h-11 px-4 text-[14px]",
       },
     },
     compoundVariants: [
+      // §T badge/pill role: sm chips are 13/600 in both states (size above); md keeps 600/500.
+      { size: "md", tone: "active", className: "font-semibold" },
+      { size: "md", tone: "inactive", className: "font-medium" },
       // outline + active = soft gray fill (matches search filter selection)
       {
         variant: "outline", tone: "active",
@@ -116,13 +125,13 @@ const tabPillVariants = cva(
         // disagreeing about what selected looks like; restoring gray keeps that consistency and
         // drops the harshness, so nothing regresses. Measured: white on #1C1C1F is 16.4:1 and ink on
         // #F4F4F5 is 18.1:1, so the calm one is the stronger contrast, not the weaker.
-        className: "border-s-bg-sunken bg-s-bg-sunken text-s-ink",
+        className: "border-transparent bg-white text-s-ink shadow-[0_2px_8px_rgba(0,0,0,0.10)]", // mockup-ok: /dev/chip-questions B
       },
       // outline + inactive = white + hairline border. Hover deepens text + border,
       // FLAT with no lift (V3-D420 CONTROL_ELEVATION: calm controls on white never cast a shadow).
       {
         variant: "outline", tone: "inactive",
-        className: "border-s-border bg-white text-s-ink-2 hover:text-s-ink hover:border-s-border",
+        className: "border-transparent bg-s-bg-sunken text-s-ink", // mockup-ok: /dev/chip-questions B
       },
       // ghost + active = soft gray fill, no border
       {

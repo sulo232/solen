@@ -115,6 +115,29 @@ describe("POST /api/bookings/[id]/decline", () => {
     expect(alertMock).not.toHaveBeenCalled();
   });
 
+  it("voids a payment the customer left at the 3-D Secure step (requires_action)", async () => {
+    piRetrieve.mockResolvedValue({ status: "requires_action" });
+    const res = await call("salon", "pending_approval");
+    expect(res.status).toBe(200);
+    expect(piCancel).toHaveBeenCalledWith("pi_1");
+    expect(alertMock).not.toHaveBeenCalled();
+  });
+
+  it("alerts an admin when the payment is still processing (cannot be cancelled)", async () => {
+    piRetrieve.mockResolvedValue({ status: "processing" });
+    await call("salon", "pending_approval");
+    expect(piCancel).not.toHaveBeenCalled();
+    expect(refundMock).not.toHaveBeenCalled();
+    expect(alertMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("does nothing more for an already-cancelled payment", async () => {
+    piRetrieve.mockResolvedValue({ status: "canceled" });
+    await call("salon", "pending_approval");
+    expect(piCancel).not.toHaveBeenCalled();
+    expect(alertMock).not.toHaveBeenCalled();
+  });
+
   it("retries a refund once when another refund held the claim", async () => {
     const { RefundError } = await import("@/lib/bookings/issue-refund");
     piRetrieve.mockResolvedValue({ status: "succeeded" });

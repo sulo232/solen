@@ -20,12 +20,17 @@ export async function GET(req: NextRequest) {
   const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
   // Find bookings in pending_approval older than 24 hours
-  const { data: pendingBookings } = await admin
+  const { data: pendingBookings, error: readError } = await admin
     .from("bookings")
     .select("*, salons(*), services(*), profiles(*)")
     .eq("status", "pending_approval")
     .lt("created_at", twentyFourHoursAgo)
     .limit(50);
+
+  if (readError) {
+    console.error("[cron/pending-timeout] read failed:", readError.message);
+    return { cancelled: 0, processed: 0, errors: [`pending read failed: ${readError.message}`] };
+  }
 
   let cancelled = 0;
   const errors: string[] = [];

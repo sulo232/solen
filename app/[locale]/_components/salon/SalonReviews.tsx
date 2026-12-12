@@ -132,7 +132,7 @@ export function SalonReviews({
         className=""
       >
         {/* V3-D202 (A9): font-body → font-display + Scale B. */}
-        <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {t("reviewsHeading")}
         </h2>
 
@@ -172,7 +172,7 @@ export function SalonReviews({
                 small, and ours had that exactly upside down. 44 rather than their 72 because their
                 rating has no page heading competing beside it and ours does; that difference is
                 deliberate and is why this is not simply their number copied. */}
-            <span className="font-display text-[44px] font-semibold leading-none text-s-ink tabular-nums">
+            <span className="font-display text-[30px] font-[700] leading-9 text-s-ink tabular-nums">
               {average?.toFixed(1) ?? "-"}
             </span>
             {/* mockup-ok: 13, not 14, so the count joins the same meta tier as every date in this
@@ -182,7 +182,7 @@ export function SalonReviews({
                 out to. This was the last stray, and at 14 it sat 1px off the tier below it, which
                 the typography floor calls a rendering glitch rather than a hierarchy. Not a new
                 size: 13 is already this section's meta tier. */}
-            <span className="font-body text-[13px] text-s-accent">
+            <span className="font-body text-[14px] leading-5 text-s-accent">
               {t("reviewsCountPlural", { count })}
             </span>
           </div>
@@ -213,9 +213,9 @@ export function SalonReviews({
             {/* mockup-ok: rating-tier TabPill filter row (D3 Segmented), built only for
                 tiers that actually have reviews, over a hairline-grouped list , the
                 owner-approved fix for "hard to distinguish between things, not grouped". */}
-            <div className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {tiers.map((t) => (
-                <TabPill key={String(t.key)} active={active === t.key} onClick={() => setActive(t.key)} size="sm">
+            <div className="-mx-4 -mb-2 mt-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:px-0">{/* pt-1/pb-3/-mb-2 and the bleed: room for the picked chip's shadow, same outer spacing */}
+              {tiers.map((tier) => (
+                <TabPill key={String(tier.key)} active={active === tier.key} onClick={() => setActive(tier.key)} size="sm">
                   {/* mockup-ok: revert of the bracket, owner 2026-08-15 verbatim, "ion fw the pill
                       yk how it looks like star5(10) yk jst make 5star and then counts wout()".
                       The parentheses were doing no work: a pill reading "5 [star] 13" already has
@@ -236,11 +236,11 @@ export function SalonReviews({
                       The star also grows 11px -> 15px, his second point in the same breath, "the star
                       inside of the pill is just like too small". 15 sits with the 13px label rather
                       than under it. */}
-                  {t.key === "all" ? (
-                    `Alle ${t.count}`
+                  {tier.key === "all" ? (
+                    t("filterAllCount", { count: tier.count })
                   ) : (
                     <span className="inline-flex items-center gap-1">
-                      {t.key}
+                      {tier.key}
                       <Star size={15} strokeWidth={0} aria-hidden className="fill-s-star" />
                     </span>
                   )}
@@ -347,17 +347,17 @@ function ReviewCard({ review, salonName, locale, salonSlug }: { review: Review; 
             it out of the earlier option and then again in the combined one. */}
         <Avatar src={review.profiles?.avatar_url} name={displayName ?? tCommon("anonymous")} size={62} />
         <div className="min-w-0 flex-1">
-          <div className="font-body truncate text-[16px] font-semibold text-s-ink">
+          <div className="font-body truncate text-[16px] font-[500] leading-[22px] text-s-ink">
             {displayName ?? tCommon("anonymous")}
           </div>
-          <div className="font-body mt-0.5 text-[13px] text-s-ink-2">
+          <div className="font-body mt-0.5 text-[14px] leading-5 text-s-ink-2">
             {formatReviewDate(review.created_at, locale)}
           </div>
           {/* Approved review attribution, decision G (2026-09-06). */}
           {review.staff_member_id && review.staff_members?.id === review.staff_member_id && review.staff_members.name && salonSlug && locale && (() => {
             const [before, after] = (t.raw("withStylist") as string).split("{name}");
             return (
-              <div className="font-body mt-0.5 text-[13px] text-s-ink-2">
+              <div className="font-body mt-0.5 text-[14px] leading-5 text-s-ink-2">
                 {before}
                 <Link href={`/${locale}/salon/${salonSlug}/staff/${review.staff_member_id}`} className="relative text-s-accent hover:underline">
                   {review.staff_members.name}
@@ -398,7 +398,7 @@ function ReviewCard({ review, salonName, locale, salonSlug }: { review: Review; 
               body was rendering with no width cap at all before this. */}
           <p
             className={cn(
-              "prose-measure font-body mt-2.5 text-[15px] leading-relaxed text-s-ink-2",
+              "prose-measure font-body mt-2.5 text-[14px] leading-5 text-s-ink-2",
               !showFull && "line-clamp-3"
             )}
           >
@@ -408,7 +408,7 @@ function ReviewCard({ review, salonName, locale, salonSlug }: { review: Review; 
             <button
               type="button"
               onClick={() => setShowFull(true)}
-              className="font-body mt-1 text-[13px] font-medium text-s-accent transition-[opacity,transform] hover:opacity-80 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
+              className="font-body mt-1 text-[14px] leading-5 font-medium text-s-accent transition-[opacity,transform] hover:opacity-80 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
             >
               {t("readMore")}
             </button>
@@ -418,7 +418,7 @@ function ReviewCard({ review, salonName, locale, salonSlug }: { review: Review; 
               Text link + hover underline per the LOCKFILE link row , it is a small clickable
               bit of metadata, which is exactly what s-accent is reserved for. */}
           {translated && (
-            <p className="font-body mt-1.5 text-[12px] text-s-ink-2">
+            <p className="font-body mt-1.5 text-[14px] leading-5 text-s-ink-2">
               {showingTranslation && (
                 <Languages size={14} strokeWidth={1.9} aria-hidden className="mr-1 inline-block align-[-2px]" />
               )}
@@ -441,12 +441,12 @@ function ReviewCard({ review, salonName, locale, salonSlug }: { review: Review; 
           SalonReviews.tsx), so the two surfaces read as one consistent feature. */}
       {reply && (
         <div className="mt-3 ml-4 border-l-2 border-s-border pl-3">
-          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-s-ink">
+          <p className="flex items-center gap-1.5 text-[14px] leading-5 font-semibold text-s-ink">
             <MessageSquare size={13} aria-hidden />
             {salonName ? t("replyFrom", { salon: salonName }) : t("replyFromSalon")}
           </p>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-s-ink-2">{reply.reply_text}</p>
-          <p className="mt-1.5 text-[13px] text-s-ink-2">{formatReviewDate(reply.created_at, locale)}</p>
+          <p className="mt-1.5 text-[14px] leading-5 text-s-ink-2">{reply.reply_text}</p>
+          <p className="mt-1.5 text-[14px] leading-5 text-s-ink-2">{formatReviewDate(reply.created_at, locale)}</p>
         </div>
       )}
     </article>

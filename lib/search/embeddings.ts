@@ -49,11 +49,6 @@ function evictOldestQueryEmbedding(): void {
   if (oldestKey !== undefined) queryEmbeddingCache.delete(oldestKey);
 }
 
-/** Test-only: clears the query embedding cache between test cases. */
-export function __resetEmbeddingCache(): void {
-  queryEmbeddingCache.clear();
-}
-
 /**
  * Generate a 768-dim embedding via Gemini (REST embedContent).
  *

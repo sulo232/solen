@@ -1,22 +1,26 @@
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
 import { NextRequest, NextResponse } from "next/server";
-import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/supabase";
+import { createAdminSupabaseClient } from "@/lib/supabase";
+import { requireAuth } from "@/lib/auth/require";
 import { sendEmail, recurringConfirmation } from "@/lib/email";
 import { validateBody, recurringBookingSchema } from "@/lib/validations";
 import { checkFeatureEnabled, checkUserBanned } from "@/lib/feature-flags";
 import { applyRateLimit, bookingLimiter } from "@/lib/ratelimit";
 import { localizedField } from "@/lib/i18n/localized-field";
 import { claimSlot } from "@/lib/bookings/claim-slot";
+import { checkSalonBookingGate, SALON_GATE_COLUMNS } from "@/lib/bookings/salon-booking-gate";
+import { isViewerAdmin } from "@/lib/salon-visibility";
+import { advanceYmd } from "@/lib/bookings/recurring-generate";
 import { zurichYmd } from "@/lib/time/zurich";
 
 export async function POST(request: NextRequest) {
   const disabled = await checkFeatureEnabled("bookings");
   if (disabled) return disabled;
 
-  const supabase = await createServerSupabaseClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ message: "Unauthorized", code: "UNAUTHORIZED" }, { status: 401 });
+  const auth = await requireAuth();
+  if (auth instanceof NextResponse) return auth;
+  const { user, supabase } = auth;
 
   const rateLimited = await applyRateLimit(bookingLimiter, { userId: user.id });
   if (rateLimited) return rateLimited;
@@ -68,11 +72,27 @@ export async function POST(request: NextRequest) {
   }
   const firstSlot = slots?.[0];
 
-  // Zurich-local calendar day, not a raw UTC slice: a slot whose Zurich-local start is
-  // between 00:00 and 02:00 sits on the previous UTC day, so a startsWith/slice prefix
-  // would silently bucket the recurring rule's next_booking_date onto the wrong day.
+  // Same salon gates as POST /api/bookings (hidden, online booking off, vacation on the first slot's
+  // date, deposit/prepay), decided before any rule or booking exists. Recurring has no payment
+  // step, so it counts as in-person. Admin client: row policies hide a hidden salon from the caller.
+  const { data: gateSalon, error: gateSalonError } = await admin
+    .from("salons").select(SALON_GATE_COLUMNS).eq("id", salon_id).maybeSingle();
+  if (gateSalonError || !gateSalon) {
+    console.error("[bookings/recurring] salon gate lookup failed:", gateSalonError);
+    return NextResponse.json({ message: "Salon unavailable", code: "DB_ERROR" }, { status: 500 });
+  }
+  const gate = await checkSalonBookingGate(gateSalon, {
+    slotStartsAt: firstSlot?.starts_at ?? null,
+    paymentMethod: "in_person",
+    caller: { id: user.id, isAdmin: () => isViewerAdmin(user.id) },
+  });
+  if (!gate.ok) return NextResponse.json({ message: gate.message, code: gate.code }, { status: gate.status });
+
+  // The first occurrence is booked below, so the cron's next occurrence is one interval after
+  // it; storing the first day itself made the cron book that day a second time. Zurich-local
+  // day, not a UTC slice: a 00:00-02:00 Zurich start sits on the previous UTC day.
   const nextBookingDate = firstSlot
-    ? zurichYmd(new Date(firstSlot.starts_at))
+    ? advanceYmd(zurichYmd(new Date(firstSlot.starts_at)), frequency, custom_interval_days)
     : zurichYmd(new Date());
 
   // Create the recurring rule
@@ -150,7 +170,7 @@ export async function POST(request: NextRequest) {
         starts_at: firstSlot.starts_at,
         ends_at: firstSlot.ends_at,
         price_paid: firstSlot.price_override ?? service?.price ?? 0,
-        status: "confirmed",
+        status: gate.bookingStatus,
         is_first_visit: profile?.is_first_visit_default ?? true,
         is_recurring: true,
         recurring_group_id: rule.id,

@@ -11,6 +11,9 @@ export interface Booking {
   user_id: string;
   salon_id: string;
   service_id: string;
+  staff_member_id?: string | null;
+  bundle_id?: string | null;
+  extras_addons?: string | null;
   slot_id: string;
   starts_at: string;
   ends_at: string;
@@ -138,41 +141,41 @@ export default function BookingCard({
       <div className="flex items-start gap-3">
         {/* Focal date block */}
         <div className="flex-none w-[52px] rounded-[12px] bg-s-bg-sunken py-2 text-center">
-          <div className="text-[12px] font-bold uppercase tracking-[0.06em] text-s-ink-2">{dow}</div>
-          <div className="font-heading text-[22px] font-bold leading-[1.05] text-s-ink">{day}</div>
-          <div className="text-[12px] text-s-ink-2">{mon}</div>
+          <div className="text-[13px] font-[600] leading-[18px] text-s-ink-2">{dow}</div>
+          <div className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{day}</div>
+          <div className="text-[14px] font-[400] leading-5 text-s-ink-2">{mon}</div>
         </div>
 
         {/* Salon + service + place + time */}
         <div className="min-w-0 flex-1">
-          <h3 className="truncate font-heading text-[16px] font-semibold tracking-[-0.01em] text-s-ink">
+          <h3 className="truncate font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
             {booking.salon?.name || '-'}
           </h3>
-          <p className="mt-0.5 truncate text-[14px] text-s-ink">
+          <p className="mt-0.5 truncate text-[14px] font-[400] leading-5 text-s-ink">
             {getServiceName()}{duration ? ` · ${duration} ${t('minutes')}` : ''}
           </p>
           {booking.salon?.address && (
-            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-s-ink-2">
+            <p className="mt-1 flex items-center gap-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">
               <MapPin size={13} className="flex-none text-s-ink-2" />
               <span className="truncate">{booking.salon.address}</span>
             </p>
           )}
-          <p className="mt-1 flex items-center gap-1.5 text-[13px] text-s-ink-2">
+          <p className="mt-1 flex items-center gap-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">
             <Clock size={13} className="flex-none text-s-ink-2" />
             {time}
           </p>
         </div>
 
         {/* Status */}
-        <div className={`flex-none rounded-pill px-2.5 py-1 text-[12px] font-semibold ${status.bg} ${status.fg}`}>
+        <div className={`flex-none rounded-pill px-2.5 py-1 text-[13px] font-[600] leading-[18px] ${status.bg} ${status.fg}`}>
           {status.label}
         </div>
       </div>
 
       {/* Footer: price + actions */}
       <div className="mt-3 flex items-center justify-between border-t border-s-border pt-3">
-        <div className="text-[15px] font-semibold text-s-ink">
-          <span className="mr-1.5 text-[12px] font-normal text-s-ink-2">{t('total')}</span>
+        <div className="text-[14px] font-[600] leading-5 text-s-ink">
+          <span className="mr-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">{t('total')}</span>
           {formatCurrency(booking.price_paid)}
         </div>
         <div className="relative z-20 flex items-center gap-2">
@@ -180,7 +183,7 @@ export default function BookingCard({
             onClick={(e) => { stop(e); onRebook?.(booking); }}
             className="group grid min-h-11 place-items-center rounded-pill"
           >
-            <span className="rounded-pill bg-s-ink px-4 py-2 text-[13px] font-semibold text-white transition-transform duration-150 group-hover:brightness-[1.08] group-active:scale-[0.97]">
+            <span className="rounded-pill bg-s-ink px-4 py-2 text-[15px] font-[600] text-white transition-transform duration-150 group-hover:brightness-[1.08] group-active:scale-[0.97]">
               {t('rebook')}
             </span>
           </button>
@@ -201,13 +204,13 @@ export default function BookingCard({
                   {booking.status === 'confirmed' && isUpcoming && (<>
                   <button
                     onClick={(e) => { stop(e); onReschedule?.(booking); setShowMenu(false); }}
-                    className="block min-h-11 w-full px-4 py-2.5 text-left text-[14px] text-s-ink hover:bg-s-bg-sunken"
+                    className="block min-h-11 w-full px-4 py-2.5 text-left text-[14px] font-[400] leading-5 text-s-ink hover:bg-s-bg-sunken"
                   >
                     {t('reschedule')}
                   </button>
                   <button
                     onClick={(e) => { stop(e); onCancel?.(booking); setShowMenu(false); }}
-                    className="block min-h-11 w-full px-4 py-2.5 text-left text-[14px] text-s-error hover:bg-s-error/10"
+                    className="block min-h-11 w-full px-4 py-2.5 text-left text-[14px] font-[400] leading-5 text-s-error hover:bg-s-error/10"
                   >
                     {t('cancel')}
                   </button>
@@ -219,7 +222,7 @@ export default function BookingCard({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="flex min-h-11 items-center gap-2 w-full px-4 py-2.5 text-left text-[14px] text-s-ink hover:bg-s-bg-sunken"
+                      className="flex min-h-11 items-center gap-2 w-full px-4 py-2.5 text-left text-[14px] font-[400] leading-5 text-s-ink hover:bg-s-bg-sunken"
                     >
                       <Navigation size={16} className="flex-none text-s-ink-2" />
                       {t('directions')}
@@ -230,7 +233,7 @@ export default function BookingCard({
                     href={`/api/bookings/${booking.id}/ics?locale=${encodeURIComponent(locale)}`}
                     download
                     onClick={(e) => e.stopPropagation()}
-                    className="flex min-h-11 items-center gap-2 w-full px-4 py-2.5 text-left text-[14px] text-s-ink hover:bg-s-bg-sunken"
+                    className="flex min-h-11 items-center gap-2 w-full px-4 py-2.5 text-left text-[14px] font-[400] leading-5 text-s-ink hover:bg-s-bg-sunken"
                   >
                     <CalendarPlus size={16} className="flex-none text-s-ink-2" />
                     {t('addToCalendar')}
@@ -240,7 +243,7 @@ export default function BookingCard({
                     <a
                       href={`/api/bookings/${booking.id}/receipt`}
                       onClick={(e) => e.stopPropagation()}
-                      className="flex min-h-11 items-center gap-2 w-full px-4 py-2.5 text-left text-[14px] text-s-ink hover:bg-s-bg-sunken"
+                      className="flex min-h-11 items-center gap-2 w-full px-4 py-2.5 text-left text-[14px] font-[400] leading-5 text-s-ink hover:bg-s-bg-sunken"
                     >
                       <Receipt size={16} className="flex-none text-s-ink-2" />
                       {t('receipt')}

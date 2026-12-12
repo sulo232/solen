@@ -43,7 +43,7 @@ export default function ReferralLandingPage({ params }: Props) {
         className={cn(
           "relative z-10 w-full max-w-md",
           "bg-[--raised]",
-          "rounded-card-lg shadow-elevation-3",
+          "rounded-card-lg border border-s-border",
           "p-8 sm:p-10 text-center",
           "flex flex-col items-center gap-6"
         )}
@@ -58,10 +58,10 @@ export default function ReferralLandingPage({ params }: Props) {
 
         {/* Headline */}
         <div className="space-y-3">
-          <h1 className="font-display text-4xl sm:text-5xl text-s-ink leading-none tracking-wide uppercase">
+          <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
             {t("headline")}
           </h1>
-          <p className="font-body text-base text-s-ink/70 leading-relaxed max-w-sm mx-auto">
+          <p className="font-body text-[14px] font-normal leading-5 text-s-ink-2 max-w-sm mx-auto">
             {t("subtitle")}
           </p>
         </div>
@@ -75,10 +75,10 @@ export default function ReferralLandingPage({ params }: Props) {
           )}
         >
           <BadgePercent className="w-4 h-4 text-s-ink-2 flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span className="font-body text-xs font-semibold text-s-ink-2 uppercase tracking-widest mr-1">
+          <span className="font-body text-[13px] font-[600] leading-[18px] text-s-ink-2 mr-1">
             {t("codeLabel")}
           </span>
-          <span className="font-body text-sm font-bold text-s-ink tracking-wider">
+          <span className="font-body text-[13px] font-[600] leading-[18px] text-s-ink">
             {code}
           </span>
         </div>
@@ -90,10 +90,9 @@ export default function ReferralLandingPage({ params }: Props) {
           aria-label={t("cta")}
           className={cn(
             "w-full flex items-center justify-center gap-2",
-            "bg-s-ink text-white font-heading text-base",
+            "bg-s-ink text-white font-heading text-[15px] font-[600]",
             "rounded-btn px-8 py-4",
-            "shadow-elevation-2",
-            "hover:brightness-[1.06] active:scale-[0.97]",
+                        "hover:brightness-[1.06] active:scale-[0.97]",
             "transition-[transform,filter] duration-150"
           )}
         >

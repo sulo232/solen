@@ -69,12 +69,12 @@ export function SalonAbout({ salon, locale }: { salon: SalonDetail; locale: stri
   return (
     <section id="section-about">
       {/* V3-D202 (A12): font-body to font-display + Scale B. */}
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {t("aboutUs")}
       </h2>
       {/* ig7 (owner-approved 2026-07-16): shared .prose-measure (68ch) replaces the
           hand-rolled max-w-3xl for a readable line length. */}
-      <div className="prose-measure mt-4 space-y-4 text-[14px] leading-relaxed text-s-ink-2 md:text-[15px]">
+      <div className="prose-measure mt-4 space-y-4 text-[14px] leading-5 text-s-ink-2">
         <p className={cn("whitespace-pre-line", clampable && !expanded && "line-clamp-3")}>
           {text}
         </p>
@@ -86,7 +86,7 @@ export function SalonAbout({ salon, locale }: { salon: SalonDetail; locale: stri
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="font-body mt-1 text-[13px] font-medium text-s-accent transition-[opacity,transform] hover:opacity-80 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
+            className="font-body mt-1 text-[14px] leading-5 font-medium text-s-accent transition-[opacity,transform] hover:opacity-80 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
           >
             {expanded ? t("readLess") : t("readMore")}
           </button>

@@ -70,6 +70,8 @@ export const PORTFOLIO_TAXONOMY_BY_SALON_CATEGORY: Record<SalonCategory, Portfol
   coiffeur: ["womens_cut", "mens_cut", "color", "styling"],
   nails: ["manicure", "pedicure", "nail_art", "gel"],
   spa: ["face", "massage", "waxing", "other"],
+  physio: ["other"],
+  fitness: ["other"],
 };
 
 /**

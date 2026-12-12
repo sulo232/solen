@@ -72,6 +72,8 @@ vi.mock("@/lib/bookings/auto-assign", () => ({
 vi.mock("@/lib/pricing/bundle", () => ({
   loadPricedBundle: vi.fn(),
 }));
+vi.mock("@/lib/pricing/booking-selection", () => ({ loadBookingSelection: vi.fn(async () => ({ totalMinutes: 30, primaryPrice: 60, extras: [] })) }));
+vi.mock("@/lib/slots/booking-window", () => ({ loadBookingWindow: vi.fn(async () => () => true) }));
 vi.mock("@/lib/referral/complete-referral", () => ({
   completeReferralForFirstBooking: vi.fn(() => Promise.resolve()),
 }));
@@ -135,8 +137,8 @@ const SLOT_ROW = {
   id: "de03e0ea-b683-40b7-80d4-e09af04b5728",
   salon_id: "9bdcb5b0-974a-4d4f-abe8-ebb30b12e9e2",
   service_id: "e57bfd7a-0551-46d5-adcd-f7e7350f78a2",
-  starts_at: "2026-09-10T09:00:00.000Z",
-  ends_at: "2026-09-10T09:30:00.000Z",
+  starts_at: "2030-09-10T09:00:00.000Z",
+  ends_at: "2030-09-10T09:30:00.000Z",
   staff_member_id: "6c3426fd-4e0a-44c6-831e-138104e3f28a",
   price_override: null,
   status: "available",

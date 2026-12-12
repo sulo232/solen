@@ -72,18 +72,18 @@ export default function BrandPage() {
               <Image src={group.logo_url} alt={group.name} fill className="object-contain" />
             </div>
           ) : (
-            <div className={"w-20 h-20 rounded-[12px] bg-s-bg-sunken flex items-center justify-center text-s-ink text-2xl font-heading shrink-0" /* drift-ok: logo FALLBACK showing an initial, not a glyph on a decorative tile; the imagery floor requires this fallback */}>
+            <div className={"w-20 h-20 rounded-[12px] bg-s-bg-sunken flex items-center justify-center text-s-ink text-[30px] font-[700] leading-9 font-heading shrink-0" /* drift-ok: logo FALLBACK showing an initial, not a glyph on a decorative tile; the imagery floor requires this fallback */}>
               {group.name[0]}
             </div>
           )}
           <div>
             {/* V3-D264: H1 bumped to LOCKFILE Salon-PDP H1 (40/48px, 700, -0.03em) */}
-            <h1 className="font-heading text-[clamp(22px,2.8vw,26px)] md:text-[48px] font-semibold text-s-ink leading-[1.05] tracking-[-0.03em]">{group.name}</h1>
+            <h1 className="font-heading text-[30px] font-[700] text-s-ink leading-9 tracking-[-0.02em]">{group.name}</h1>
             {group.description && (
-              <p className="text-sm text-s-ink-2 mt-1 max-w-lg">{group.description}</p>
+              <p className="text-[14px] leading-5 text-s-ink-2 mt-1 max-w-lg">{group.description}</p>
             )}
             <div className="flex items-center gap-4 mt-2">
-              <span className="text-xs text-s-ink-2">
+              <span className="text-[14px] leading-5 text-s-ink-2">
                 {t("locationsCount", { count: salons.length })}
               </span>
               {group.website && (
@@ -91,7 +91,7 @@ export default function BrandPage() {
                   href={group.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-xs text-s-accent hover:text-s-accent-deep transition-colors"
+                  className="inline-flex items-center gap-1 text-[14px] leading-5 text-s-accent hover:text-s-accent-deep transition-colors"
                 >
                   <ExternalLink className="w-3 h-3" />
                   Website
@@ -104,11 +104,11 @@ export default function BrandPage() {
 
       {/* Locations grid — V3-D264: h2 to LOCKFILE Section spec */}
       <div className="max-w-5xl mx-auto px-4 py-8">
-        <h2 className="font-heading text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink mb-4">
+        <h2 className="font-heading text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-4">
           Alle Standorte
         </h2>
         {salons.length === 0 ? (
-          <p className="text-sm text-s-ink-2">Noch keine Standorte verfügbar.</p>
+          <p className="text-[14px] leading-5 text-s-ink-2">Noch keine Standorte verfügbar.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {salons.map((salon) => (

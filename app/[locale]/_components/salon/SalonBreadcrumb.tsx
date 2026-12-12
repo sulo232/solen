@@ -22,27 +22,18 @@ import { formatQuartier } from "@/lib/basel-neighborhoods";
  */
 export function SalonBreadcrumb({ salon, locale }: { salon: SalonDetail; locale: string }) {
   const t = useTranslations("breadcrumb");
+  const navigation = useTranslations("navigation");
   const primaryCat = (salon.categories?.[0] ?? "coiffeur").toLowerCase();
+  const categoryKey = primaryCat as Parameters<typeof t>[0];
 
-  // German labels for each category — keeps the route slug English-friendly
-  // while displaying the user-facing label.
-  const catLabel: Record<string, string> = {
-    coiffeur: "Coiffeure",
-    barbershop: "Barbershops",
-    nails: "Nagelstudios",
-    spa: "Spa & Wellness",
-    massage: "Massage",
-    wellness: "Wellness",
-    kosmetik: "Kosmetik",
-  };
   // Only these slugs have a category landing route; anything else links to /search so the
   // breadcrumb never points at a non-existent route (audit #21).
   const CATEGORY_ROUTES = new Set(["coiffeur", "barbershop", "nails", "spa"]);
 
   const segments = [
-    { label: "Home", href: `/${locale}` },
+    { label: navigation("home"), href: `/${locale}` },
     {
-      label: catLabel[primaryCat] ?? capitalize(primaryCat),
+      label: t.has(categoryKey) ? t(categoryKey) : capitalize(primaryCat),
       href: CATEGORY_ROUTES.has(primaryCat) ? `/${locale}/${primaryCat}` : `/${locale}/search`,
     },
   ];
@@ -70,7 +61,7 @@ export function SalonBreadcrumb({ salon, locale }: { salon: SalonDetail; locale:
   return (
     <nav
       aria-label={t("landmark")}
-      className="font-body hidden items-center gap-1.5 text-[13px] text-s-ink-2 md:flex"
+      className="font-body hidden items-center gap-1.5 text-[14px] leading-5 text-s-ink-2 md:flex"
     >
       {segments.map((seg, i) => (
         <React.Fragment key={seg.href}>

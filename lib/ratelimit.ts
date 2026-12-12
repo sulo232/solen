@@ -117,8 +117,9 @@ export const guestLookupLimiter = new Ratelimit({ redis, limiter: Ratelimit.slid
 // "Resend my access link" — strictest: resends are rare and abuse-prone (email bombing +
 // code probing). 3/hour per IP.
 export const resendAccessLimiter = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(3, "1 h"), analytics: true, prefix: "rl:guest:resend" });
-
-export const offPeakNotifyLimiter = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(1, "6 h"), analytics: true, prefix: "rl:offpeak:notify" });
+// GET /api/bookings/[id]/status: the 3-D Secure return page polls it every few seconds, so it
+// gets its own per-IP bucket instead of draining the shared 30/min generalLimiter.
+export const bookingStatusLimiter = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(60, "1 m"), analytics: true, prefix: "rl:booking:status" });
 
 // Limiters guarding abuse-prone surfaces: credential stuffing (auth, which also covers
 // every OTP/verify-phone route, they all key off authLimiter), payment attempts, booking

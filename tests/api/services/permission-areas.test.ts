@@ -33,6 +33,14 @@ vi.mock("@/lib/posthog-api", () => ({
   fetchPostHogProfileViews: vi.fn(() => Promise.resolve(0)),
 }));
 
+// GET /api/earnings/staff checks the ban flag first (a profiles read, cached per user for a few
+// minutes), which would eat a scripted result and make the order depend on test execution order.
+// Bans are not what this file tests, so the check is answered "not banned" here.
+vi.mock("@/lib/feature-flags", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/feature-flags")>()),
+  checkUserBanned: vi.fn(() => Promise.resolve(null)),
+}));
+
 function ok<T>(data: T): StubResult<T> {
   return { data, error: null };
 }
@@ -173,7 +181,9 @@ describe("GET /api/earnings/staff (finance area, per-staff earnings breakdown)",
   it("allows the owner, 200 with the staff earnings list", async () => {
     serverStub = withUser("owner-1", [
       ok({ id: SALON_ID, owner_id: "owner-1" }), // salon lookup: this caller IS the owner
-      ok([]), // staff_members select: empty roster, short-circuits before any bookings query
+      // staff_members select: empty roster, short-circuits before any bookings query. The route
+      // reads with count: "exact" and refuses a page without a count, so the stub carries one.
+      { ...ok([]), count: 0 } as StubResult,
     ]);
     const { GET } = await import("@/app/api/earnings/staff/route");
     const res = await GET(earningsRequest());

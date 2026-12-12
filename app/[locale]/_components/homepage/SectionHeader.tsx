@@ -3,7 +3,8 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { backCircleClassName } from "../primitives/BackButton";
 import { cn } from "@/lib/utils";
 
 /**
@@ -92,12 +93,15 @@ export function SectionMeta({ eyebrow }: { eyebrow: string }) {
  */
 export function SectionTitle({
   title,
+  mobilePageTitle = false,
   link,
   scrollRef,
   linkPlacement = "auto",
   subtitle,
 }: {
   title: string;
+  /** The desktop hero already supplies the page title. */
+  mobilePageTitle?: boolean;
   link?: { label: string; href: string };
   scrollRef?: React.RefObject<HTMLDivElement | null>;
   /**
@@ -131,7 +135,7 @@ export function SectionTitle({
   subtitle?: string;
 }) {
   const [canScrollLeft, setCanScrollLeft] = React.useState(false);
-  const [canScrollRight, setCanScrollRight] = React.useState(true);
+  const [canScrollRight, setCanScrollRight] = React.useState(false);
 
   // Track scroll position so left/right arrow disabled-state matches reality.
   // Listener only mounts when scrollRef is provided.
@@ -147,16 +151,19 @@ export function SectionTitle({
     // Recompute when content changes width (e.g. async images load)
     const resizeObs = new ResizeObserver(update);
     resizeObs.observe(el);
+    const children = new MutationObserver(update);
+    children.observe(el, { childList: true });
     return () => {
       el.removeEventListener("scroll", update);
       resizeObs.disconnect();
+      children.disconnect();
     };
   }, [scrollRef]);
 
   const scrollByPercent = (dir: 1 | -1) => {
     const el = scrollRef?.current;
     if (!el) return;
-    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
+    el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
 
   // V2-D66 (2026-05-15): title is plain text again — only the circled arrow
@@ -170,6 +177,11 @@ export function SectionTitle({
     // the 44px cell aligned its own text baseline to the heading's and hung below the row.
     <div className="flex items-center justify-between gap-6">
       <div className="min-w-0">
+      {mobilePageTitle && (
+        <h1 className="font-display text-[30px] font-[700] leading-[1.1] tracking-[-0.02em] text-s-ink md:hidden">
+          {title}
+        </h1>
+      )}
       <h2
         // V2-D70 (2026-05-18): Plus Jakarta Sans is now the locked font (no
         // longer drift). Section h2 stays `font-body` (which IS Plus Jakarta
@@ -182,7 +194,10 @@ export function SectionTitle({
         // V3-D346 REVERTED (2026-05-28): bumping to 24/700 was wrong — user wants
         // every section title to match the calm "Für dich" treatment (18px/600), not
         // Uber's big-bold headers. Restraint is the house style here. Back to 18/600.
-        className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.25] tracking-[-0.01em] text-s-ink"
+        // Owner 2026-10-11 picked B on /dev/type-uber ("ok uber title"): Uber's section title,
+        // measured ~20px bold on the owner's Uber Eats screenshots. Supersedes V3-D346 above and,
+        // for this role only, the 500 clamp in globals.css (font-[700] is not caught by it).
+        className={cn("font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink", mobilePageTitle && "hidden md:block")}
       >
         {/* mockup-ok , owner 2026-08-10: "the arrow thingy that we're having, that one, I want that
             to be on the right side and also, like, inside of, like, a little circle, I think. Like,
@@ -213,7 +228,7 @@ export function SectionTitle({
           the see-all circle sits after them and renders at every width. */}
       {linkPlacement === "inline" ? null : (
         <div className="flex shrink-0 items-center gap-2">
-          {link && scrollRef ? (
+          {link && scrollRef && (canScrollLeft || canScrollRight) ? (
             <div className="hidden md:flex shrink-0 items-center gap-2">
               <ScrollCircleButton
                 direction="left"
@@ -279,12 +294,14 @@ function SeeAllCircle({ href, label }: { href: string; label: string }) {
         className={cn(
           // mockup-ok: RailHeading (CategoryMobileRails.tsx:90-95), itself copied from
           // search-a.html .sa-h2arrow. Copied, not retyped from a description.
-          "grid h-8 w-8 shrink-0 place-items-center rounded-full bg-s-bg-sunken text-s-ink", // mockup-ok
-          "transition-transform duration-200 ease-glide", // mockup-ok
+          // Owner 2026-10-07: "make the arrow button match our arrow button ... like on the back
+          // button". Same circle and the same chevron as BackButton, mirrored.
+          backCircleClassName("flat"),
+          "shrink-0 text-s-ink transition-transform duration-200 ease-glide", // mockup-ok
           "group-active:scale-[0.94] group-active:duration-[80ms]", // mockup-ok
         )}
       >
-        <ArrowRight size={20} strokeWidth={2.2} aria-hidden />
+        <ChevronRight size={22} strokeWidth={2.2} aria-hidden />
       </span>
     </Link>
   );
@@ -383,9 +400,9 @@ export function FeedZone({
         // panel was deleted earlier today, at his own request, along with its border, shadow
         // and radius. The margin outlived the thing it was spacing. Mobile goes to 0 and the
         // rhythm is then carried by the pill row own pb-3.5 plus this element pt-2, about 22px,
-        // which is close to Airbnb effective 20. Desktop keeps md:mt-8 untouched: the
-        // complaint and the measurement are both mobile.
-        "mt-0 md:mt-8",
+        // which is close to Airbnb effective 20. The desktop hero and first
+        // section already supply the vertical space around the search bar.
+        "mt-0",
         // mockup-ok , owner 2026-08-10, verbatim: "I want you to remove one thing. Is that, like,
         // this line, how do you say that? And I want it to be, like, white, instead of, like,
         // whatever it is, divided thing is."
@@ -465,7 +482,7 @@ export function SectionFrame({
         // Airbnb". The pb was the biggest section-internal contributor to
         // the inter-section gap. Combined with Section component mb/py shrink
         // → total mobile gap drops from ~50-108 toward Airbnb's ~27.
-        "px-3 pt-1 pb-2 md:px-4 md:pt-2 md:pb-3",
+        "px-4 pt-1 pb-2 md:px-4 md:pt-2 md:pb-3", // owner 2026-10-07: rails cut 4px short of the screen edge; the frame now spans the full phone width
         "overflow-hidden",
         className,
       )}
@@ -507,12 +524,14 @@ export const ScrollRow = React.forwardRef<HTMLDivElement, {
         // px-5 desktop) — so cards bleed up to the frame's rounded border but
         // not past it. SectionFrame has overflow-hidden, so any visual escape
         // gets clipped at the rounded edge.
-        "-mx-3 px-3 md:-mx-5 md:px-5",
+        "-mx-4 px-4 md:-mx-5 md:px-5",
         // scroll-padding aligns scroll-snap-align:start to the padding edge
-        "scroll-pl-3 md:scroll-pl-5",
+        "scroll-pl-4 md:scroll-pl-5",
         // Right-trailing margin on the last card so it has rest space at the
         // end of the scroll without its right corner clipped.
-        "[&>*:last-child]:mr-2",
+        // Desktop already has 20px of end padding. An extra 8px makes
+        // perfectly fitting rows appear scrollable and enables a dead arrow.
+        "[&>*:last-child]:mr-2 md:[&>*:last-child]:mr-0",
         // V3-D138 (2026-05-25): mask-image fade REMOVED per user "the corner
         // like fade this is not good at all." Problem: 32px fade zone fully
         // consumed the visible peek of the next card (Nail Loft visible width
@@ -562,10 +581,15 @@ export function Section({
         // the +56/+72 round the owner rejected as too big lives in the mockup
         // history at public/_mockups/homepage-rhythm/.
         "relative z-[1] mb-4 md:mb-4",
+        // Owner 2026-10-22, Uber: "really thin line" between sections, full-bleed, in the middle of the
+        // 16px gap (-top-2), so it sits 16px from the content on either side.
+        // :not(.hidden): an empty, hidden section before the first rail drew this line under the
+        // search (owner 2026-11-01: remove it).
+        "[section:not(.hidden)+&]:before:pointer-events-none [section:not(.hidden)+&]:before:absolute [section:not(.hidden)+&]:before:inset-x-0 [section:not(.hidden)+&]:before:-top-2 [section:not(.hidden)+&]:before:h-px [section:not(.hidden)+&]:before:bg-s-border [section:not(.hidden)+&]:before:content-['']",
         className,
       )}
     >
-      <div className="mx-auto max-w-[1280px] px-1 py-2 md:px-3 md:py-3">
+      <div className="mx-auto max-w-[1280px] px-0 py-2 md:px-3 md:py-3">
         {children}
       </div>
     </section>

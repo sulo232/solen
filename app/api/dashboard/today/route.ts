@@ -18,6 +18,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/supabase";
 import { requireSalonAccess } from "@/lib/auth/require";
 import { getActiveSalon } from "@/lib/active-salon";
+import { zurichCalendarRange, zurichHhmm, zurichYmd } from "@/lib/time/zurich";
 
 export async function GET(_request: NextRequest) {
   const supabase = await createServerSupabaseClient();
@@ -53,11 +54,10 @@ export async function GET(_request: NextRequest) {
     });
   }
 
+  // "Today" is the salon's Zurich day; setHours used the runtime's zone (UTC in production).
   const now = new Date();
-  const startOfDay = new Date(now);
-  startOfDay.setHours(0, 0, 0, 0);
-  const endOfDay = new Date(now);
-  endOfDay.setHours(23, 59, 59, 999);
+  const todayYmd = zurichYmd(now);
+  const today = zurichCalendarRange(todayYmd, todayYmd)!;
 
   /* ─── Today's bookings (count + revenue) + walk-in queue ─────
    * walk_in_count doesn't depend on todayBookings (both only need salon.id),
@@ -80,8 +80,8 @@ export async function GET(_request: NextRequest) {
       .from("bookings")
       .select("id, starts_at, total_price:price_paid, status, services(name_de), profiles!user_id(display_name)")
       .eq("salon_id", salon.id)
-      .gte("starts_at", startOfDay.toISOString())
-      .lte("starts_at", endOfDay.toISOString())
+      .gte("starts_at", today.start)
+      .lt("starts_at", today.end)
       .in("status", ["confirmed", "completed", "in_progress"])
       .order("starts_at", { ascending: true }),
     admin
@@ -110,7 +110,7 @@ export async function GET(_request: NextRequest) {
     } else if (minsFromNow > 0 && upNextRows.length < 3) {
       const offsetLabel = minsFromNow < 60 ? `${Math.round(minsFromNow)}min` : `${(minsFromNow / 60).toFixed(1)}h`;
       upNextRows.push({
-        time: slotTime.toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" }),
+        time: zurichHhmm(slotTime),
         client: (b as any).profiles?.display_name ?? "Kunde",
         service: (b as any).services?.name_de ?? "",
         offset_label: `in ${offsetLabel}`,
@@ -127,7 +127,7 @@ export async function GET(_request: NextRequest) {
     now: nowBooking
       ? {
           client: nowBooking.profiles?.display_name ?? "Kunde",
-          time: new Date(nowBooking.starts_at).toLocaleTimeString("de-CH", { hour: "2-digit", minute: "2-digit" }),
+          time: zurichHhmm(new Date(nowBooking.starts_at)),
           service: nowBooking.services?.name_de ?? "",
           price: Number(nowBooking.total_price) || undefined,
         }

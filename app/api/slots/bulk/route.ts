@@ -3,7 +3,7 @@ export const runtime = "edge";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase";
 import { validateBody, bulkCreateSlotsSchema, blockDaySchema } from "@/lib/validations";
-import { zurichWallClockToUtc } from "@/lib/time/zurich";
+import { zurichWallClockToUtc, zurichCalendarRange } from "@/lib/time/zurich";
 import { applyRateLimit, generalLimiter } from "@/lib/ratelimit";
 
 // POST /api/slots/bulk — TWO shapes hit this one endpoint (matching the dashboard calendar):
@@ -204,12 +204,11 @@ async function blockDay(
   const ownErr = await assertOwnsSalon(supabase, userId, salon_id);
   if (ownErr) return ownErr;
 
-  // The day is [block_date T00:00, next-day T00:00). Compare as naive strings, the same shape the
-  // slots are stored in (GET /api/slots uses the identical bound construction).
-  const [y, m, d] = block_date.split("-").map(Number);
-  const next = new Date(Date.UTC(y, m - 1, d + 1));
-  const dayStart = `${block_date}T00:00:00`;
-  const dayEnd = `${next.toISOString().slice(0, 10)}T00:00:00`;
+  // The day is [Zurich midnight, next Zurich midnight), DST-correct (same bounds as GET /api/slots).
+  const day = zurichCalendarRange(block_date, block_date);
+  if (!day) return NextResponse.json({ message: "Invalid block_date", code: "VALIDATION_ERROR" }, { status: 400 });
+  const dayStart = day.start;
+  const dayEnd = day.end;
 
   // Only flip `available` slots, never touch a booked appointment via the block button.
   // block_reason: 'manual' marks this as an owner block so the nightly capacity-limiter

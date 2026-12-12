@@ -8,6 +8,7 @@ import { validateBody, walkinJoinSchema } from "@/lib/validations";
 import { estimateWaitMinutes } from "@/lib/barber/wait-time-calculator";
 import { joinWalkinQueue } from "@/lib/walkin/join";
 import { resolveRequestUser } from "@/lib/auth/request-user";
+import { requireSalonAccess } from "@/lib/auth/require";
 
 // GET /api/walkin/queue?salon_id=... — Public: current queue summary
 export async function GET(req: NextRequest) {
@@ -44,8 +45,12 @@ export async function GET(req: NextRequest) {
     .eq("salon_id", salonId)
     .eq("is_active", true);
 
-  const waiting = (queue ?? []).filter((q) => q.status === "waiting");
-  const inChair = (queue ?? []).filter((q) => q.status === "in_chair");
+  // Names are for the salon's own team (the dashboard queue panel). Anyone else, signed in or
+  // not, gets the line without them: a public queue must not list who is waiting.
+  const team = !((await requireSalonAccess(salonId, "calendar")) instanceof NextResponse);
+  const entries = (queue ?? []).map((q) => (team ? q : { ...q, customer_name: null }));
+  const waiting = entries.filter((q) => q.status === "waiting");
+  const inChair = entries.filter((q) => q.status === "in_chair");
 
   // Get avg service duration for wait estimate
   const { data: services } = await admin

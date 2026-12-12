@@ -267,7 +267,7 @@ async function main() {
     const payReq = new NextRequest("http://localhost:3000/api/stripe/booking-pay-intent", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ booking_id: bookingId }),
+      body: JSON.stringify({ booking_id: bookingId, access_token: createBody.access_token }),
     });
     const payRes = await payIntentPOST(payReq);
     const payBody = await payRes.json();

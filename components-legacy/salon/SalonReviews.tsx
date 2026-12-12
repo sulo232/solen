@@ -230,7 +230,7 @@ export default function SalonReviews({
           The doctrine is one back per screen and the global header IS that back, so the page adds
           none. mockup-ok: removing a duplicate control, no new design. */}
       <div className="flex items-center gap-3">
-        <h2 className="font-display text-[30px] font-semibold tracking-[-0.02em] text-s-ink">
+        <h2 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">
           {t("reviews")}
         </h2>
       </div>
@@ -247,11 +247,11 @@ export default function SalonReviews({
                 the approved reviews-full page. */}
             <div className="mt-5 flex items-center gap-2">
               <Star size={20} strokeWidth={2.2} stroke="none" aria-hidden className="fill-s-star" />
-              <span className="font-heading text-[20px] font-bold leading-none tracking-[-0.01em] tabular-nums text-s-ink">{averageRating.toFixed(1)}</span>
+              <span className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] tabular-nums text-s-ink">{averageRating.toFixed(1)}</span>
               {/* mockup-ok: PDP-grammar transfer (owner round 10 Y1) , one grey count,
                   "N Bewertungen" (was a bare "(N)"), reusing the same reviewsCount key the
                   count+sort row below used to duplicate. */}
-              <span className="text-[13px] text-s-ink-2">{t("reviewsCount", { count: reviewCount.toLocaleString("de-CH") })}</span>
+              <span className="text-[14px] font-[400] leading-5 text-s-ink-2">{t("reviewsCount", { count: reviewCount.toLocaleString("de-CH") })}</span>
             </div>
 
             {/* mockup-ok: F2 chip filter row (owner-picked direction, REMOVED.md "reviews
@@ -262,7 +262,7 @@ export default function SalonReviews({
                 tiers including empty ones and had no "Alle" chip. Same ratingFilter
                 state/logic, multi-select, real counts off the loaded rows. */}
             <div className="mt-6">
-              <p className="mb-2.5 font-body text-[14px] font-semibold text-s-ink">{t("filterBy")}</p>
+              <p className="mb-2.5 font-body text-[14px] font-[600] leading-5 text-s-ink">{t("filterBy")}</p>
               <div className="flex flex-wrap gap-2">
                 <TabPill active={ratingFilter.size === 0} onClick={() => setRatingFilter(new Set())} size="sm">
                   {t("filterAllCount", { count: loadedReviews.length.toLocaleString("de-CH") })}
@@ -296,7 +296,7 @@ export default function SalonReviews({
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => setShowReviewForm(true)}
-                  className="w-full rounded-btn bg-s-ink px-6 py-2.5 text-sm font-medium text-white transition-colors duration-150 sm:w-auto"
+                  className="w-full rounded-btn bg-s-ink px-6 py-2.5 text-[15px] font-[600] text-white transition-colors duration-150 sm:w-auto"
                 >
                   {t("writeReview")}
                 </motion.button>
@@ -311,7 +311,7 @@ export default function SalonReviews({
                 mockup-ok: not a design choice. It replaces a control that disappeared with no
                 explanation, and reuses existing type rather than inventing any. */}
             {!canWriteReview && alreadyReviewed && (
-              <p className="mt-4 text-[14px] text-s-ink-2">{t("alreadyReviewed")}</p>
+              <p className="mt-4 text-[14px] font-[400] leading-5 text-s-ink-2">{t("alreadyReviewed")}</p>
             )}
 
             {/* Sort trigger (Fresha: "Best ▾" → sheet). PDP-grammar transfer (owner round
@@ -330,7 +330,7 @@ export default function SalonReviews({
               <button
                 type="button"
                 onClick={() => setSortSheetOpen(true)}
-                className="flex h-11 items-center gap-1.5 rounded-full border border-s-border bg-white px-4 font-body text-[13px] font-semibold text-s-ink transition active:scale-[0.98] active:duration-[80ms] active:ease-glide"
+                className="flex h-11 items-center gap-1.5 rounded-full border border-s-border bg-white px-4 font-body text-[13px] font-[600] leading-[18px] text-s-ink transition active:scale-[0.98] active:duration-[80ms] active:ease-glide"
               >
                 {sortLabel}
                 <ChevronDown size={16} strokeWidth={1.9} className="text-s-ink-2" />
@@ -356,7 +356,7 @@ export default function SalonReviews({
                     {/* Header: avatar with name and date. */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-s-accent-pale text-[17px] font-semibold text-s-accent">
+                        <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-full bg-s-accent-pale text-[16px] font-[500] leading-[22px] text-s-accent">
                           {rev.profiles?.avatar_url ? (
                             <Image src={rev.profiles.avatar_url} alt="" width={56} height={56} className="h-full w-full object-cover" />
                           ) : (
@@ -364,10 +364,10 @@ export default function SalonReviews({
                           )}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-[15px] font-semibold text-s-ink">
+                          <div className="truncate text-[14px] font-[600] leading-5 text-s-ink">
                             {reviewerName}
                           </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px] text-s-ink-2">
+                          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px] font-[400] leading-5 text-s-ink-2">
                             <span>
                               {formatReviewDate(rev.created_at, locale)}
                             </span>
@@ -382,7 +382,7 @@ export default function SalonReviews({
                           {rev.staff_member_id && rev.staff_members?.id === rev.staff_member_id && rev.staff_members.name && (() => {
                             const [before, after] = (tReviews.raw("withStylist") as string).split("{name}");
                             return (
-                              <div className="mt-0.5 text-[13px] text-s-ink-2">
+                              <div className="mt-0.5 text-[14px] font-[400] leading-5 text-s-ink-2">
                                 {before}
                                 <Link href={`/${locale}/salon/${salonSlug}/staff/${rev.staff_member_id}`} className="relative text-s-accent hover:underline">
                                   {rev.staff_members.name}
@@ -407,7 +407,7 @@ export default function SalonReviews({
                     </div>
 
                     {displayText && (
-                      <p className="mt-4 text-[14px] leading-relaxed text-s-ink-2">
+                      <p className="mt-4 text-[14px] font-[400] leading-5 text-s-ink-2">
                         {displayText}
                         {needsTruncation && (
                           <button
@@ -444,12 +444,12 @@ export default function SalonReviews({
                       if (!reply) return null;
                       return (
                         <div className="mt-3 ml-4 rounded-[12px] border border-s-border bg-s-bg-sunken p-3">
-                          <p className="flex items-center gap-1.5 text-[13px] font-semibold text-s-ink">
+                          <p className="flex items-center gap-1.5 text-[13px] font-[600] leading-[18px] text-s-ink">
                             <MessageSquare size={13} aria-hidden />
                             {salonName ? t("replyFrom", { name: salonName }) : t("salonReplied")}
                           </p>
-                          <p className="mt-1.5 text-[13px] leading-relaxed text-s-ink-2">{reply.reply_text}</p>
-                          <p className="mt-1.5 text-[12px] text-s-ink-2">
+                          <p className="mt-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">{reply.reply_text}</p>
+                          <p className="mt-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">
                             {formatReviewDate(reply.created_at, locale)}
                           </p>
                         </div>
@@ -464,7 +464,7 @@ export default function SalonReviews({
               <button
                 onClick={handleShowMore}
                 disabled={loadingMore}
-                className="mt-4 w-full py-2.5 border border-s-border rounded-btn text-sm text-s-ink-2 hover:border-s-ink/[0.18] hover:text-s-ink/80 active:scale-[0.97] active:duration-[80ms] active:ease-glide transition-[border-color,color,transform] duration-150 disabled:opacity-50"
+                className="mt-4 w-full py-2.5 border border-s-border rounded-btn text-[14px] font-[400] leading-5 text-s-ink-2 hover:border-s-ink/[0.18] hover:text-s-ink/80 active:scale-[0.97] active:duration-[80ms] active:ease-glide transition-[border-color,color,transform] duration-150 disabled:opacity-50"
               >
                 {t("showMoreReviews")}
               </button>
@@ -508,7 +508,7 @@ export default function SalonReviews({
                 setReviewPage(1);
                 setSortSheetOpen(false);
               }}
-              className="flex w-full items-center justify-between border-b border-s-border py-4 text-left text-[16px] text-s-ink last:border-b-0"
+              className="flex w-full items-center justify-between border-b border-s-border py-4 text-left text-[16px] font-[400] text-s-ink last:border-b-0"
             >
               {opt.label}
               <span className={`grid h-5 w-5 place-items-center rounded-full border-2 ${reviewSort === opt.key ? "border-s-accent" : "border-s-border"}`}>

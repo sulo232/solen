@@ -9,7 +9,7 @@ import { SalonHeader } from "./SalonHeader";
 import { SalonStickyTabNav } from "./SalonStickyTabNav";
 import { SalonAppCta } from "./SalonAppCta";
 import { SalonContact } from "./SalonContact";
-import { SalonServices } from "./SalonServices";
+import { SalonServices, type PdpCart } from "./SalonServices";
 import { SalonBundles } from "./SalonBundles";
 import { SalonTeam } from "./SalonTeam";
 import { SalonReviews } from "./SalonReviews";
@@ -33,7 +33,7 @@ import { postalToCity } from "./_shared";
 import { usePostHog } from "posthog-js/react";
 import { trackSalonView } from "@/components-legacy/RecentlyViewed";
 import { generateSalonSchema, safeJsonLd } from "@/lib/seo";
-import { CATEGORY_LABEL } from "../search/SalonResultCard";
+import { useTranslations } from "next-intl";
 
 // B4 load audit (2026-07-04, finding #2): click-triggered overlays, loaded only
 // when opened (same dynamic() pattern as SalonTeam.tsx:12's StaffProfilePage).
@@ -84,6 +84,7 @@ export function SalonDetailV3({
   const slug = params?.slug ?? "";
   const locale = params?.locale ?? "de";
   const searchParams = useSearchParams();
+  const categoryText = useTranslations("breadcrumb");
 
   const [walkinMode, setWalkinMode] = React.useState(false); // barbershop Book/Walk-in switch
   // V3-D421k: walk-in result cards deep-link with ?walkin=1 → open the profile straight
@@ -93,7 +94,11 @@ export function SalonDetailV3({
   }, [searchParams]);
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [lightboxIndex, setLightboxIndex] = React.useState(0);
+  // The portfolio grid mixes venue and team photos, so it hands the lightbox its own list.
+  const [lightboxList, setLightboxList] = React.useState<string[] | null>(null);
   const [galleryOpen, setGalleryOpen] = React.useState(false);
+  // Book-in-place (owner 2026-10-07, 1B): services added on this page; the bottom bar shows the total.
+  const [cart, setCart] = React.useState<PdpCart | null>(null);
   // A5 B-3/A-3: bundles + products load async inside their sections; these flags let the
   // sections register their sticky-nav tab once their data confirms it exists.
   const [hasBundles, setHasBundles] = React.useState(false);
@@ -161,7 +166,8 @@ export function SalonDetailV3({
       ? [salon.cover_photo_url]
       : [];
 
-  const openLightbox = (idx: number) => {
+  const openLightbox = (idx: number, list: string[] | null = null) => {
+    setLightboxList(list);
     setLightboxIndex(idx);
     setLightboxOpen(true);
   };
@@ -294,7 +300,7 @@ export function SalonDetailV3({
 
               {!walkinMode && (
                 <SectionErrorBoundary section="SalonServices">
-                  <SalonServices services={salon.services} locale={locale} slug={slug} salon={salon} />
+                  <SalonServices services={salon.services} locale={locale} slug={slug} salon={salon} staff={salon.staff} onCartChange={setCart} />
                 </SectionErrorBoundary>
               )}
 
@@ -345,7 +351,7 @@ export function SalonDetailV3({
             </SectionErrorBoundary>
 
             <SectionErrorBoundary section="SalonPortfolio">
-              <SalonPortfolio urls={salon.gallery_urls ?? []} staff={salon.staff} onOpen={() => openGallery()} salonName={salon.name} categoryLabel={CATEGORY_LABEL[primaryCategory] ?? null} />
+              <SalonPortfolio urls={salon.gallery_urls ?? []} staff={salon.staff} onOpen={(i, list) => openLightbox(i, list)} onOpenAll={openGallery} salonName={salon.name} categoryLabel={categoryText.has(primaryCategory as Parameters<typeof categoryText>[0]) ? categoryText(primaryCategory as Parameters<typeof categoryText>[0]) : null} />
             </SectionErrorBoundary>
 
             {/* Mobile + tablet Buy card (gift card) HIDDEN from customers
@@ -430,12 +436,12 @@ export function SalonDetailV3({
           to document.body too, at a lower z-index than this bar's z-[800], so without this
           the bar would float on top of them (regression fix, see SalonMobileBookBar.tsx). */}
       {!walkinMode && (
-        <SalonMobileBookBar locale={locale} slug={slug} suppressed={galleryOpen || lightboxOpen} />
+        <SalonMobileBookBar locale={locale} slug={slug} suppressed={galleryOpen || lightboxOpen} cart={cart} />
       )}
 
       {/* Lightbox modal */}
       <SalonLightbox
-        photos={photos}
+        photos={lightboxList ?? photos}
         open={lightboxOpen}
         startIndex={lightboxIndex}
         onClose={() => setLightboxOpen(false)}

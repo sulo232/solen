@@ -17,7 +17,7 @@ export default function PriceRangeBadge({ priceMin, priceMax }: PriceRangeBadgeP
   if (!label) return null;
 
   return (
-    <span className="text-[10px] px-2 py-1 rounded-pill bg-white/90 text-s-ink font-medium backdrop-blur-sm">
+    <span className="text-[13px] font-[600] leading-[18px] px-2 py-1 rounded-pill bg-white/90 text-s-ink backdrop-blur-sm">
       {label}
     </span>
   );

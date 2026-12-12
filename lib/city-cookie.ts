@@ -48,13 +48,3 @@ export function setPersistedCity(slug: CitySlug): void {
     localStorage.setItem(STORAGE_KEY, slug);
   }
 }
-
-/** Clear the city cookie (revert to "all cities") */
-export function clearPersistedCity(): void {
-  if (typeof document !== "undefined") {
-    document.cookie = `${COOKIE_NAME}=;path=/;max-age=0`;
-  }
-  if (typeof localStorage !== "undefined") {
-    localStorage.removeItem(STORAGE_KEY);
-  }
-}

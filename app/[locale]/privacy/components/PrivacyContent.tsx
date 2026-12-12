@@ -38,7 +38,7 @@ function PrivacyBody() {
         <Article titleDe="2.1 Arten der verarbeiteten Daten" titleEn="2.1 Types of Processed Data">
           <ParDe>Wir erheben und verarbeiten folgende Kategorien personenbezogener Daten:</ParDe>
           <ParEn>We collect and process the following categories of personal data:</ParEn>
-          <ul className="list-disc pl-5 space-y-2 text-sm md:text-base text-s-ink opacity-90">
+          <ul className="list-disc pl-5 space-y-2 text-[16px] leading-[26px] text-s-ink opacity-90">
             <li><strong>Kontodaten / Account Data:</strong> Name, E-Mail-Adresse, Telefonnummer, Profilbild / Name, email address, phone number, profile picture.</li>
             <li><strong>Buchungsdaten / Booking Data:</strong> Dienstleistungen, Termine, Store-Partner, Kundennotizen, Präferenzen, Allergien, Beratungs- und Behandlungsnotizen (z.B. Haar-/Hautzustand, Formeln, Sensibilitäten), Vorher-/Nachher-Fotos / Services, appointments, Store Partners, client notes, preferences, allergies, consultation and treatment notes (e.g. hair/skin condition, formulas, sensitivities), before/after photos.</li>
             <li><strong>Zahlungsdaten / Payment Data:</strong> Transaktionsdetails (verarbeitet von Stripe) / Transaction details (processed by Stripe).</li>
@@ -52,7 +52,7 @@ function PrivacyBody() {
         <Article titleDe="3.1 Zwecke der Datenverarbeitung" titleEn="3.1 Purposes of Data Processing">
           <ParDe>Ihre Daten werden zu folgenden Zwecken verarbeitet:</ParDe>
           <ParEn>Your data is processed for the following purposes:</ParEn>
-          <ul className="list-disc pl-5 space-y-2 text-sm md:text-base text-s-ink opacity-90">
+          <ul className="list-disc pl-5 space-y-2 text-[16px] leading-[26px] text-s-ink opacity-90">
             <li><strong>Buchungsabwicklung / Booking Management:</strong> Vermittlung und Verwaltung von Dienstleistungen zwischen Kunden und Store-Partnern. / Facilitating and managing services between Customers and Store Partners.</li>
             <li><strong>Zahlungsabwicklung / Payment Processing:</strong> Abwicklung der Bezahlung über unseren Zahlungsdienstleister Stripe. / Processing payments via our payment provider Stripe.</li>
             <li><strong>Kundenservice / Customer Support:</strong> Beantwortung von Benutzeranfragen und Beilegung von Streitigkeiten. / Responding to user inquiries and resolving disputes.</li>
@@ -118,7 +118,7 @@ function PrivacyBody() {
         <Article titleDe="5.1 Dauer der Datenspeicherung" titleEn="5.1 Duration of Data Storage">
           <ParDe>Wir speichern Ihre Daten nur so lange, wie es für die beschriebenen Zwecke notwendig ist:</ParDe>
           <ParEn>We retain your data only as long as necessary for the described purposes:</ParEn>
-          <ul className="list-disc pl-5 space-y-2 text-sm md:text-base text-s-ink opacity-90">
+          <ul className="list-disc pl-5 space-y-2 text-[16px] leading-[26px] text-s-ink opacity-90">
             <li><strong>Personenbezogene Profildaten:</strong> Werden innerhalb von 30 Tagen nach einem Kontolöschungsantrag gelöscht. / <strong>Personal Profile Data:</strong> Deleted within 30 days after an account deletion request.</li>
             <li><strong>Finanz-, Rechnungs- und Buchungsdaten:</strong> Werden in anonymisierter Form für 10 Jahre aufbewahrt, um den schweizerischen handelsrechtlichen Vorgaben (OR Art. 958f) zu genügen. / <strong>Financial, Billing, and Booking Data:</strong> Retained in anonymized form for 10 years to comply with Swiss commercial law (CO Art. 958f).</li>
           </ul>
@@ -129,7 +129,7 @@ function PrivacyBody() {
         <Article titleDe="6.1 Verwendung von Cookies" titleEn="6.1 Use of Cookies">
           <ParDe>Die Plattform verwendet Cookies und vergleichbare Technologien für grundlegende Funktionen und Performance-Analysen:</ParDe>
           <ParEn>The platform uses cookies and similar technologies for essential functions and performance analytics:</ParEn>
-          <ul className="list-disc pl-5 space-y-2 text-sm md:text-base text-s-ink opacity-90">
+          <ul className="list-disc pl-5 space-y-2 text-[16px] leading-[26px] text-s-ink opacity-90">
             <li><strong>Notwendige Cookies (Essential Cookies):</strong> Werden verwendet, um das Einloggen, das Speichern Ihrer Regionalsprache und den Zahlungsverkehr in Stripe zu ermöglichen. Ohne diese Cookies kann die Plattform nicht korrekt funktionieren. Sie können nicht deaktiviert werden. / Essential for logging in, storing your locale, and payment processes via Stripe. Cannot be turned off.</li>
             <li><strong>Analyse Cookies (Analytics Cookies / PostHog):</strong> Werden verwendet, um anonymisiert das Verhalten auf der Plattform nachzuvollziehen und das Erlebnis zu verbessern. Diese Cookies sind <strong>einwilligungspflichtig</strong> (Opt-In über Cookie-Banner). / Used to anonymously trace platform behavior and improve user experience. These cookies require <strong>consent</strong> (opt-in via cookie banner).</li>
           </ul>
@@ -140,7 +140,7 @@ function PrivacyBody() {
         <Article titleDe="7.1 Betroffenenrechte" titleEn="7.1 Data Subject Rights">
           <ParDe>Nach dem revidierten Schweizer Datenschutzgesetz (nDSG) sowie ggf. der europäischen DSGVO haben Sie bezüglich Ihrer personenbezogenen Daten die folgenden Rechte:</ParDe>
           <ParEn>Under the revised Swiss Data Protection Act (nDSG) and where applicable the GDPR, you have the following rights regarding your personal data:</ParEn>
-          <ul className="list-disc pl-5 space-y-2 text-sm md:text-base text-s-ink opacity-90">
+          <ul className="list-disc pl-5 space-y-2 text-[16px] leading-[26px] text-s-ink opacity-90">
             <li><strong>Zugang (Access):</strong> Sie können eine Kopie Ihrer gespeicherten Daten anfordern. / You may request a copy of your stored data.</li>
             <li><strong>Berichtigung (Rectification):</strong> Sie können falsche Daten in Ihrem Profilberichtigen. / You may correct inaccurate data in your profile.</li>
             <li><strong>Löschung (Deletion):</strong> Sie können die Löschung anfordern (vorbehältlich Abschnitt 5). / You may request deletion (subject to Section 5).</li>
@@ -169,7 +169,7 @@ function PrivacyBody() {
 function SectionHeading({ titleDe, titleEn }: { titleDe: string; titleEn: string }) {
   const locale = React.useContext(LocaleCtx);
   return (
-    <h2 className="font-display text-xl md:text-2xl font-semibold tracking-tight text-s-ink mb-6">
+    <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-6">
       {locale === "en" ? titleEn : titleDe}
     </h2>
   );
@@ -189,7 +189,7 @@ function Section({ id, titleDe, titleEn, children }: { id: string, titleDe: stri
 function ArticleHeading({ titleDe, titleEn }: { titleDe: string; titleEn: string }) {
   const locale = React.useContext(LocaleCtx);
   return (
-    <h3 className="font-display text-lg font-semibold text-s-ink">
+    <h3 className="text-[16px] font-[500] leading-[22px] text-s-ink">
       {locale === "en" ? (titleEn || titleDe) : titleDe}
     </h3>
   );
@@ -216,7 +216,7 @@ function ParDe({ children, className = "" }: { children: React.ReactNode, classN
   const locale = React.useContext(LocaleCtx);
   if (locale === "en") return null;
   return (
-    <p className={`text-sm md:text-base text-s-ink leading-relaxed ${className}`}>
+    <p className={`text-[16px] leading-[26px] text-s-ink ${className}`}>
       {children}
     </p>
   );
@@ -227,7 +227,7 @@ function ParEn({ children }: { children: React.ReactNode }) {
   const locale = React.useContext(LocaleCtx);
   if (locale !== "en") return null;
   return (
-    <p className="text-sm md:text-base text-s-ink leading-relaxed">
+    <p className="text-[16px] leading-[26px] text-s-ink">
       {children}
     </p>
   );

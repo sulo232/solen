@@ -19,6 +19,9 @@ export interface Service {
   duration_minutes: number;
   price: number;
   description_de: string | null;
+  /** True when the service has a required option or add-ons (lib/salon-detail.ts). Its + on the
+   *  salon page opens the booking flow's option sheet instead of adding in place. */
+  has_choices?: boolean;
 }
 
 export interface StaffMember {
@@ -254,7 +257,8 @@ export function postalToCity(postalCode: string | null | undefined): string {
   return CH_POSTAL_CITY_PREFIX[first] ?? "der Schweiz";
 }
 
-export type SalonCardCategory = "coiffeur" | "barbershop" | "nails" | "spa";
+export const SALON_CARD_CATEGORIES = ["coiffeur", "barbershop", "nails", "spa"] as const;
+export type SalonCardCategory = (typeof SALON_CARD_CATEGORIES)[number];
 
 /**
  * Bridges a salon's multi-value `categories` DB column to the single
@@ -267,7 +271,7 @@ export type SalonCardCategory = "coiffeur" | "barbershop" | "nails" | "spa";
  */
 export function safeCategory(categories: string[] | null | undefined): SalonCardCategory {
   const first = categories?.[0]?.toLowerCase();
-  return (SALON_CATEGORY_SLUGS.includes(first ?? "")
+  return ((SALON_CARD_CATEGORIES as readonly string[]).includes(first ?? "")
     ? first
     : "coiffeur") as SalonCardCategory;
 }

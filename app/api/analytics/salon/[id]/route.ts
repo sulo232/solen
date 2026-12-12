@@ -5,7 +5,8 @@ import { createAdminSupabaseClient } from "@/lib/supabase";
 import { requireSalonAccess } from "@/lib/auth/require";
 import { fetchPostHogProfileViews } from "@/lib/posthog-api";
 import { computeDashboardAdvice, ADVICE_WINDOW_WEEKS, type DashboardAdvice } from "@/lib/dashboard-advice";
-import type { OpeningHours } from "@/lib/salon-hours";
+import { zurichCivil, type OpeningHours } from "@/lib/salon-hours";
+import { zurichWallClockToUtc, zurichYmd } from "@/lib/time/zurich";
 
 // GET /api/analytics/salon/[id]?period=week|month|quarter|year[&advice=1]
 //
@@ -31,8 +32,23 @@ export async function GET(
   const now = new Date();
   const periodDays: Record<string, number> = { week: 7, month: 30, quarter: 90, year: 365 };
   const days = periodDays[period] ?? 30;
-  const periodStart = fromParam ? new Date(fromParam + "T00:00:00Z").toISOString() : new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
-  const periodEnd = toParam ? new Date(toParam + "T23:59:59Z").toISOString() : now.toISOString();
+  // from/to must be real YYYY-MM-DD dates (Date.UTC would quietly roll 2026-13-01 into 2027).
+  const isYmd = (v: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+    const [y, m, d] = v.split("-").map(Number);
+    return new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10) === v;
+  };
+  if ((fromParam && !isYmd(fromParam)) || (toParam && !isYmd(toParam))) {
+    return NextResponse.json({ message: "from/to must be YYYY-MM-DD", code: "VALIDATION_ERROR" }, { status: 400 });
+  }
+  // from/to are Zurich civil dates: [from 00:00, the end of to] in Zurich time, not UTC.
+  const zurichDayEnd = (ymd: string) => {
+    const [y, m, d] = ymd.split("-").map(Number);
+    const next = new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+    return new Date(zurichWallClockToUtc(next, 0, 0).getTime() - 1).toISOString();
+  };
+  const periodStart = fromParam ? zurichWallClockToUtc(fromParam, 0, 0).toISOString() : new Date(now.getTime() - days * 24 * 60 * 60 * 1000).toISOString();
+  const periodEnd = toParam ? zurichDayEnd(toParam) : now.toISOString();
   const periodMs = new Date(periodEnd).getTime() - new Date(periodStart).getTime();
 
   // Prior period for trends_vs_prior comparison
@@ -40,8 +56,8 @@ export async function GET(
   const priorStart = new Date(new Date(periodStart).getTime() - periodMs).toISOString();
 
   // Fetch pre-aggregated analytics if available
-  const periodStartDate = periodStart.split("T")[0];
-  const periodEndDate = periodEnd.split("T")[0];
+  const periodStartDate = fromParam ?? periodStart.split("T")[0];
+  const periodEndDate = toParam ?? periodEnd.split("T")[0];
   const adviceRequested = searchParams.get("advice") === "1";
   const adviceStart = new Date(now.getTime() - (ADVICE_WINDOW_WEEKS * 7 + 1) * 24 * 60 * 60 * 1000).toISOString();
 
@@ -115,8 +131,8 @@ export async function GET(
   const heatmap: { day: number; hour: number; count: number }[] = [];
   const heatmapMap = new Map<string, number>();
   for (const b of allBookings) {
-    const d = new Date(b.starts_at);
-    const key = `${d.getDay()}-${d.getHours()}`;
+    const z = zurichCivil(new Date(b.starts_at)); // Zurich weekday/hour; the runtime is UTC
+    const key = `${z.dayOfWeek}-${z.hour}`;
     heatmapMap.set(key, (heatmapMap.get(key) ?? 0) + 1);
   }
   for (const [key, count] of heatmapMap) {
@@ -178,7 +194,7 @@ export async function GET(
   // Daily series for dashboard charts (V3-D347): per-day bookings + revenue + confirmed/cancelled split
   const dailyMap = new Map<string, { bookings: number; revenue: number; confirmed: number; cancelled: number }>();
   for (const b of allBookings) {
-    const day = new Date(b.starts_at).toISOString().split("T")[0];
+    const day = zurichYmd(new Date(b.starts_at));
     const e = dailyMap.get(day) ?? { bookings: 0, revenue: 0, confirmed: 0, cancelled: 0 };
     e.bookings += 1;
     if (b.status === "completed") e.revenue += b.price_paid ?? 0;

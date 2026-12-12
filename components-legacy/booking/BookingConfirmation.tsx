@@ -131,6 +131,8 @@ export interface BookingConfirmationProps {
   salonId: string;
   serviceId: string;
   staffId: string | null;
+  bundleId?: string | null;
+  extrasAddons?: string | null;
   endsAt: string; // ISO
 }
 
@@ -288,6 +290,9 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
         slot_id: "",
         salon_id: props.salonId,
         service_id: props.serviceId,
+        staff_member_id: props.staffId,
+        bundle_id: props.bundleId,
+        extras_addons: props.extrasAddons,
         starts_at: props.startsAt,
         ends_at: props.endsAt,
         price_paid: props.pricePaid,
@@ -424,28 +429,27 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
           {/* ── salon name + address BELOW the photo (never overlaid), chevron to the salon page ── */}
           <Link
             href={`/${locale}/salon/${props.salonSlug}`}
-            className="mt-4 flex items-center gap-2 py-1 focus-visible:bg-s-bg-sunken focus-visible:outline-none" // mockup-ok
-          >
-            <div className="min-w-0 flex-1">
-              <div className="truncate font-display text-[17px] font-bold tracking-[-0.01em] text-s-ink">
-                {props.salonName}
-              </div>
-              {props.salonAddress && (
-                <div className="mt-0.5 flex items-center gap-1 text-[12.5px] text-s-ink-2">
-                  <MapPin size={12} className="shrink-0 text-s-ink-2" aria-hidden />
-                  <span className="truncate">{props.salonAddress}</span>
-                </div>
-              )}
-            </div>
-            <ChevronRight size={17} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
-          </Link>
+ className="mt-4 flex items-center gap-2 py-1 focus-visible:bg-s-bg-sunken focus-visible:outline-none" // mockup-ok
+ >
+ <div className="min-w-0 flex-1">
+ <div className="truncate font-display text-[16px] font-[500] leading-[22px] text-s-ink">
+ {props.salonName}
+ </div>
+ {props.salonAddress && (
+ <div className="mt-0.5 flex items-center gap-1 text-s-ink-2">
+ <MapPin size={12} className="shrink-0 text-s-ink-2" aria-hidden />
+ <span className="truncate">{props.salonAddress}</span>
+ </div>
+ )}
+ </div>
+ <ChevronRight size={17} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
+ </Link>
 
-          {/* ── headline: one receipt position/size for every state, only colour + copy branch ,
-              green "confirmed" text when payment_status is actually 'paid', ink + the original
-              `title` copy for confirming / pay-at-salon (same derivation + keys as before this
+ {/* ── headline: one receipt position/size for every state, only colour + copy branch ,
+ green "confirmed" text when payment_status is actually 'paid', ink + the original`title` copy for confirming / pay-at-salon (same derivation + keys as before this
               rebuild, new container), red + appointmentCancelled when cancelled. ── */}
           <h1
-            className={`celebrate-rise mt-6 font-display text-[24px] font-bold leading-[1.15] tracking-[-0.02em] ${
+            className={`celebrate-rise mt-6 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] ${
               isCancelledNow ? "text-s-error" : isPaid ? "text-s-success" : "text-s-ink"
             }`}
             style={{ animationDelay: "0.2s" }}
@@ -454,7 +458,7 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
           </h1>
 
           {/* ── details card: date (reschedule when >24h out + confirmed/pending), service, stylist ── */}
-          <section className="celebrate-rise mt-5 overflow-hidden rounded-card border border-s-border bg-white shadow-elevation-2"> {/* mockup-ok */}
+          <section className="celebrate-rise mt-5 overflow-hidden rounded-card border border-s-border bg-white"> {/* mockup-ok */}
             {canReschedule ? (
               <button
                 type="button"
@@ -464,10 +468,10 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
               >
                 <Calendar size={18} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <div className="font-display text-[14.5px] font-semibold tracking-[-0.01em] text-s-ink">
+                  <div className="font-display text-[14px] font-[600] leading-5 text-s-ink">
                     {dateStr}
                   </div>
-                  <div className="mt-0.5 flex items-center gap-2.5 text-[12.5px] text-s-ink-2">
+                  <div className="mt-0.5 flex items-center gap-2.5 text-[14px] font-[400] leading-5 text-s-ink-2">
                     <span>{timeStr}</span>
                     {props.durationMinutes ? <span>{props.durationMinutes} min</span> : null}
                   </div>
@@ -478,10 +482,10 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
               <div className="flex items-center gap-3 p-4">
                 <Calendar size={18} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
                 <div className="min-w-0 flex-1">
-                  <div className="font-display text-[14.5px] font-semibold tracking-[-0.01em] text-s-ink">
+                  <div className="font-display text-[14px] font-[600] leading-5 text-s-ink">
                     {dateStr}
                   </div>
-                  <div className="mt-0.5 flex items-center gap-2.5 text-[12.5px] text-s-ink-2">
+                  <div className="mt-0.5 flex items-center gap-2.5 text-[14px] font-[400] leading-5 text-s-ink-2">
                     <span>{timeStr}</span>
                     {props.durationMinutes ? <span>{props.durationMinutes} min</span> : null}
                   </div>
@@ -493,13 +497,13 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
             <div className="flex items-center gap-3 p-4">
               <Scissors size={18} strokeWidth={1.9} className="shrink-0 text-s-ink-2" aria-hidden />
               <div className="min-w-0 flex-1">
-                <div className="truncate font-display text-[14.5px] font-semibold tracking-[-0.01em] text-s-ink">
+                <div className="truncate font-display text-[14px] font-[600] leading-5 text-s-ink">
                   {props.serviceName}
                 </div>
                 {/* SERVICE price (services.price), never priceLabel/paid_amount , those are the
                     money card's figures, a different number in this slot is a mislabel. */}
                 {props.servicePrice != null && (
-                  <div className="mt-0.5 text-[12.5px] text-s-ink-2">
+                  <div className="mt-0.5 text-[14px] font-[400] leading-5 text-s-ink-2">
                     {formatCurrency(props.servicePrice, locale)}
                   </div>
                 )}
@@ -514,10 +518,10 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
                 <div className="flex items-center gap-3 p-4">
                   <Avatar src={null} name={props.staffName} size="xs" />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-display text-[14.5px] font-semibold tracking-[-0.01em] text-s-ink">
+                    <div className="truncate font-display text-[14px] font-[600] leading-5 text-s-ink">
                       {props.staffName}
                     </div>
-                    <div className="mt-0.5 text-[12.5px] text-s-ink-2">{tPayConfirm("yourStylist")}</div>
+                    <div className="mt-0.5 text-[14px] font-[400] leading-5 text-s-ink-2">{tPayConfirm("yourStylist")}</div>
                   </div>
                 </div>
               </>
@@ -525,20 +529,20 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
           </section>
 
           {/* ── money card: white, never the sunken selected-state token , owed is the hero number ── */}
-          <section className="celebrate-rise mt-4 rounded-card border border-s-border bg-white p-4 shadow-elevation-2"> {/* mockup-ok */}
+          <section className="celebrate-rise mt-4 rounded-card border border-s-border bg-white p-4"> {/* mockup-ok */}
             {props.remainingAtSalonLabel && isPaid ? (
               <>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-1.5 text-[13px] text-s-ink-2">
+                  <span className="inline-flex items-center gap-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">
                     {t("paidOnlineNow")}
                   </span>
-                  <span className="shrink-0 text-[13px] text-s-ink-2 tabular-nums">{props.paidNowLabel}</span>
+                  <span className="shrink-0 text-[14px] font-[400] leading-5 text-s-ink-2 tabular-nums">{props.paidNowLabel}</span>
                 </div>
                 <div className="mt-3 flex items-end justify-between gap-3 border-t border-s-border pt-3">
-                  <span className="font-display text-[14.5px] font-semibold tracking-[-0.01em] text-s-ink">
+                  <span className="font-display text-[14px] font-[600] leading-5 text-s-ink">
                     {t("restAtSalon")}
                   </span>
-                  <span className="shrink-0 font-display text-[29px] font-bold leading-none tracking-[-0.02em] tabular-nums text-s-ink">
+                  <span className="shrink-0 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] tabular-nums text-s-ink">
                     {props.remainingAtSalonLabel}
                   </span>
                 </div>
@@ -546,19 +550,19 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
             ) : (
               <div className="flex items-end justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="text-[13px] text-s-ink-2">{showVat ? t("totalInclVat") : t("total")}</div>
+                  <div className="text-[14px] font-[400] leading-5 text-s-ink-2">{showVat ? t("totalInclVat") : t("total")}</div>
                   {isPaid ? (
-                    <span className="mt-1 inline-flex items-center gap-1.5 rounded-pill bg-s-success-bg px-2.5 py-[3px] text-[13px] font-semibold text-s-success">
+                    <span className="mt-1 inline-flex items-center gap-1.5 rounded-pill bg-s-success-bg px-2.5 py-[3px] text-[13px] font-[600] leading-[18px] text-s-success">
                       <Check size={13} strokeWidth={2.6} aria-hidden />
                       {t("paidShort")}
                     </span>
                   ) : isConfirming ? (
-                    <span className="mt-1 block text-[13px] text-s-ink-2">{t("paymentConfirming")}</span>
+                    <span className="mt-1 block text-[14px] font-[400] leading-5 text-s-ink-2">{t("paymentConfirming")}</span>
                   ) : (
-                    <span className="mt-1 block text-[13px] text-s-ink-2">{t("paidInPerson")}</span>
+                    <span className="mt-1 block text-[14px] font-[400] leading-5 text-s-ink-2">{t("paidInPerson")}</span>
                   )}
                 </div>
-                <span className="shrink-0 font-display text-[29px] font-bold leading-none tracking-[-0.02em] tabular-nums text-s-ink">
+                <span className="shrink-0 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] tabular-nums text-s-ink">
                   {props.priceLabel}
                 </span>
               </div>
@@ -569,7 +573,7 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
         <button
           type="button"
           onClick={handleCalendar}
-          className="celebrate-rise mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-body text-[15px] font-semibold text-white transition-[filter,transform] duration-150 hover:brightness-[0.94] active:scale-[0.98]"
+          className="celebrate-rise mt-5 flex h-[52px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-body text-[15px] font-[600] text-white transition-[filter,transform] duration-150 hover:brightness-[0.94] active:scale-[0.98]"
           style={{ animationDelay: "0.68s" }}
         >
           <Calendar size={17} strokeWidth={1.9} aria-hidden />
@@ -579,7 +583,7 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
           href={directionsHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2.5 flex h-[50px] w-full items-center justify-center gap-2 rounded-btn border border-s-border bg-s-bg-surface font-body text-[15px] font-semibold text-s-ink"
+          className="mt-2.5 flex h-[50px] w-full items-center justify-center gap-2 rounded-btn border border-s-border bg-s-bg-surface font-body text-[15px] font-[600] text-s-ink"
         >
           <MapPin size={17} strokeWidth={1.9} aria-hidden />
           {t("directions")}
@@ -591,7 +595,7 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
           <button
             type="button"
             onClick={() => setCancelSheetOpen(true)}
-            className="mt-1 flex h-11 w-full items-center justify-center text-[15px] font-semibold text-s-error transition-opacity duration-150 hover:opacity-80"
+            className="mt-1 flex h-11 w-full items-center justify-center text-[14px] font-[600] leading-5 text-s-error transition-opacity duration-150 hover:opacity-80"
           >
             {t("cancelAppointment")}
           </button>
@@ -599,13 +603,13 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
 
         {/* ── guest only: compact access-link (their only way back , kept, de-emphasized) ── */}
         {props.isGuest && props.accessLink && (
-          <div className="mt-4 rounded-card border border-s-border bg-s-bg-surface p-3.5 shadow-float">
-            <div className="flex items-center gap-2 text-[13px] text-s-ink-2">
+          <div className="mt-4 rounded-card border border-s-border bg-s-bg-surface p-3.5">
+            <div className="flex items-center gap-2 text-[14px] font-[400] leading-5 text-s-ink-2">
               <KeyRound size={15} strokeWidth={1.9} className="shrink-0 text-s-ink" aria-hidden />
               <span>{t("saveLinkShort")}</span>
             </div>
             <div className="mt-2.5 flex h-[44px] items-center gap-2 rounded-[12px] border border-s-border bg-s-bg-sunken pl-3 pr-1.5">
-              <span className="flex-1 truncate font-mono-code text-[13px] text-s-ink-2">
+              <span className="flex-1 truncate font-mono-code text-[14px] font-[400] leading-5 text-s-ink-2">
                 {props.accessLink}
               </span>
               <button
@@ -625,7 +629,7 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
         )}
 
         {/* ── tiny footer: reference code (support lookup) + manage ── */}
-        <div className="mt-6 flex items-center justify-between gap-3 border-t border-s-border pt-4 text-[13px]">
+        <div className="mt-6 flex items-center justify-between gap-3 border-t border-s-border pt-4 text-[14px] font-[400] leading-5">
           <span className="font-mono-code text-s-ink-2">{code || "SOL-•••••"}</span>
           <Link
             href={manageHref}
@@ -636,7 +640,7 @@ export default function BookingConfirmation(props: BookingConfirmationProps) {
           </Link>
         </div>
         {showVat && props.salonVatNumber && (
-          <p className="mt-2 text-center text-[13px] text-s-ink-2">
+          <p className="mt-2 text-center text-[14px] font-[400] leading-5 text-s-ink-2">
             {t("vatNumberLabel", { nr: props.salonVatNumber })}
           </p>
         )}

@@ -70,7 +70,7 @@ export function SalonAdditionalInfo({ salon }: { salon: SalonDetail }) {
   return (
     <section>
       {/* V3-D202 (A14): font-body → font-display + Scale B. */}
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {t("additionalInfo")}
       </h2>
 

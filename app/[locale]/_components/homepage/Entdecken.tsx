@@ -179,8 +179,8 @@ export default function Entdecken() {
             "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
             // Negative-margin bleed so cards reach SectionFrame's rounded edge,
             // matched scroll-padding so snap targets align to padding edge.
-            "-mx-3 px-3 md:-mx-4 md:px-4",
-            "scroll-pl-3 md:scroll-pl-4",
+            "-mx-4 px-4 md:-mx-4 md:px-4",
+            "scroll-pl-4 md:scroll-pl-4",
           )}
         >
           {looks.map((look) => {

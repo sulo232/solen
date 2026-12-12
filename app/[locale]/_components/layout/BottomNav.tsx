@@ -53,16 +53,18 @@
 // _design-system/components/BottomNav.md written in the same turn.
 
 import * as React from "react";
-import { Link } from "next-view-transitions";
-import { usePathname } from "next/navigation";
+// Plain next/link, NOT next-view-transitions: a view transition suppresses rendering until the new
+// route commits (measured 2026-10-07 in WebKit: 7 frames in 900ms, then a multi-second freeze in
+// dev), which froze the pill mid-morph. Tab switches skip the page cross-fade so the pill animates
+// while the next page loads.
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { useTranslations } from "next-intl";
-import { Compass, Heart, Search, User } from "lucide-react";
+import { NavBookmarkIcon, NavHomeIcon, NavSearchIcon, NavUserIcon } from "./NavIcons";
 import type { Session } from "@supabase/supabase-js";
 import { createBrowserSupabaseClient } from "@/lib/supabase-browser";
 import { cn } from "@/lib/utils";
-// The house glass recipe (V3-D420), already approved and already shipping on the map chip. Reused
-// rather than re-derived, which is the whole point of it existing.
-import { FROST_GLASS } from "@/lib/frost-glass";
 
 /** Every label comes from the existing `navigation` namespace. No new copy was written.
  *
@@ -84,20 +86,57 @@ import { FROST_GLASS } from "@/lib/frost-glass";
  * Neither is reachable only through the sheet, so nothing is lost. MobileMenu itself still exists
  * and Header keeps its own trigger on deep pages.
  */
+// 2026-10-07 owner: his own Iconly icons replace the Lucide set (NavIcons.tsx): Home on the first
+// tab ("where the home is I want the home SVG"), so its label is now Home; Search on Inspo;
+// Bookmark on Saved; User on the profile tab.
 const ITEMS = [
-  { key: "search", href: "", labelKey: "search", Icon: Search },
+  { key: "search", href: "", labelKey: "home", Icon: NavHomeIcon },
   // Compass, not Sparkles. Sparkles is banned by name in this project's icon rules, and Compass is
   // the app's OWN prior answer for this destination: the deprecated
   // components-legacy/layout/BottomTabBar.tsx used `Compass` for `/inspo` before web dropped its
   // bar. Reusing it rather than picking a fresh glyph.
-  { key: "inspo", href: "/inspo", labelKey: "discover", Icon: Compass },
+  { key: "inspo", href: "/inspo", labelKey: "discover", Icon: NavSearchIcon },
   // Heart, not Bookmark. His words: "saved maybe, like, a heart icon." It also matches the heart
   // already on every SalonCard, so the save action and the saved list finally use one glyph.
-  { key: "saved", href: "/inspo/saved", labelKey: "saved", Icon: Heart },
+  { key: "saved", href: "/inspo/saved", labelKey: "saved", Icon: NavBookmarkIcon },
 ] as const;
 
-export default function BottomNav({ locale }: { locale: string }) {
-  const pathname = usePathname() ?? "/";
+// previewPath: a /dev mockup (where the product chrome is hidden) mounts the bar as if on that route.
+// Capsule edges spring in 0.18s (leading) and 0.26s (trailing): owner 2026-11-17 on /dev/search-sheet
+// "motion too raggedy n slow" (was 0.3 / 0.5, over MOTION.md's 300ms cap for in-place changes).
+const MORPH = { lead: 0.18, trail: 0.26 };
+
+// Owner 2026-11-17 "when it scrolls down it shrinks" (picked "New"): true after 24px of scrolling down
+// past the top 80px, false after 24px back up or near the top. The 24px run, not any reversal, keeps iOS
+// momentum and rubber-band from flickering it. Off under reduced motion (no listener, full size).
+function useScrolledDown(off: boolean) {
+  const [down, setDown] = React.useState(false);
+  React.useEffect(() => {
+    if (off) return setDown(false);
+    const root = document.documentElement;
+    let last = window.scrollY;
+    let run = 0; // signed distance scrolled in the current direction
+    const onScroll = () => {
+      const y = Math.min(Math.max(window.scrollY, 0), root.scrollHeight - window.innerHeight); // ignore rubber-band
+      const d = y - last;
+      last = y;
+      if (y < 80) {
+        run = 0;
+        return setDown(false);
+      }
+      run = Math.sign(d) === Math.sign(run) ? run + d : d;
+      if (run > 24) setDown(true);
+      else if (run < -24) setDown(false);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [off]);
+  return down;
+}
+
+export default function BottomNav({ locale, previewPath }: { locale: string; previewPath?: string }) {
+  const realPath = usePathname();
+  const pathname = previewPath ?? realPath ?? "/";
   const t = useTranslations("navigation");
   const [session, setSession] = React.useState<Session | null>(null);
   React.useEffect(() => {
@@ -123,185 +162,248 @@ export default function BottomNav({ locale }: { locale: string }) {
   const profileActive = /^\/(profile|account|auth)(\/|$)/.test(rest);
 
 
-  // IT SHRINKS, IT DOES NOT LEAVE. Owner 2026-08-10, correcting the version that slid away:
-  // "the bottom bar not being removed and get smaller, i told you go research w mobbin why did u
-  // not do it."
-  //
-  // He was right that I had not. RESEARCHED ON MOBBIN THIS TURN, iOS, and the pattern is
-  // unanimous across every app that came back:
-  //   Cosmos          full width with labels, condensing to a small centred icons-only capsule
-  //   Savee           a narrow icons-only capsule, active item on a filled circular chip
-  //   Substack        floating rounded bar, icons only, active item on a grey chip
-  //   Linear Mobile   same, plus a separate circular search button beside the capsule
-  //   Apple Store     floating labelled pill, plus a separate circular search button
-  //   Orbit           condensed capsule, active item filled
-  // NOT ONE of them removes the bar. They CONDENSE it: it loses its labels and its width, keeps
-  // its glass, and stays reachable the whole time. Hiding it, which is what I built first, is a
-  // web pattern, not the app pattern he was pointing at.
-  //
-  // So `condensed` drops the labels and pulls the bar in to a centred capsule. Direction-driven:
-  // condense on the way DOWN (he is reading, give him the screen), expand on the way UP.
-  //
-  // Three guards, each for a real failure rather than for neatness:
-  //   - a 6px dead zone, so a thumb resting on the glass cannot toggle it
-  //   - always full in the top 80px, where there is nothing to scroll back to
-  //   - always full within 60px of the bottom, so it is whole when he reaches the end
-  const [condensed, setCondensed] = React.useState(false);
-  React.useEffect(() => {
-    let raf = 0;
-    let last = window.scrollY || 0;
-    const read = () => {
-      raf = 0;
-      const y = window.scrollY || 0;
-      const dy = y - last;
-      const atTop = y < 80;
-      const atBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 60;
-      if (atTop || atBottom) setCondensed(false);
-      else if (dy > 6) setCondensed(true);
-      else if (dy < -6) setCondensed(false);
-      last = y;
-    };
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(read);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) window.cancelAnimationFrame(raf);
-    };
-  }, []);
+  // NO LABELS, SO NOTHING TO CONDENSE (owner 2026-10-07: "remove the text ... completely").
+  // The scroll-condense from 2026-08-10/11 only ever dropped the labels and some height; with the
+  // labels gone the bar stays one size, which is also what the Uber bar he picked does.
 
+
+  // THE MORPH (owner 2026-10-07: "make a morphing ... the bottom navigation bar morphing is like
+  // the most important part"). One grey pill lives under the tabs and travels between them instead
+  // of each tab painting its own background. It is driven by a motion value, so:
+  //   - a tap moves it at once (optimistic `pending`), before the route has even loaded;
+  //   - the move is liquid: the pill's LEADING edge springs ahead fast while the TRAILING edge
+  //     follows slower, so the pill stretches across the gap, thins a little while stretched, and
+  //     pulls itself back to round on arrival (the iOS tab bar look);
+  //   - a finger can grab the bar and slide the pill across the tabs 1:1 (LOCKFILE 16.5.1: 10px
+  //     hysteresis, pointer capture, touch-action none on the bar only); release picks the tab the
+  //     momentum points at (16.5.2 projection) and springs there carrying the release velocity
+  //     (16.5.3), then navigates.
+  // Reduced motion: dragging still tracks 1:1, the release just jumps (16.5.8).
+  const router = useRouter();
+  const reduce = useReducedMotion();
+  const scrolledDown = useScrolledDown(!!reduce);
+  const tabs = [
+    ...ITEMS.map((it) => ({ key: it.key, href: `${base}${it.href}`, label: t(it.labelKey), Icon: it.Icon, on: isActive(it.href) })),
+    {
+      key: "profile",
+      href: loggedIn ? `${base}/profile` : `${base}/auth/login`,
+      label: loggedIn ? t("account") : t("login"),
+      Icon: NavUserIcon,
+      on: profileActive,
+    },
+  ];
+  // Most specific match wins: /inspo/saved also starts with /inspo, and must light Saved, not Inspo.
+  const activeIndex = tabs.reduce(
+    (best, tab, i) => (tab.on && (best < 0 || tab.href.length > tabs[best].href.length) ? i : best),
+    -1,
+  );
+  const [pending, setPending] = React.useState<number | null>(null);
+  React.useEffect(() => setPending(null), [pathname]);
+  const [dragIndex, setDragIndex] = React.useState<number | null>(null);
+  const shown = dragIndex ?? pending ?? activeIndex;
+
+  const listRef = React.useRef<HTMLUListElement>(null);
+  const [itemW, setItemW] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const measure = () => setItemW(el.clientWidth / tabs.length);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [tabs.length]);
+
+  // The pill is two edges, not a position: `x` (left edge) and `right`.
+  const x = useMotionValue(0);
+  const right = useMotionValue(0);
+  const width = useTransform(() => Math.max(right.get() - x.get(), 0));
+  // Stretched pill gets a little thinner (up to 14% at double width), round again at rest.
+  const scaleY = useTransform(() => (itemW ? 1 - Math.min(Math.max(width.get() / itemW - 1, 0), 1) * 0.14 : 1));
+  const placed = React.useRef(false);
+  const dragging = React.useRef(false);
+
+  const settleTo = React.useCallback(
+    (index: number, velocity = 0) => {
+      const l = index * itemW;
+      const r = l + itemW;
+      if (reduce) {
+        x.set(l);
+        right.set(r);
+        return;
+      }
+      // Overshoot is earned by a flick only (LOCKFILE 16.5.4); a tap hop lands without bounce.
+      const bounce = Math.abs(velocity) > 250 ? 0.2 : 0;
+      const movingRight = l > x.get();
+      const lead = { type: "spring" as const, duration: MORPH.lead, bounce, velocity };
+      const trail = { type: "spring" as const, duration: MORPH.trail, bounce: 0, velocity };
+      animate(x, l, movingRight ? trail : lead);
+      animate(right, r, movingRight ? lead : trail);
+    },
+    [itemW, reduce, x, right],
+  );
+
+  React.useEffect(() => {
+    if (!itemW || shown < 0 || dragging.current) return;
+    if (!placed.current) {
+      placed.current = true;
+      x.set(shown * itemW);
+      right.set(shown * itemW + itemW);
+      return;
+    }
+    settleTo(shown);
+  }, [shown, itemW, settleTo, x, right]);
+
+  // Gesture state lives in a ref: it changes on every pointermove and must not re-render.
+  const g = React.useRef<{ id: number; startX: number; grab: number; moved: boolean; hist: { x: number; t: number }[] } | null>(null);
+  const suppressClick = React.useRef(false);
+  const maxX = itemW * (tabs.length - 1);
+  // 16.5.5 rubber band past either end.
+  const band = (raw: number) => {
+    const c = 0.55;
+    if (raw < 0) return -((-raw * itemW * c) / (itemW + c * -raw));
+    if (raw > maxX) return maxX + ((raw - maxX) * itemW * c) / (itemW + c * (raw - maxX));
+    return raw;
+  };
+
+  // Screen x to the list's own (unscaled) x: while the bar is shrunk, k = 0.82.
+  const toList = (clientX: number) => {
+    const el = listRef.current;
+    if (!el) return clientX;
+    const r = el.getBoundingClientRect();
+    return (clientX - r.left) / (r.width / el.offsetWidth || 1);
+  };
+  const onPointerDown = (e: React.PointerEvent<HTMLUListElement>) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const local = toList(e.clientX);
+    // Grab offset: on the pill, keep where the finger landed on it; anywhere else, centre the
+    // pill under the finger once the drag commits.
+    const onPill = shown >= 0 && local >= x.get() && local <= x.get() + itemW;
+    g.current = { id: e.pointerId, startX: e.clientX, grab: onPill ? local - x.get() : itemW / 2, moved: false, hist: [] };
+  };
+  const onPointerMove = (e: React.PointerEvent<HTMLUListElement>) => {
+    const st = g.current;
+    if (!st || st.id !== e.pointerId || !itemW) return;
+    if (!st.moved) {
+      if (Math.abs(e.clientX - st.startX) < 10) return;
+      st.moved = true;
+      dragging.current = true;
+      x.stop();
+      right.stop();
+      listRef.current?.setPointerCapture(e.pointerId);
+    }
+    const pos = band(toList(e.clientX) - st.grab);
+    x.set(pos);
+    right.set(pos + itemW);
+    st.hist.push({ x: pos, t: e.timeStamp });
+    if (st.hist.length > 5) st.hist.shift();
+    const near = Math.max(0, Math.min(tabs.length - 1, Math.round(pos / itemW)));
+    setDragIndex(near);
+  };
+  const endDrag = (cancelled: boolean) => {
+    const st = g.current;
+    g.current = null;
+    if (!st || !st.moved) return;
+    dragging.current = false;
+    suppressClick.current = true;
+    window.setTimeout(() => { suppressClick.current = false; }, 0);
+    let v = 0;
+    if (st.hist.length >= 2) {
+      const a = st.hist[0], b = st.hist[st.hist.length - 1];
+      if (b.t > a.t) v = ((b.x - a.x) / (b.t - a.t)) * 1000;
+    }
+    // Projection as LOCKFILE 16.5.2, but with Apple's `.fast` rate (d = 0.99, the paging rate)
+    // instead of the free-scroll 0.998: measured 2026-10-07, 0.998 threw an ordinary one-tab swipe
+    // two and a half tabs. A flick still advances at most one tab past where the finger let go.
+    const d = 0.99;
+    const projected = x.get() + ((v / 1000) * d) / (1 - d);
+    const near = Math.round(x.get() / itemW);
+    const index = cancelled
+      ? Math.max(0, activeIndex)
+      : Math.max(0, Math.min(tabs.length - 1, Math.max(near - 1, Math.min(near + 1, Math.round(projected / itemW)))));
+    setDragIndex(null);
+    setPending(index);
+    settleTo(index, v);
+    if (!cancelled && index !== activeIndex) router.push(tabs[index].href);
+  };
 
   return (
     <nav
       aria-label={t("mobileNavigation")}
-      // aria-hidden while it is off-screen so a screen reader does not offer links that are not
-      // there; it comes straight back on any upward scroll.
-      // NOT aria-hidden any more: the bar never leaves, it only loses its labels, so it stays
-      // available to a screen reader the whole time. Each item keeps its label as aria-label below.
       className={cn(
-        // md:hidden , desktop already carries the full nav inside the header, and adding a second
-        // one there would be the dashboard mistake on a different surface.
-        //
-        // Z-INDEX FIX (2026-09-04): was a raw z-[700], the tooltip lock layer, which put a
-        // persistent nav bar above sheets, modals and toasts, most concretely the favorites
-        // Undo toast (z-toast 600), whose button was unreachable underneath the nav. That
-        // number carried no stacking rationale in the commit that introduced it (git log
-        // -S"z-[700]"), it only recorded 700 as the shipped value. Now `z-nav` (150, tailwind
-        // config zIndex block): above ordinary page content, below sheet-bg (400) so every
-        // locked overlay layer covers the nav as intended.
+        // md:hidden , desktop already carries the full nav inside the header.
+        // z-nav (150): above page content, below sheets, modals and toasts (2026-09-04 fix).
         "md:hidden fixed inset-x-0 bottom-0 z-nav",
-        // N1 (2026-08-11): a full-screen sheet owns the bottom of the phone while it is up.
-        // The search panel sets data-overlay-open on the body, and the nav was crossing its
-        // Suchen button by 12px, measured. This hides rather than unmounts so the bar does not
-        // re-animate its condensed state every time a sheet opens and closes.
+        // A full-screen sheet owns the bottom of the phone while it is up (N1, 2026-08-11).
         "[body[data-overlay-open]_&]:hidden",
-        // LIQUID GLASS, FLOATING. Owner 2026-08-10: "look how insta or any other social media does
-        // it with the bottom nav bar, liquid glass."
-        //
-        // WHAT I ACTUALLY CHECKED, and the honest result. I opened instagram.com at a real 375-wide
-        // mobile viewport and measured their bar: 45px tall, background rgb(12,16,20), a SOLID dark
-        // slab, `backdrop-filter: none`, no shadow, no radius, full bleed, 24px icons and no labels.
-        // Instagram on the WEB is not glass at all. The liquid glass he means is the iOS app, which
-        // cannot be captured from a browser, so there is no measurement of it here and I am not
-        // going to pretend otherwise.
-        //
-        // So the recipe is OURS, not a guess at theirs: `FROST_GLASS` (lib/frost-glass.ts, V3-D420),
-        // the house glass already approved and already shipping on the map chip. Blur is raised
-        // from its 4px to 20px, and that is the only value changed, because this surface is a
-        // 56px-tall band with a whole page moving under it rather than a 24px chip over one photo,
-        // and at 4px the content behind reads as smear instead of as glass.
-        //
-        // Floating rather than edge-to-edge, which is the other half of what he pointed at: inset
-        // 12px each side, 12px off the bottom, fully rounded. That is variant B from
-        // /dev/nav-ideas, the one I recommended there.
-        "mx-3 mb-3 rounded-full overflow-hidden",
-        // The home indicator and the browser's own bottom chrome, added BELOW the floating bar.
-        "mb-[calc(12px+env(safe-area-inset-bottom))]",
-        // The condense. Margin, not transform, because the bar has to actually get NARROWER, and
-        // a transform would only scale it and blur the glass with it.
-        "transition-[margin,border-radius] duration-300 ease-glide",
-        // NOT a tiny capsule. Owner 2026-08-11: "bottom nav bar when it collapses too small,
-        // look how insta n all othr does for liquid glass."
-        //
-        // RESEARCHED ON MOBBIN AGAIN, this time on Instagram specifically, and it corrects my
-        // own last answer. Their bar is FULL WIDTH, edge to edge, five icons spread across the
-        // whole screen, no labels, and it NEVER narrows. Apple Store and Substack float theirs
-        // but still span nearly the full width. The narrow centred capsule I built (26% margins
-        // each side, half the screen) came from Cosmos and Savee, which are the outliers, not
-        // the pattern he named.
-        //
-        // So collapsing now means: lose the labels, lose some height, keep the width. 24px of
-        // margin instead of 12, which reads as a step in without turning it into a pill.
-        condensed ? "mx-6" : "mx-3",
+        // 2026-10-07, owner pick B "Uber" (public/_mockups/bottom-bar-2026-10): solid white, 4px inner
+        // padding, inset 12.5% each side. Owner 2026-11-17 picked "New" on /dev/search-sheet: no edge
+        // (the "weird line" he removed from the search bar) and the search bar's own shadow.
+        "rounded-full bg-white p-1 mx-[12.5%]",
+        // Shrinks to 82% from its bottom centre while scrolling down, all four tabs kept (iOS 26
+        // tabBarMinimizeBehavior .onScrollDown); snap tier, 150ms glide (MOTION.md).
+        "origin-bottom transition-transform duration-150 ease-glide will-change-transform motion-reduce:transition-none",
+        scrolledDown && "scale-[0.82]",
+        // Owner 2026-10-07 on his iPhone: sit it "a little bit near" Safari's bottom bar. 4px plus
+        // the safe area (was 12px plus the safe area).
+        "mb-[calc(4px+env(safe-area-inset-bottom))]",
       )}
-      style={{ ...FROST_GLASS, backdropFilter: "blur(20px) saturate(1.6)", WebkitBackdropFilter: "blur(20px) saturate(1.6)", boxShadow: "0 6px 24px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.5)" }} // mockup-ok: FROST_GLASS with the blur raised for a band-sized surface, owner "liquid glass" 2026-08-10
+      // viewTransitionName: when ANOTHER link cross-fades the page, the bar must not ghost between
+      // its old and new state (globals.css, ::view-transition-*(bottom-nav)).
+      style={{ boxShadow: "0 6px 20px rgba(0,0,0,0.10)", viewTransitionName: "bottom-nav" }} // mockup-ok: HomeSearchPill's shadow, /dev/search-sheet?v=motion
     >
-      <ul className="mx-auto flex max-w-[680px] items-stretch justify-around px-1">
-        {ITEMS.map(({ key, href, labelKey, Icon }) => {
-          const on = isActive(href);
+      <ul
+        ref={listRef}
+        className="relative mx-auto flex max-w-[680px] touch-none select-none items-stretch"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={() => endDrag(false)}
+        onPointerCancel={() => endDrag(true)}
+      >
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 left-0 rounded-full bg-s-bg-sunken"
+          style={{ width, x, scaleY, opacity: shown >= 0 && itemW ? 1 : 0 }}
+        />
+        {tabs.map(({ key, href, label, Icon, on }, i) => {
+          const lit = i === shown;
           return (
-            <li key={key} className="flex-1">
+            <li key={key} className="relative flex-1">
+              {/* PROFILE (last tab) replaced the hamburger, owner 2026-08-10; its label and
+                  destination flip on real auth state, session read exactly as Header.tsx does. */}
               <Link
-                href={`${base}${href}`}
+                href={href}
                 aria-current={on ? "page" : undefined}
+                // Icon only (owner 2026-10-07), so the name moves into the accessible label.
+                aria-label={label}
+                draggable={false}
+                onClick={(e) => {
+                  if (suppressClick.current) {
+                    e.preventDefault();
+                    return;
+                  }
+                  setPending(i);
+                }}
                 className={cn(
-                  // 44px is the touch floor from the design contract, and it is also exactly what
-                  // Airbnb's own items measure.
-                  "flex flex-col items-center justify-center gap-1 transition-[height] duration-300 ease-glide",
-                  condensed ? "h-12" : "h-14",
-                  "transition-colors duration-150 ease-glide",
-                  on ? "text-s-ink" : "text-s-ink-2",
+                  // 48px item, over the 44px touch floor.
+                  "flex h-12 items-center justify-center rounded-full transition-colors duration-200 ease-glide",
+                  lit ? "text-s-ink" : "text-s-ink-2",
+                  "active:[&_svg]:scale-[0.94]", // press: icon tier, 90ms (MOTION.md)
                 )}
               >
-                <Icon size={24} strokeWidth={on ? 2.2 : 1.8} aria-hidden />
-                {/* The label is what goes when it condenses, which is exactly what Savee,
-                    Substack, Cosmos, Linear and Orbit all do on Mobbin: icons only, never gone. */}
-                <span
+                <Icon
+                  size={24}
+                  strokeWidth={lit ? 2 : 1.5}
+                  // The tab that lights up pops its icon in from 0.88 while the capsule slides under it.
                   className={cn(
-                    "font-body text-[12px] leading-none transition-[opacity,max-height] duration-200 ease-glide",
-                    on ? "font-semibold" : "font-normal",
-                    condensed ? "max-h-0 overflow-hidden opacity-0" : "max-h-4 opacity-100",
+                    "transition-transform duration-[90ms] ease-glide motion-reduce:transition-none",
+                    lit && "animate-nav-pop motion-reduce:animate-none",
                   )}
-                >
-                  {t(labelKey)}
-                </span>
+                />
               </Link>
             </li>
           );
         })}
-        <li className="flex-1">
-          {/* PROFILE, replacing the hamburger. Owner 2026-08-10: "there shouldn't be a hamburger
-              menu. There should be a profile." And: "once logged out, then the icon should be
-              logged in or something", so the label and the destination both flip on real auth
-              state rather than always saying Profil to a signed-out visitor.
-
-              Session detection copies Header.tsx:543-550 verbatim (getSession then
-              onAuthStateChange on the browser client), which is the pattern already proven on this
-              surface, rather than a second mechanism. The brief signed-out flash on first paint is
-              the same tradeoff Header already accepts and documents. */}
-          <Link
-            href={loggedIn ? `${base}/profile` : `${base}/auth/login`}
-            aria-current={profileActive ? "page" : undefined}
-            className={cn(
-              "flex flex-col items-center justify-center gap-1 transition-[height] duration-300 ease-glide",
-                  condensed ? "h-12" : "h-14",
-              "transition-colors duration-150 ease-glide",
-              profileActive ? "text-s-ink" : "text-s-ink-2",
-            )}
-          >
-            <User size={24} strokeWidth={profileActive ? 2.2 : 1.8} aria-hidden />
-            <span
-              className={cn(
-                "font-body text-[12px] leading-none transition-[opacity,max-height] duration-200 ease-glide",
-                profileActive ? "font-semibold" : "font-normal",
-                condensed ? "max-h-0 overflow-hidden opacity-0" : "max-h-4 opacity-100",
-              )}
-            >
-              {loggedIn ? t("account") : t("login")}
-            </span>
-          </Link>
-        </li>
       </ul>
     </nav>
   );

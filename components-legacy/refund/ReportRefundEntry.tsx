@@ -82,11 +82,11 @@ const REASON_ORDER: ReasonCode[] = [
 
 /** Report screen's primary commit action — blue per the mockup (#276EF1 → s-accent). */
 const ctaAccent =
-  "flex h-[50px] w-full items-center justify-center gap-2 rounded-[13px] bg-s-accent font-heading text-[15px] font-semibold tracking-[-0.005em] text-white transition-transform duration-100 ease-snap active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-s-bg-sunken disabled:text-s-ink-disabled disabled:active:scale-100";
+  "flex h-[50px] w-full items-center justify-center gap-2 rounded-[13px] bg-s-accent font-heading text-[15px] font-[600] text-white transition-transform duration-100 ease-snap active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-s-bg-sunken disabled:text-s-ink-disabled disabled:active:scale-100";
 const ctaInk =
-  "flex h-[50px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-display text-[14.5px] font-semibold tracking-[-0.005em] text-white transition-transform duration-100 ease-snap active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-s-bg-sunken disabled:text-s-ink-disabled disabled:active:scale-100";
+  "flex h-[50px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-display text-[14px] font-[600] leading-5 text-white transition-transform duration-100 ease-snap active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-s-bg-sunken disabled:text-s-ink-disabled disabled:active:scale-100";
 const ghostBtn =
-  "flex h-[46px] w-full items-center justify-center gap-2 rounded-btn border border-s-border bg-white font-display text-[13.5px] font-semibold text-s-ink transition-colors duration-150 ease-snap hover:bg-s-bg-sunken";
+  "flex h-[46px] w-full items-center justify-center gap-2 rounded-btn border border-s-border bg-white font-display text-[13px] font-[600] leading-[18px] text-s-ink transition-colors duration-150 ease-snap hover:bg-s-bg-sunken";
 
 export default function ReportRefundEntry({
   bookingId,
@@ -242,10 +242,10 @@ export default function ReportRefundEntry({
           <div className="mb-5 flex h-[68px] w-[68px] items-center justify-center rounded-pill bg-s-warning-bg text-s-warning-text">
             <CircleAlert size={30} strokeWidth={2} aria-hidden />
           </div>
-          <h2 className="font-display text-[20px] font-semibold tracking-[-0.018em]">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">
             {t("notFoundTitle")}
           </h2>
-          <p className="mt-2.5 max-w-[280px] text-[13px] leading-[1.55] text-s-ink-2">
+          <p className="mt-2.5 max-w-[280px] text-[14px] font-[400] leading-5 text-s-ink-2">
             {t("notFoundBody")}
           </p>
           {/* A guest whose link expired recovers via resend; a logged-in user just goes back. */}
@@ -265,10 +265,10 @@ export default function ReportRefundEntry({
           <div className="mb-5 flex h-[68px] w-[68px] items-center justify-center rounded-pill bg-s-warning-bg text-s-warning-text">
             <Clock size={30} strokeWidth={2} aria-hidden />
           </div>
-          <h2 className="font-display text-[20px] font-semibold tracking-[-0.018em]">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">
             {t("alreadyOpenTitle")}
           </h2>
-          <p className="mt-2.5 max-w-[280px] text-[13px] leading-[1.55] text-s-ink-2">
+          <p className="mt-2.5 max-w-[280px] text-[14px] font-[400] leading-5 text-s-ink-2">
             {t("alreadyOpenBody")}
           </p>
           <Link href={caseHref} className={cn(ctaInk, "mt-7 max-w-[260px]")}>
@@ -288,14 +288,14 @@ export default function ReportRefundEntry({
           <div className="mb-5 flex h-[74px] w-[74px] items-center justify-center rounded-pill bg-s-success-bg">
             <Check size={34} strokeWidth={2.4} className="text-s-success" aria-hidden />
           </div>
-          <h2 className="font-display text-[21px] font-bold tracking-[-0.02em]">{t("sentTitle")}</h2>
-          <p className="mt-2.5 max-w-[260px] text-[13px] leading-[1.55] text-s-ink-2">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">{t("sentTitle")}</h2>
+          <p className="mt-2.5 max-w-[260px] text-[14px] font-[400] leading-5 text-s-ink-2">
             {wantsRefund
               ? t("sentBodyRefund", { salon: salonLabel })
               : t("sentBodyReport", { salon: salonLabel })}
           </p>
           {(createdCaseRef || booking?.reference_code) && (
-            <div className="mt-[18px] rounded-[10px] bg-s-bg-sunken px-3.5 py-2.5 font-mono-code text-[13px] font-semibold tracking-[0.02em] text-s-ink">
+            <div className="mt-[18px] rounded-[10px] bg-s-bg-sunken px-3.5 py-2.5 font-mono-code text-[13px] font-[600] leading-[18px] text-s-ink">
               {t("sentCaseRef", {
                 case: createdCaseRef ? `CR-${createdCaseRef}` : "-",
                 order: booking?.reference_code || "-",
@@ -349,23 +349,23 @@ export default function ReportRefundEntry({
               className="h-[42px] w-[42px] flex-shrink-0 rounded-xl object-cover"
             />
           ) : (
-            <span className="flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center rounded-xl bg-s-bg-sunken font-heading text-[15px] font-semibold text-s-ink">
+            <span className="flex h-[42px] w-[42px] flex-shrink-0 items-center justify-center rounded-xl bg-s-bg-sunken font-heading text-[15px] font-[600] text-s-ink">
               {salonInitials(salonLabel)}
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <div className="truncate font-heading text-[14.5px] font-semibold tracking-[-0.01em] text-s-ink">
+            <div className="truncate font-heading text-[14px] font-[600] leading-5 text-s-ink">
               {salonLabel}
             </div>
             {summaryMeta && (
-              <div className="mt-[2px] truncate text-[12px] text-s-ink-2">{summaryMeta}</div>
+              <div className="mt-[2px] truncate text-[14px] font-[400] leading-5 text-s-ink-2">{summaryMeta}</div>
             )}
           </div>
           <div className="flex-shrink-0 text-right">
-            <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-s-ink-2">
+            <div className="text-[13px] font-[600] leading-[18px] text-s-ink-2">
               {t("reviewPaid")}
             </div>
-            <div className="mt-[1px] font-heading text-[14px] font-semibold tabular-nums tracking-[-0.01em] text-s-ink">
+            <div className="mt-[1px] font-heading text-[14px] font-[600] leading-5 tabular-nums text-s-ink">
               {fmtMoney(booking?.paid_amount ?? 0, locale)}
             </div>
           </div>
@@ -373,13 +373,13 @@ export default function ReportRefundEntry({
 
         {/* trust-04: the 14-day reporting window, surfaced before the customer decides to
             file rather than only discovered on a rejected submit. mockup-ok: /dev/report-window-note */}
-        <div className="mb-5 flex gap-2 text-[12px] leading-[1.4] text-s-ink-2">
+        <div className="mb-5 flex gap-2 text-[14px] font-[400] leading-5 text-s-ink-2">
           <Info size={15} className="mt-[1px] flex-shrink-0 text-s-ink-2 opacity-70" aria-hidden />
           <span>{t("reportWindowNote")}</span>
         </div>
 
         {/* reason */}
-        <h1 className="mb-[10px] font-heading text-[15px] font-semibold tracking-[-0.01em] text-s-ink">
+        <h1 className="mb-[10px] font-heading text-[14px] font-[600] leading-5 text-s-ink">
           {t("reasonQuestion")}
         </h1>
         <div className="mb-6 flex flex-col gap-2">
@@ -407,7 +407,7 @@ export default function ReportRefundEntry({
                 >
                   {sel && <span className="h-[9px] w-[9px] rounded-pill bg-s-accent" />}
                 </span>
-                <span className="min-w-0 flex-1 text-[14px] font-medium text-s-ink">
+                <span className="min-w-0 flex-1 text-[14px] font-[500] leading-5 text-s-ink">
                   {reasonTitle(r)}
                 </span>
               </button>
@@ -416,10 +416,10 @@ export default function ReportRefundEntry({
         </div>
 
         {/* description */}
-        <h2 className="mb-[3px] font-heading text-[15px] font-semibold tracking-[-0.01em] text-s-ink">
+        <h2 className="mb-[3px] font-heading text-[14px] font-[600] leading-5 text-s-ink">
           {t("descriptionLabel")}
         </h2>
-        <p className="mb-3 text-[12px] leading-[1.5] text-s-ink-2">{t("reasonHint")}</p>
+        <p className="mb-3 text-[14px] font-[400] leading-5 text-s-ink-2">{t("reasonHint")}</p>
         <textarea
           id="report-desc"
           rows={3}
@@ -429,7 +429,7 @@ export default function ReportRefundEntry({
           placeholder={t("descriptionPlaceholder")}
           aria-invalid={touchedDesc && descTooShort}
           className={cn(
-            "min-h-[92px] w-full resize-none rounded-[12px] border bg-white px-[14px] py-3 font-body text-[14px] leading-[1.5] text-s-ink placeholder:text-s-ink-2/60 focus:outline-none",
+            "min-h-[92px] w-full resize-none rounded-[12px] border bg-white px-[14px] py-3 font-body text-[14px] font-[400] leading-5 text-s-ink placeholder:text-s-ink-2/60 focus:outline-none",
             touchedDesc && descTooShort
               ? "border-s-closed"
               : "border-s-border",
@@ -437,29 +437,29 @@ export default function ReportRefundEntry({
         />
         <div className="mb-6 mt-[5px] flex items-center justify-between">
           {touchedDesc && descTooShort ? (
-            <span className="flex items-center gap-1 text-[12px] font-medium text-s-closed">
+            <span className="flex items-center gap-1 text-[14px] font-[500] leading-5 text-s-closed">
               <CircleAlert size={12} aria-hidden />
               {t("descriptionMin")}
             </span>
           ) : (
             <span />
           )}
-          <span className="text-[12px] text-s-ink-2">
+          <span className="text-[14px] font-[400] leading-5 text-s-ink-2">
             {t("charCount", { count: description.length, max: DESC_MAX })}
           </span>
         </div>
 
         {/* refund toggle + amount */}
-        <h2 className="mb-[10px] font-heading text-[15px] font-semibold tracking-[-0.01em] text-s-ink">
+        <h2 className="mb-[10px] font-heading text-[14px] font-[600] leading-5 text-s-ink">
           {t("moneyTitle")}
         </h2>
         <div className="rounded-[14px] border border-s-border p-[14px]">
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
-              <div className="font-heading text-[14px] font-semibold text-s-ink">
+              <div className="font-heading text-[14px] font-[600] leading-5 text-s-ink">
                 {t("moneyTitle")}
               </div>
-              <div className="mt-[1px] text-[12px] leading-[1.4] text-s-ink-2">
+              <div className="mt-[1px] text-[14px] font-[400] leading-5 text-s-ink-2">
                 {wantsRefund ? t("moneyOnDesc") : t("moneyOffDesc")}
               </div>
             </div>
@@ -487,7 +487,7 @@ export default function ReportRefundEntry({
           {wantsRefund && (
             <>
               <div className="mt-[14px] flex items-center gap-[10px] border-t border-s-border pt-[14px]">
-                <label htmlFor="refund-amt" className="text-[13px] text-s-ink-2">
+                <label htmlFor="refund-amt" className="text-[14px] font-[400] leading-5 text-s-ink-2">
                   {t("rowRequested")}
                 </label>
                 <div
@@ -497,7 +497,7 @@ export default function ReportRefundEntry({
                     partialInvalid ? "border-s-closed" : "border-s-border",
                   )}
                 >
-                  <span className="text-[13px] text-s-ink-2">CHF</span>
+                  <span className="text-[14px] font-[400] leading-5 text-s-ink-2">CHF</span>
                   {/* mockup-ok: !important prevents a look change, not a new one. The wrapper
                       row above owns the visible chrome (its own border+bg, incl. the
                       partialInvalid error color); this input must stay invisible AND compact
@@ -511,17 +511,17 @@ export default function ReportRefundEntry({
                     placeholder={(remaining / 100).toFixed(2)}
                     aria-label={t("rowRequested")}
                     aria-invalid={partialInvalid}
-                    className="w-[64px] !border-0 !bg-transparent !min-h-0 !px-0 text-right font-heading !text-[15px] font-semibold tabular-nums text-s-accent outline-none placeholder:text-s-accent/45"
+                    className="w-[64px] !border-0 !bg-transparent !min-h-0 !px-0 text-right font-heading !text-[14px] font-[600] leading-5 tabular-nums text-s-accent outline-none placeholder:text-s-accent/45"
                   />
                 </div>
               </div>
               {partialInvalid ? (
-                <p className="mt-2 flex items-center gap-1 text-[12px] font-medium text-s-closed">
+                <p className="mt-2 flex items-center gap-1 text-[14px] font-[500] leading-5 text-s-closed">
                   <CircleAlert size={12} aria-hidden />
                   {t("moneyAmountError", { amount: fmtMoney(remaining, locale) })}
                 </p>
               ) : (
-                <p className="mt-[10px] text-[12px] leading-[1.4] text-s-ink-2">
+                <p className="mt-[10px] text-[14px] font-[400] leading-5 text-s-ink-2">
                   {t.rich("moneyPaidCap", {
                     amount: fmtMoney(booking?.paid_amount ?? 0, locale),
                     b: (chunks: React.ReactNode) => (
@@ -537,7 +537,7 @@ export default function ReportRefundEntry({
         {submitError && (
           <p
             role="alert"
-            className="mt-3.5 flex items-center gap-1.5 rounded-[10px] bg-s-closed/[0.06] px-3 py-2.5 text-[12px] font-medium text-s-closed"
+            className="mt-3.5 flex items-center gap-1.5 rounded-[10px] bg-s-closed/[0.06] px-3 py-2.5 text-[13px] font-[600] leading-[18px] text-s-closed"
           >
             <CircleAlert size={14} strokeWidth={1.6} aria-hidden />
             {submitError}
@@ -547,7 +547,7 @@ export default function ReportRefundEntry({
 
       {/* sticky CTA bar */}
       <div className="flex-shrink-0 border-t border-s-border bg-white px-1 pb-1 pt-3">
-        <div className="mb-3 flex gap-2 text-[12px] leading-[1.4] text-s-ink-2">
+        <div className="mb-3 flex gap-2 text-[14px] font-[400] leading-5 text-s-ink-2">
           <Info size={15} strokeWidth={1.9} className="mt-[1px] flex-shrink-0 text-s-ink-2 opacity-70" aria-hidden />
           <span>{t("reviewTimelineNote")}</span>
         </div>
@@ -593,7 +593,7 @@ function Shell({
           <BackButton variant="flat" label={t("back")} onClick={onBack} />
         )}
         {title && (
-          <span className="font-heading text-[16px] font-semibold tracking-[-0.01em]">{title}</span>
+          <span className="font-heading text-[16px] font-[500] leading-[22px]">{title}</span>
         )}
         <span className="ml-auto" />
         {(onClose || closeIcon) && (
@@ -637,10 +637,10 @@ function SuccessStep({
         {tone === "done" && <Check size={10} strokeWidth={3} className="text-white" />}
       </span>
       <span>
-        <span className="block font-display text-[12.5px] font-semibold tracking-[-0.005em]">
+        <span className="block font-display text-[13px] font-[600] leading-[18px]">
           {title}
         </span>
-        <span className="mt-[1px] block text-[12px] text-s-ink-2">{meta}</span>
+        <span className="mt-[1px] block text-[14px] font-[400] leading-5 text-s-ink-2">{meta}</span>
       </span>
     </div>
   );

@@ -19,6 +19,7 @@ async function withCardData<T extends { id: string }>(salons: T[]) {
       ...s,
       priceFromCHF: d?.priceFromCHF ?? null,
       priceFromServiceNames: d?.priceFromServiceNames ?? null,
+      priceVaries: d?.priceVaries ?? false,
       postalCode: d?.postalCode ?? null,
       city: d?.city ?? null,
     };

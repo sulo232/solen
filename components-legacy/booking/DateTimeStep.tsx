@@ -1,17 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useTranslations, useLocale } from 'next-intl';
-import { useRouter, usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { motion } from 'motion/react';
 import { Clock, ChevronDown, Users } from 'lucide-react';
 import { useBooking } from '@/lib/booking-context';
-import { parseDate, today, getLocalTimeZone, type CalendarDate } from '@internationalized/date';
+import { parseDate, today, type CalendarDate } from '@internationalized/date';
+import { zurichHhmm, zurichYmd } from '@/lib/time/zurich';
 import { DateTimePicker, useEnterMotion } from '@/app/[locale]/_components/primitives';
 import Spinner from '@/components-legacy/ui/Spinner';
 import type { StaffMember } from '@/lib/types';
-import WaitlistModal from './WaitlistModal';
 
 interface DateTimeStepProps {
   salonId: string;
@@ -25,7 +24,39 @@ interface DateTimeStepProps {
 
 interface TimeSlot {
   time: string;
+  startsAt: string;
   isAvailable: boolean;
+}
+
+type Availability = { key: string; slots: { time: string; startsAt: string; available: boolean }[]; unavailableDates: Set<string> };
+
+export function isAvailableSelection(availability: Availability | null, key: string, date: string | null, time: string | null, startsAt: string | null | undefined, now = Date.now()): boolean {
+  if (!availability || availability.key !== key || !date || !time || !startsAt || availability.unavailableDates.has(date)) return false;
+  if (!/^\d{2}:\d{2}$/.test(time) || !availability.slots.some((slot) => slot.time === time && slot.startsAt === startsAt && slot.available)) return false;
+  const instant = new Date(startsAt);
+  return Number.isFinite(instant.getTime()) && zurichYmd(instant) === date && zurichHhmm(instant) === time && instant.getTime() > now;
+}
+
+export async function readAvailability(key: string, base: { salon_id: string; staff_id: string; service_ids: string; option_ids?: string; bundle_id?: string }, date: string, duration: number, signal: AbortSignal): Promise<Availability | null> {
+  const params = new URLSearchParams({ ...base, date, duration_minutes: String(duration) });
+  const [slotsResponse, datesResponse] = await Promise.all([
+    fetch(`/api/availability/time-slots?${params}`, { signal }),
+    fetch(`/api/availability/unavailable-dates?${new URLSearchParams(base)}`, { signal }),
+  ]);
+  if (!slotsResponse.ok || !datesResponse.ok) throw new Error('Failed to fetch availability');
+  const [slotData, dateData] = await Promise.all([slotsResponse.json(), datesResponse.json()]);
+  if (!Array.isArray(slotData.slots) || !Array.isArray(dateData.unavailableDates) || !slotData.slots.every((s: TimeSlot) => typeof s.time === 'string' && typeof s.startsAt === 'string' && Number.isFinite(Date.parse(s.startsAt)))) throw new Error('Invalid availability response');
+  if (signal.aborted) return null;
+  return { key, slots: slotData.slots.map((s: TimeSlot) => ({ time: s.time, startsAt: new Date(s.startsAt).toISOString(), available: s.isAvailable === true })), unavailableDates: new Set(dateData.unavailableDates) };
+}
+
+export function pickerSlots(slots: Availability['slots']) {
+  const counts = new Map<string, number>();
+  for (const slot of slots) counts.set(slot.time, (counts.get(slot.time) ?? 0) + 1);
+  const offset = new Intl.DateTimeFormat('en', { timeZone: 'Europe/Zurich', timeZoneName: 'shortOffset' });
+  return slots.map((slot) => ({ ...slot, id: slot.startsAt, label: (counts.get(slot.time) ?? 0) > 1
+    ? `${slot.time} ${offset.formatToParts(new Date(slot.startsAt)).find((part) => part.type === 'timeZoneName')?.value ?? ''}`
+    : slot.time }));
 }
 
 // Local-parts yyyy-mm-dd (timezone-safe — avoids UTC date shift).
@@ -34,98 +65,91 @@ const ymd = (d: Date) =>
     d.getDate()
   ).padStart(2, '0')}`;
 
-export default function DateTimeStep({ salonId, staffList, isLoggedIn, salonName, nextStep = 'confirm' }: DateTimeStepProps) {
+export default function DateTimeStep({ salonId, staffList, nextStep = 'confirm' }: DateTimeStepProps) {
   const tDate = useTranslations('booking.dateSelection');
   const tTime = useTranslations('booking.timeSelection');
-  const tWait = useTranslations('booking.waitlist');
   const tStaff = useTranslations('staffPicker') as any;
-  const locale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname() ?? '/';
-  const [showWaitlist, setShowWaitlist] = useState(false);
+  const tToasts = useTranslations('toasts');
   const { formData, updateFormData, goToStep } = useBooking();
 
-  const handleWaitlist = () => {
-    if (!isLoggedIn) {
-      router.push(`/${locale}/auth/login?redirect=${encodeURIComponent(pathname)}`);
-      return;
-    }
-    // Dead-click fix (owner 2026-06-12): the modal needs a date; without one the
-    // button silently did nothing. Ask for the day first.
-    if (!formData.selectedDate) {
-      setError(tDate('selectDate'));
-      return;
-    }
-    setError(null);
-    setShowWaitlist(true);
-  };
-
-  const [unavailableDates, setUnavailableDates] = useState<Set<string>>(new Set());
-  const [slots, setSlots] = useState<{ time: string; available: boolean }[]>([]);
-  const [isLoadingSlots, setIsLoadingSlots] = useState(false);
+  const [availability, setAvailability] = useState<Availability | null>(null);
+  const [calendarDates, setCalendarDates] = useState<{ key: string; dates: Set<string> } | null>(null);
+  const [loadingKey, setLoadingKey] = useState<string | null>(null);
   const [slotsError, setSlotsError] = useState<string | null>(null);
+  const [retry, setRetry] = useState(0);
+  const [now, setNow] = useState(Date.now);
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch unavailable dates
+  const date = formData.selectedDate ? ymd(formData.selectedDate) : null;
+  const serviceIds = formData.services.map((s) => s.id).join(',');
+  const optionIds = formData.services.flatMap((s) => s.optionId ? [s.optionId] : []).join(',');
+  const bundleId = formData.bundleId;
+  const calendarKey = JSON.stringify([salonId, formData.selectedStaffId, serviceIds, optionIds, bundleId]);
+  const key = JSON.stringify([salonId, formData.selectedStaffId, serviceIds, optionIds, bundleId, formData.totalDuration, date]);
+  const currentAvailability = availability?.key === key ? availability : null;
+  const validSelection = isAvailableSelection(currentAvailability, key, date, formData.selectedTime, formData.selectedStartAt, now);
+
   useEffect(() => {
-    const fetchUnavailability = async () => {
-      try {
-        const params = new URLSearchParams({
-          salon_id: salonId,
-          staff_id:
-            formData.selectedStaffId === 'any' ? '' : formData.selectedStaffId,
-          service_ids: formData.services.map((s) => s.id).join(','),
-        });
-        const res = await fetch(`/api/availability/unavailable-dates?${params}`);
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Populate the calendar before a date is selected, as well as verifying the
+  // selected day together with its slots below.
+  useEffect(() => {
+    if (date || !serviceIds) return;
+    const controller = new AbortController();
+    const params = new URLSearchParams({ salon_id: salonId, staff_id: formData.selectedStaffId === 'any' ? '' : formData.selectedStaffId, service_ids: serviceIds, ...(optionIds ? { option_ids: optionIds } : {}), ...(bundleId ? { bundle_id: bundleId } : {}) });
+    fetch(`/api/availability/unavailable-dates?${params}`, { signal: controller.signal })
+      .then(async (res) => {
         if (!res.ok) throw new Error('Failed to fetch unavailable dates');
         const data = await res.json();
-        setUnavailableDates(new Set(data.unavailableDates || []));
-      } catch (err) {
-        console.error('[DateTimeStep] Failed to fetch unavailable dates:', err);
-      }
-    };
-    fetchUnavailability();
-  }, [salonId, formData.selectedStaffId, formData.services]);
+        if (!Array.isArray(data.unavailableDates)) throw new Error('Invalid unavailable dates');
+        if (!controller.signal.aborted) setCalendarDates({ key: calendarKey, dates: new Set(data.unavailableDates) });
+      })
+      .catch((err) => {
+        if (!controller.signal.aborted) console.error('[DateTimeStep] Failed to fetch unavailable dates:', err);
+      });
+    return () => controller.abort();
+  }, [calendarKey, date, formData.selectedStaffId, salonId, serviceIds, optionIds, bundleId]);
 
-  // Fetch time slots when date changes
   useEffect(() => {
-    if (!formData.selectedDate) return;
+    if (!date || !serviceIds || formData.totalDuration <= 0) return;
+    const controller = new AbortController();
     const fetchTimeSlots = async () => {
-      setIsLoadingSlots(true);
+      setLoadingKey(key);
       setSlotsError(null);
+      setAvailability(null);
       try {
-        const params = new URLSearchParams({
+        const base = {
           salon_id: salonId,
-          date: ymd(formData.selectedDate!),
-          staff_id:
-            formData.selectedStaffId === 'any' ? '' : formData.selectedStaffId,
-          service_ids: formData.services.map((s) => s.id).join(','),
-          duration_minutes: formData.totalDuration.toString(),
-        });
-        const res = await fetch(`/api/availability/time-slots?${params}`);
-        if (!res.ok) throw new Error('Failed to fetch time slots');
-        const data = await res.json();
-        setSlots(
-          (data.slots ?? []).map((s: TimeSlot) => ({ time: s.time, available: s.isAvailable })),
-        );
+          staff_id: formData.selectedStaffId === 'any' ? '' : formData.selectedStaffId,
+          service_ids: serviceIds,
+          ...(optionIds ? { option_ids: optionIds } : {}),
+          ...(bundleId ? { bundle_id: bundleId } : {}),
+        };
+        const result = await readAvailability(key, base, date, formData.totalDuration, controller.signal);
+        if (result && !controller.signal.aborted) setAvailability(result);
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error('[DateTimeStep] Failed to fetch time slots:', err);
         setSlotsError(tTime('errorFetchingSlots'));
-        setSlots([]);
+        setAvailability(null);
       } finally {
-        setIsLoadingSlots(false);
+        if (!controller.signal.aborted) setLoadingKey(null);
       }
     };
     fetchTimeSlots();
-  }, [salonId, formData.selectedDate, formData.selectedStaffId, formData.services, tTime]);
+    return () => controller.abort();
+  }, [salonId, formData.selectedStaffId, formData.totalDuration, serviceIds, optionIds, bundleId, date, key, retry, tTime]);
 
   const handleContinue = () => {
     if (!formData.selectedDate) {
       setError(tDate('selectDate'));
       return;
     }
-    if (!formData.selectedTime) {
+    if (!isAvailableSelection(currentAvailability, key, date, formData.selectedTime, formData.selectedStartAt)) {
       setError(tTime('selectTime'));
       return;
     }
@@ -137,9 +161,11 @@ export default function DateTimeStep({ salonId, staffList, isLoggedIn, salonName
   // Booking selection (JS Date) <-> primitive value (CalendarDate).
   const handlePickerChange = ({ date, time }: { date: CalendarDate | null; time: string | null }) => {
     setError(null);
+    const selected = currentAvailability?.slots.find((slot) => slot.startsAt === time && slot.available);
     updateFormData({
-      selectedDate: date ? new Date(date.toString()) : null,
-      selectedTime: time,
+      selectedDate: date ? new Date(date.year, date.month - 1, date.day) : null,
+      selectedTime: selected?.time ?? null,
+      selectedStartAt: selected?.startsAt ?? null,
     });
   };
 
@@ -178,14 +204,14 @@ export default function DateTimeStep({ salonId, staffList, isLoggedIn, salonName
               <Users size={14} strokeWidth={1.6} className="text-s-ink-2" />
             )}
           </span>
-          <span className="text-[14px] font-medium text-s-ink">
+          <span className="text-[14px] font-[500] leading-5 text-s-ink">
             {selectedStaff ? selectedStaff.name : tStaff('any')}
           </span>
           <ChevronDown size={16} strokeWidth={1.9} className="text-s-ink-2" />
         </button>
       </div>
 
-      {/* Date + time, shared DateTimePicker primitive (strip layout, blue selection).
+      {/* Date + time, shared DateTimePicker primitive (strip layout, ink selection).
           Replaces the bespoke day-strip + slot grid + month-popup that used to live
           here; the primitive now owns the strip, the grouped slots, the loading/empty
           states, and the "more dates" month sheet. Booking keeps the orchestration
@@ -194,15 +220,15 @@ export default function DateTimeStep({ salonId, staffList, isLoggedIn, salonName
         <DateTimePicker
           value={{
             date: formData.selectedDate ? parseDate(ymd(new Date(formData.selectedDate))) : null,
-            time: formData.selectedTime ?? null,
+            time: formData.selectedStartAt ?? null,
           }}
           onChange={handlePickerChange}
           dateLayout="strip"
-          selectedTone="accent"
-          slots={slots}
-          isLoadingSlots={isLoadingSlots}
-          minDate={today(getLocalTimeZone())}
-          isDateDisabled={(d) => unavailableDates.has(d.toString())}
+          selectedTone="ink"
+          slots={pickerSlots(currentAvailability?.slots ?? [])}
+          isLoadingSlots={loadingKey === key}
+          minDate={today('Europe/Zurich')}
+          isDateDisabled={(d) => (currentAvailability?.unavailableDates ?? (calendarDates?.key === calendarKey ? calendarDates.dates : undefined))?.has(d.toString()) ?? false}
           dateLabel={tDate('pickDate')}
           timeLabel={tTime('title')}
           labels={{
@@ -210,15 +236,18 @@ export default function DateTimeStep({ salonId, staffList, isLoggedIn, salonName
             afternoon: tTime('afternoon'),
             evening: tTime('evening'),
             availableTimes: tTime('title'),
+            pickDay: tTime('selectDateFirst'),
+            pickDayHint: tTime('timesAppearHere'),
+            noSlots: tTime('noSlotsAvailable'),
             moreDates: tDate('pickDate'),
           }}
           emptySlotContent={
             slotsError ? (
-              <p className="py-4 text-center text-sm text-s-ink-2">{slotsError}</p>
+              <div className="py-4 text-center text-[14px] font-[400] leading-5 text-s-ink-2"><p>{slotsError}</p><button type="button" onClick={() => setRetry((n) => n + 1)}>{tToasts('retry')}</button></div>
             ) : (
               <div className="py-8 text-center">
                 <Clock size={36} className="mx-auto mb-2 text-s-ink-2" /> {/* mockup-ok: owner-specified fix, icon was near-invisible at /20 opacity */}
-                <p className="text-sm text-s-ink-2">{tTime('noSlotsAvailable')}</p>
+                <p className="text-[14px] font-[400] leading-5 text-s-ink-2">{tTime('noSlotsAvailable')}</p>
               </div>
             )
           }
@@ -226,40 +255,11 @@ export default function DateTimeStep({ salonId, staffList, isLoggedIn, salonName
       </div>
       </motion.div>
 
-      {/* Waitlist (restructured, owner 2026-06-12): the FULL card appears only when
-          the selected day genuinely has nothing free (it IS the answer then); on a
-          normal day it shrinks to one quiet ink line. One primary per screen,
-          the old always-on ink card competed with Weiter. */}
-      {formData.selectedDate && !isLoadingSlots && slots.filter((sl) => sl.available).length === 0 && !slotsError ? (
-        <div className="mt-5 rounded-2xl border border-s-border bg-[--raised] p-4">
-          <div className="flex items-center gap-2 font-heading text-[15px] font-bold text-s-ink">
-            {tWait('dontMissTitle')}
-          </div>
-          <p className="mt-1.5 mb-3.5 text-[13px] leading-snug text-s-ink-2">
-            {tWait('triggerBody')}
-          </p>
-          <button
-            type="button"
-            onClick={handleWaitlist}
-            className="w-full rounded-btn bg-s-ink py-3 font-heading text-sm font-semibold text-white transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.98]"
-          >
-            {tWait('joinButton')}
-          </button>
-        </div>
-      ) : (
-        <p className="mt-5 text-center">
-          <button
-            type="button"
-            onClick={handleWaitlist}
-            className="font-body text-[13.5px] font-semibold text-s-ink-2 transition-colors hover:text-s-ink"
-          >
-            {tWait('quietLink')}
-          </button>
-        </p>
-      )}
+      {/* Waitlist removed 2026-10-07 (owner: "remove this join the waitlist ... adds a friction that
+          makes no sense"). WaitlistModal and the waitlist API stay in the codebase. */}
 
       {error && (
-        <p className="mt-4 text-center text-sm text-s-error">{error}</p>
+        <p className="mt-4 text-center text-[14px] font-[400] leading-5 text-s-error">{error}</p>
       )}
 
       {/* Bottom CTA */}
@@ -267,8 +267,8 @@ export default function DateTimeStep({ salonId, staffList, isLoggedIn, salonName
         <div className="max-w-2xl mx-auto px-4 py-3">
           <button
             onClick={handleContinue}
-            disabled={!formData.selectedDate || !formData.selectedTime || isChecking}
-            className="flex w-full items-center justify-center gap-2 rounded-btn bg-s-ink py-3.5 font-heading text-sm font-semibold text-white transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
+            disabled={!validSelection || isChecking}
+            className="flex w-full items-center justify-center gap-2 rounded-btn bg-s-ink py-3.5 font-heading text-[15px] font-[600] text-white transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isChecking && <Spinner size="sm" invert />}
             {tDate('continue')}
@@ -276,17 +276,6 @@ export default function DateTimeStep({ salonId, staffList, isLoggedIn, salonName
         </div>
       </div>
 
-      {/* Waitlist modal */}
-      {showWaitlist && formData.selectedDate && (
-        <WaitlistModal
-          salonId={salonId}
-          salonName={salonName}
-          service={formData.services[0] ?? null}
-          preferredDate={formData.selectedDate}
-          staff={selectedStaff}
-          onClose={() => setShowWaitlist(false)}
-        />
-      )}
     </div>
   );
 }

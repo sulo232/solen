@@ -14,6 +14,7 @@ export type BookingStep = 'services-staff' | 'datetime' | 'hair' | 'pay-confirm'
 
 export interface SelectedService {
   id: string;
+  optionId?: string;
   name_de: string;
   name_en: string;
   name_fr?: string | null;
@@ -35,6 +36,7 @@ export interface BookingFormData {
   selectedStaffId: string | 'any'; // 'any' = next available
   selectedDate: Date | null;
   selectedTime: string | null; // '09:00', '09:30', etc.
+  selectedStartAt?: string | null; // exact instant from the selected availability result
   totalDuration: number;
   totalPrice: number;
   addonIds: string[];

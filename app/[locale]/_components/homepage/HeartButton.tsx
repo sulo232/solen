@@ -222,6 +222,7 @@ export function HeartButton({
           // V2-D60-cards / V3-D72 / V3-D420: frosted-glass circle wrapper around
           // heart. Recipe now sourced from the shared FROST_GLASS util (was
           // re-derived inline) — 80% white + 4px backdrop blur + 1px white border.
+          // Owner 2026-10-22, after trying Fresha's dark circle: "bring back the old heart ... frost".
           style={bare ? { height: size, width: size } : { ...FROST_GLASS, height: size, width: size }}
           className={cn(
             "relative grid place-items-center rounded-full",

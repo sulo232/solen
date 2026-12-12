@@ -49,6 +49,8 @@ export interface SalonResultCardProps {
    *  lawful only when the copy names the concrete offer it buys (SECO Wegleitung 2025 p.17).
    *  Absent -> the bare price renders with no "from" word, which claims less, not more. */
   priceFromService?: string | null;
+  /** Owner 2026-10-07: no "from" on cards unless the named service's price varies (Art. 13 PBV). */
+  priceVaries?: boolean;
   /** V3-D372: review count shown as "(124)" beside the rating - Fresha's category
    *  list shows "N reviews"; Solen keeps it grey/recessive (A13: name stays the one
    *  ink anchor). Hidden when 0/absent. */
@@ -202,13 +204,12 @@ function formatSlotTime(iso: string, locale: string): string {
 // "feed" variant only (approved /dev/results-full mockup copy): "View N matching
 // services" under the max-3 service-price rows, blue small-clickable-bit link.
 const VIEW_N_SERVICES_LABEL: Record<string, (n: number) => string> = {
-  de: (n) => `${n} weitere passende Services ansehen`,
-  en: (n) => `View ${n} matching services`,
-  fr: (n) => `Voir ${n} services correspondants`,
-  it: (n) => `Vedi ${n} servizi corrispondenti`,
+  de: (n) => (n === 1 ? "1 weiteren passenden Service ansehen" : `${n} weitere passende Services ansehen`),
+  en: (n) => (n === 1 ? "View 1 matching service" : `View ${n} matching services`),
+  fr: (n) => (n === 1 ? "Voir 1 service correspondant" : `Voir ${n} services correspondants`),
+  it: (n) => (n === 1 ? "Vedi 1 servizio corrispondente" : `Vedi ${n} servizi corrispondenti`),
 };
 
-// "feed" variant only: "category, N reviews" meta line (per the approved mockup).
 // Exported (V3-D453) so MapSalonDetail.tsx reuses the same "N reviews" copy.
 export const REVIEWS_LABEL: Record<string, string> = {
   de: "Bewertungen",
@@ -239,7 +240,8 @@ function SalonResultCardInner(props: SalonResultCardProps) {
 
   // GAP #5: carry the searched date onto the PDP link (dropped silently if malformed).
   const href = withDateParam(`/${locale}/salon/${slug}`, date);
-  const fromLabel = FROM_LABEL[locale] ?? "ab";
+  // Owner 2026-10-07: "remove all from". The label is the named service; its number is that service's base price.
+  const priceLabel = priceFromService ?? undefined;
   const photoOfLabel = PHOTO_OF_LABEL[locale] ?? PHOTO_OF_LABEL.de;
   const wl = WALKIN_LABEL[locale] ?? WALKIN_LABEL.de;
   const catLabel = category ? CATEGORY_LABEL[category] ?? category : null;
@@ -280,8 +282,8 @@ function SalonResultCardInner(props: SalonResultCardProps) {
     <span
       className={
         variant === "list"
-          ? "absolute inset-0 grid place-items-center font-display font-bold leading-none text-[40px] tracking-[-0.03em] text-s-ink-2"
-          : "absolute inset-0 grid place-items-center font-display font-bold leading-none text-[64px] tracking-[-0.03em] text-s-ink-2 md:text-[80px]"
+          ? "absolute inset-0 grid place-items-center font-display font-[700] leading-9 text-[30px] tracking-[-0.03em] text-s-ink-2"
+          : "absolute inset-0 grid place-items-center font-display font-[700] leading-9 text-[30px] tracking-[-0.03em] text-s-ink-2"
       }
       aria-hidden
     >
@@ -312,7 +314,7 @@ function SalonResultCardInner(props: SalonResultCardProps) {
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <CardName as="h3" className="truncate text-[15px] leading-[1.25] tracking-[-0.01em]">
+          <CardName as="h3" className="truncate text-[14px] leading-5 tracking-[-0.01em]">
             {matchQuery
               ? splitHighlight(name, matchQuery).map((seg, i) =>
                   seg.match ? (
@@ -323,7 +325,7 @@ function SalonResultCardInner(props: SalonResultCardProps) {
                 )
               : name}
           </CardName>
-          <CardMeta as="div" className="mt-0.5 flex items-center gap-2 text-[12px] leading-[1.35]">
+          <CardMeta as="div" className="mt-0.5 flex items-center gap-2 text-[14px] leading-5">
             {rating != null && <RatingStars value={rating} count={reviewCount ?? undefined} size="sm" />}
             {line && (
               <span className="inline-flex min-w-0 items-center gap-0.5">
@@ -332,8 +334,8 @@ function SalonResultCardInner(props: SalonResultCardProps) {
             )}
           </CardMeta>
           {priceFromCHF != null && (
-            <CardMeta as="div" className="mt-1 text-[13px] leading-[1.35]">
-              <PriceFrom amount={priceFromCHF} label={priceFromService ? `${priceFromService} ${fromLabel}` : undefined} emphasis />
+            <CardMeta as="div" className="mt-1 text-[14px] leading-5">
+              <PriceFrom amount={priceFromCHF} label={priceLabel} emphasis />
             </CardMeta>
           )}
         </div>
@@ -357,33 +359,33 @@ function SalonResultCardInner(props: SalonResultCardProps) {
           {/* mockup-ok: photo radius converged to rounded-card (16px), punch-list fix,
               CONSISTENCY_AUDIT.md:35 "Kill 18+22" (owner-approved geometry law, not new design,
               TASTE_LOG.md:187 2026-07-15). Was rounded-[22px], now matches card/grid/feed variants. */}
-          <div className="relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-card bg-s-bg-sunken shadow-elevation-2 transition-[box-shadow] duration-200 ease-glide group-hover:shadow-elevation-3">
+          <div className="relative h-[104px] w-[104px] shrink-0 overflow-hidden rounded-card bg-s-bg-sunken">
             {photoInner}
           </div>
           <div className="flex min-w-0 flex-1 flex-col justify-center">
             <div className="flex items-center gap-2">
-              <CardName as="h3" className="min-w-0 truncate text-[15px] leading-[1.25] tracking-[-0.01em]">
+              <CardName as="h3" className="min-w-0 truncate text-[14px] leading-5 tracking-[-0.01em]">
                 {name}
               </CardName>
               {rating != null && (
-                <CardMeta className="shrink-0 text-[13px] tabular-nums">
+                <CardMeta className="shrink-0 text-[14px] leading-5 tabular-nums">
                   <RatingStars value={rating} count={reviewCount ?? undefined} size="sm" />
                 </CardMeta>
               )}
             </div>
             {metaBits && (
-              <CardMeta as="div" className="mt-1 truncate text-[12.5px] leading-[1.35]">
+              <CardMeta as="div" className="mt-1 truncate text-[14px] leading-5">
                 {metaBits}
               </CardMeta>
             )}
             {priceFromCHF != null && (
-              <CardMeta as="div" className="mt-0.5 text-[12.5px] leading-[1.35]">
-                <PriceFrom amount={priceFromCHF} label={priceFromService ? `${priceFromService} ${fromLabel}` : undefined} emphasis />
+              <CardMeta as="div" className="mt-0.5 text-[14px] leading-5">
+                <PriceFrom amount={priceFromCHF} label={priceLabel} emphasis />
               </CardMeta>
             )}
             {nextSlot && (
               // V3-D443: green availability pill REMOVED per owner ("don't like the green pill"). Plain ink text.
-              <div className="mt-1 inline-flex items-center gap-1.5 font-body text-[12px] font-medium text-s-ink">
+              <div className="mt-1 inline-flex items-center gap-1.5 font-body text-[14px] leading-5 font-medium text-s-ink">
                 <Calendar size={12} strokeWidth={2} aria-hidden className="text-s-ink-2" />
                 <span>{nextSlot}</span>
               </div>
@@ -425,17 +427,17 @@ function SalonResultCardInner(props: SalonResultCardProps) {
           {/* mockup-ok: CARD_REDESIGN_2026-07-13 (C1, approved card-redesign.html #c11): aspect-[3/2] -> aspect-[5/4] */}
           {/* Photo radius converged to rounded-card (16px) - punch-list fix, CONSISTENCY_AUDIT.md:35
               "Kill 18+22": was rounded-[22px], now the same token as the list/grid/feed variants. */}
-          <div className="relative aspect-[5/4] w-full overflow-hidden rounded-card bg-s-bg-sunken shadow-elevation-2 transition-[transform,box-shadow] duration-200 ease-glide group-hover:-translate-y-[3px] group-hover:shadow-elevation-3">
+          <div className="relative aspect-[5/4] w-full overflow-hidden rounded-card bg-s-bg-sunken transition-transform duration-200 ease-glide group-hover:-translate-y-[3px]">
             {photoInner}
           </div>
           {/* V3-D356 polish (per Gemini): looser rhythm below the photo + a bigger
               name anchor so the hierarchy reads (was cramped/uniform). */}
           <div className="mt-3 flex items-baseline justify-between gap-2">
-            <CardName as="h3" className="min-w-0 truncate text-[18px] leading-[1.15] tracking-[-0.015em]">
+            <CardName as="h3" className="min-w-0 truncate text-[14px] leading-5 tracking-[-0.01em]">
               {name}
             </CardName>
             {rating != null && (
-              <CardMeta className="shrink-0 text-[13px] tabular-nums">
+              <CardMeta className="shrink-0 text-[14px] leading-5 tabular-nums">
                 <RatingStars value={rating} count={reviewCount ?? undefined} size="sm" />
               </CardMeta>
             )}
@@ -445,17 +447,17 @@ function SalonResultCardInner(props: SalonResultCardProps) {
               address left, price right. */}
           {walkInWaitMin != null ? (
             <div className="mt-1.5 flex items-baseline justify-between gap-2">
-              <CardMeta as="div" className="min-w-0 truncate text-[13px] leading-[1.4]">
+              <CardMeta as="div" className="min-w-0 truncate text-[14px] leading-5">
                 {metaBits}
                 {priceFromCHF != null && (
                   <>
                     {metaBits ? " " : ""}
-                    <PriceFrom amount={priceFromCHF} label={priceFromService ? `${priceFromService} ${fromLabel}` : undefined} emphasis />
+                    <PriceFrom amount={priceFromCHF} label={priceLabel} emphasis />
                   </>
                 )}
               </CardMeta>
               {wq > 0 && (
-                <div className={`shrink-0 text-[14px] font-bold leading-none tabular-nums ${wTier.text}`}>
+                <div className={`shrink-0 text-[14px] font-[600] leading-5 tabular-nums ${wTier.text}`}>
                   {wl.ahead(wq)}
                 </div>
               )}
@@ -463,12 +465,12 @@ function SalonResultCardInner(props: SalonResultCardProps) {
           ) : (
             (metaBits || priceFromCHF != null) && (
               <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                <CardMeta as="div" className="min-w-0 truncate text-[13px] leading-[1.4]">
+                <CardMeta as="div" className="min-w-0 truncate text-[14px] leading-5">
                   {metaBits}
                 </CardMeta>
                 {priceFromCHF != null && (
-                  <CardMeta as="div" className="shrink-0 text-[13px] leading-[1.4]">
-                    <PriceFrom amount={priceFromCHF} label={priceFromService ? `${priceFromService} ${fromLabel}` : undefined} emphasis />
+                  <CardMeta as="div" className="shrink-0 text-[14px] leading-5">
+                    <PriceFrom amount={priceFromCHF} label={priceLabel} emphasis />
                   </CardMeta>
                 )}
               </div>
@@ -498,9 +500,8 @@ function SalonResultCardInner(props: SalonResultCardProps) {
     const line1 = [distanceMeters != null ? formatDistance(distanceMeters) : null, address ?? city]
       .filter(Boolean)
       .join(", ");
-    const line2 = [catLabel, reviewCount != null && reviewCount > 0 ? `${reviewCount} ${REVIEWS_LABEL[locale] ?? REVIEWS_LABEL.de}` : null]
-      .filter(Boolean)
-      .join(", ");
+    // Category only. Owner 2026-10-22: "remove 11 reviews or 15 reviews ... i never told u to bring that in".
+    const line2 = catLabel;
     const rows = (services ?? []).filter((s) => s.price != null).slice(0, 3);
     const moreCount = Math.max(0, (services?.filter((s) => s.price != null).length ?? 0) - rows.length);
     const viewNLabel = (VIEW_N_SERVICES_LABEL[locale] ?? VIEW_N_SERVICES_LABEL.de)(moreCount);
@@ -532,7 +533,7 @@ function SalonResultCardInner(props: SalonResultCardProps) {
             mockup-ok: owner-approved /dev/spec-chip size M, IMPLEMENT (SEARCH_MAP_OVERHAUL R4-3). */}
         {matchChip && (
           <span
-            className="absolute bottom-2.5 left-2.5 z-10 max-w-[calc(100%-20px)] truncate rounded-pill px-2.5 py-1 font-body text-[12px] font-semibold leading-none text-s-ink" // mockup-ok: /dev/spec-chip M approved
+            className="absolute bottom-2.5 left-2.5 z-10 max-w-[calc(100%-20px)] truncate rounded-pill px-2.5 py-1 font-body text-[13px] font-[600] leading-[18px] text-s-ink" // mockup-ok: /dev/spec-chip M approved
             style={FROST_GLASS}
           >
             {matchChip}
@@ -553,19 +554,19 @@ function SalonResultCardInner(props: SalonResultCardProps) {
         {hasServiceQuery ? (
           // SEARCHED state (/dev/results-full): name + inline star on one row, then
           // the two meta lines, then up to 3 service-price rows + "View N" link.
-          <div className="pt-2.5">
+          <div className="pt-2">
             <div className="flex items-start justify-between gap-2">
-              <CardName as="p" className="truncate font-heading text-[16px] font-bold">
+              <CardName as="p" className="truncate font-heading text-[16px] font-[500] leading-[22px]">
                 {name}
               </CardName>
               {rating != null && (
-                <span className="flex shrink-0 items-center gap-1 text-[14px] font-semibold text-s-ink tabular-nums">
-                  <RatingStars value={rating} count={reviewCount ?? undefined} size="md" />
+                <span className="flex shrink-0 items-center gap-1 text-[14px] font-[500] leading-5 text-s-ink tabular-nums">
+                  <RatingStars value={rating} size="md" starFirst />
                 </span>
               )}
             </div>
-            {line1 && <p className="mt-0.5 truncate text-[13px] text-s-ink-2">{line1}</p>}
-            {line2 && <p className="truncate text-[13px] text-s-ink-2">{line2}</p>}
+            {line1 && <p className="truncate text-[14px] leading-5 tracking-[-0.1px] text-s-ink-2">{line1}</p>}
+            {line2 && <p className="truncate text-[14px] leading-5 tracking-[-0.1px] text-s-ink-2">{line2}</p>}
             {rows.length > 0 && (
               <>
                 <div className="mt-2.5 space-y-1.5">
@@ -573,18 +574,18 @@ function SalonResultCardInner(props: SalonResultCardProps) {
                     const svcName = localizedField(s as Record<string, unknown>, "name", locale) || s.name_de || "";
                     const dur = formatDuration(s.duration_minutes, locale);
                     return (
-                      <div key={s.id} className="flex items-center justify-between gap-3 rounded-xl bg-s-bg-sunken px-3.5 py-2.5 text-[13.5px]">
+                      <div key={s.id} className="flex items-center justify-between gap-3 rounded-xl bg-s-bg-sunken px-3.5 py-2.5 text-[14px] leading-5">
                         <span className="min-w-0">
                           <span className="block truncate text-s-ink">{svcName}</span>
-                          {dur && <span className="text-[12px] text-s-ink-2">{dur}</span>}
+                          {dur && <span className="text-[14px] leading-5 text-s-ink-2">{dur}</span>}
                         </span>
-                        <span className="shrink-0 font-semibold tabular-nums text-s-ink">{s.price} CHF</span>
+                        <span className="shrink-0 font-[500] tabular-nums text-s-ink">{s.price} CHF</span>
                       </div>
                     );
                   })}
                 </div>
                 {moreCount > 0 && (
-                  <span className="mt-3 block text-[13.5px] font-semibold text-s-accent">{viewNLabel}</span>
+                  <span className="mt-3 block text-[14px] leading-5 font-[500] text-s-accent">{viewNLabel}</span>
                 )}
               </>
             )}
@@ -592,23 +593,23 @@ function SalonResultCardInner(props: SalonResultCardProps) {
         ) : (
           // BROWSE state (/dev/results-browse): ONE row, name/meta stacked LEFT,
           // rating + "from CHF X" stacked RIGHT with a gap under the rating.
-          <div className="flex items-start justify-between gap-3 pt-2.5">
+          <div className="flex items-start justify-between gap-3 pt-2">
             <div className="min-w-0">
-              <CardName as="p" className="truncate font-heading text-[16px] font-bold">
+              <CardName as="p" className="truncate font-heading text-[16px] font-[500] leading-[22px]">
                 {name}
               </CardName>
-              {line1 && <p className="mt-0.5 truncate text-[13px] text-s-ink-2">{line1}</p>}
-              {line2 && <p className="truncate text-[13px] text-s-ink-2">{line2}</p>}
+              {line1 && <p className="truncate text-[14px] leading-5 tracking-[-0.1px] text-s-ink-2">{line1}</p>}
+              {line2 && <p className="truncate text-[14px] leading-5 tracking-[-0.1px] text-s-ink-2">{line2}</p>}
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2.5">
               {rating != null && (
-                <span className="flex items-center gap-1 text-[14px] font-semibold text-s-ink tabular-nums">
-                  <RatingStars value={rating} count={reviewCount ?? undefined} size="md" />
+                <span className="flex items-center gap-1 text-[14px] font-[500] leading-5 text-s-ink tabular-nums">
+                  <RatingStars value={rating} size="md" starFirst />
                 </span>
               )}
               {priceFromCHF != null && (
-                <CardMeta as="span" className="text-[13.5px] font-semibold text-s-ink">
-                  <PriceFrom amount={priceFromCHF} label={priceFromService ? `${priceFromService} ${fromLabel}` : undefined} emphasis />
+                <CardMeta as="span" className="text-[14px] leading-5 font-[600] text-s-ink">
+                  <PriceFrom amount={priceFromCHF} label={priceLabel} emphasis />
                 </CardMeta>
               )}
             </div>
@@ -663,17 +664,17 @@ function SalonResultCardInner(props: SalonResultCardProps) {
         {/* mockup-ok: CARD_REDESIGN_2026-07-13 (C1, approved card-redesign.html #c11): aspect-square -> aspect-[5/4] */}
         {/* Photo radius converged to rounded-card (16px) - punch-list fix, CONSISTENCY_AUDIT.md:35
             "Kill 18+22": was rounded-[22px], now the same token as the list/card/feed variants. */}
-        <div className="relative aspect-[5/4] w-full overflow-hidden rounded-card bg-s-bg-sunken shadow-elevation-2 transition-[transform,box-shadow] duration-200 ease-glide group-hover:-translate-y-[3px] group-hover:scale-[1.015] group-hover:shadow-elevation-3">
+        <div className="relative aspect-[5/4] w-full overflow-hidden rounded-card bg-s-bg-sunken transition-transform duration-200 ease-glide group-hover:-translate-y-[3px] group-hover:scale-[1.015]">
           {photoInner}
         </div>
 
         {/* Row 1 — name (the one ink anchor) + ★ rating inline. */}
         <div className="mt-2 flex items-baseline justify-between gap-2">
-          <CardName as="h3" className="min-w-0 truncate text-[14px] leading-[1.25] tracking-[-0.01em]">
+          <CardName as="h3" className="min-w-0 truncate text-[14px] leading-5 tracking-[-0.01em]">
             {name}
           </CardName>
           {rating != null && (
-            <CardMeta className="shrink-0 text-[13px] tabular-nums">
+            <CardMeta className="shrink-0 text-[14px] leading-5 tabular-nums">
               <RatingStars value={rating} count={reviewCount ?? undefined} size="sm" />
             </CardMeta>
           )}
@@ -684,7 +685,7 @@ function SalonResultCardInner(props: SalonResultCardProps) {
             s-ink-2 === s-ink-2 (both the same grey), so CardMeta's baked s-ink-2 already
             matches the homepage exactly - no override / raw div needed. */}
         {metaBits && (
-          <CardMeta as="div" className="mt-0.5 truncate text-[12px] leading-[1.35]">
+          <CardMeta as="div" className="mt-0.5 truncate text-[14px] leading-5">
             {metaBits}
           </CardMeta>
         )}
@@ -693,13 +694,13 @@ function SalonResultCardInner(props: SalonResultCardProps) {
         {(priceFromCHF != null || nextSlot) && (
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
             {priceFromCHF != null && (
-              <CardMeta as="span" className="text-[12px] leading-[1.35]">
-                <PriceFrom amount={priceFromCHF} label={priceFromService ? `${priceFromService} ${fromLabel}` : undefined} emphasis />
+              <CardMeta as="span" className="text-[14px] leading-5">
+                <PriceFrom amount={priceFromCHF} label={priceLabel} emphasis />
               </CardMeta>
             )}
             {nextSlot && (
               // V3-D443: green availability pill REMOVED per owner. Plain ink text.
-              <span className="inline-flex items-center gap-1 font-body text-[12px] font-medium text-s-ink">
+              <span className="inline-flex items-center gap-1 font-body text-[14px] leading-5 font-medium text-s-ink">
                 <Calendar size={12} strokeWidth={2} aria-hidden className="text-s-ink-2" />
                 {nextSlot}
               </span>

@@ -7,6 +7,8 @@
 // keeps the previous "first available slot" behaviour. Any internal error falls back to the first
 // candidate, so the engine can never block an otherwise-valid booking.
 
+import { zurichCalendarRange } from "@/lib/time/zurich";
+
 type SlotRow = { id: string; staff_member_id: string | null; starts_at: string; salon_id?: string } & Record<string, unknown>;
 // Minimal shape of the supabase query builder we use (avoids a hard dep on the generated types).
 type DbClient = { from: (table: string) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -14,8 +16,16 @@ type DbClient = { from: (table: string) => any }; // eslint-disable-line @typesc
 // Bookings that occupy capacity for the daily limit (cancelled / no_show release it).
 const ACTIVE_STATUSES = ["pending", "pending_approval", "confirmed", "completed"];
 
+// A YYYY-MM-DD Zurich calendar day as true UTC instants, [start, end). The day is 23h/25h on a
+// clock change, so never add a fixed 24h and never use a raw `${day}T00:00:00` (read as UTC).
+function zurichDayBounds(day: string): { start: string; end: string } {
+  const range = zurichCalendarRange(day, day);
+  if (!range) throw new Error(`auto-assign: invalid day ${day}`);
+  return range;
+}
+
 /**
- * Count a staff member's active bookings on a given YYYY-MM-DD (UTC day bounds).
+ * Count a staff member's active bookings on a given YYYY-MM-DD (Europe/Zurich calendar day).
  *
  * REQUIRES an admin (service-role) client. This aggregates bookings across ALL users for the
  * salon; a caller's RLS session client only sees its own rows (customer's own bookings, or a
@@ -29,13 +39,14 @@ export async function countStaffBookingsOnDay(
   staffId: string,
   day: string,
 ): Promise<number> {
+  const { start, end } = zurichDayBounds(day);
   const { count } = await db
     .from("bookings")
     .select("id", { count: "exact", head: true })
     .eq("salon_id", salonId)
     .eq("staff_member_id", staffId)
-    .gte("starts_at", `${day}T00:00:00`)
-    .lte("starts_at", `${day}T23:59:59.999`)
+    .gte("starts_at", start)
+    .lt("starts_at", end)
     .in("status", ACTIVE_STATUSES);
   return count ?? 0;
 }
@@ -70,13 +81,14 @@ export async function pickSlotForAnyStaff(
     if (staffIds.length === 0) return candidateSlots[0]; // unstaffed slots → first
 
     // Day counts for every candidate stylist (single query).
+    const { start, end } = zurichDayBounds(opts.day);
     const { data: dayRows } = await db
       .from("bookings")
       .select("staff_member_id")
       .eq("salon_id", opts.salonId)
       .in("staff_member_id", staffIds)
-      .gte("starts_at", `${opts.day}T00:00:00`)
-      .lte("starts_at", `${opts.day}T23:59:59.999`)
+      .gte("starts_at", start)
+      .lt("starts_at", end)
       .in("status", ACTIVE_STATUSES);
     const dayCount = new Map<string, number>(staffIds.map((id) => [id, 0]));
     for (const r of (dayRows ?? []) as { staff_member_id: string }[]) {

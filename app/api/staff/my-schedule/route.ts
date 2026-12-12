@@ -5,6 +5,7 @@ import { createServerSupabaseClient } from "@/lib/supabase";
 import { validateBody, scheduleSchema } from "@/lib/validations";
 import { applyRateLimit, generalLimiter } from "@/lib/ratelimit";
 import { hasPermission, type StaffPermissions } from "@/lib/staff-permissions";
+import { zurichYmd } from "@/lib/time/zurich";
 
 // Answers "may this staff member edit their own schedule?" against every shape
 // staff_members.permissions can actually hold. Reaches its answer through the
@@ -68,18 +69,21 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
   // Get upcoming time off
-  const { data: timeOff } = await supabase
+  // end_date is a Zurich calendar date; the UTC date lags by a day between 00:00 and 02:00 Zurich.
+  const { data: timeOff, error: timeOffError } = await supabase
     .from("staff_time_off")
     .select("*")
     .eq("staff_member_id", staff.id)
-    .gte("end_date", new Date().toISOString().split("T")[0])
+    .gte("end_date", zurichYmd(new Date()))
     .order("start_date", { ascending: true });
+  if (timeOffError) return NextResponse.json({ error: timeOffError.message }, { status: 500 });
 
   // Get upcoming breaks
-  const { data: breaks } = await supabase
+  const { data: breaks, error: breaksError } = await supabase
     .from("staff_breaks")
     .select("*")
     .eq("staff_member_id", staff.id);
+  if (breaksError) return NextResponse.json({ error: breaksError.message }, { status: 500 });
 
   return NextResponse.json({
     staff_member_id: staff.id,

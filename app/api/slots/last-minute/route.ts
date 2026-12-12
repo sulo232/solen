@@ -1,15 +1,48 @@
 import { createServerSupabaseClient } from "@/lib/supabase";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { applyRateLimit, generalLimiter, getClientIp } from "@/lib/ratelimit";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+export async function GET(request: NextRequest) {
   try {
+    const rateLimited = await applyRateLimit(generalLimiter, { ip: getClientIp(request) });
+    if (rateLimited) return rateLimited;
+
     const { searchParams } = new URL(request.url);
-    const limit = Math.min(Number(searchParams.get("limit") ?? "20"), 50);
-    const offset = Number(searchParams.get("offset") ?? "0");
+    const limitInput = searchParams.get("limit") ?? "20";
+    const offsetInput = searchParams.get("offset") ?? "0";
+    const limit = Number(limitInput);
+    const offset = Number(offsetInput);
+    if (!/^\d+$/.test(limitInput) || !/^\d+$/.test(offsetInput) ||
+        !Number.isSafeInteger(limit) || limit < 1 || limit > 50 ||
+        !Number.isSafeInteger(offset) || offset < 0 || offset > Number.MAX_SAFE_INTEGER - (limit - 1)) {
+      return NextResponse.json({ error: "Invalid pagination parameters" }, { status: 400 });
+    }
 
     const supabase = await createServerSupabaseClient();
+
+    // Keyset pagination keeps the eligibility set complete even when the API's
+    // configured row cap is lower than our requested page size.
+    const eligibleIds: string[] = [];
+    let afterId: string | undefined;
+    while (true) {
+      let query = supabase.from("salons").select("id")
+        .eq("is_active", true)
+        .eq("listed_on_marketplace", true)
+        .eq("is_test", false)
+        .gt("last_minute_discount_percent", 0)
+        .order("id", { ascending: true })
+        .limit(500);
+      if (afterId) query = query.gt("id", afterId);
+      const { data: salons, error: salonsError } = await query;
+      if (salonsError) throw salonsError;
+      if (!salons) throw new Error("Eligible salon query returned no data");
+      if (!salons.length) break;
+      eligibleIds.push(...salons.map((salon) => salon.id));
+      afterId = salons[salons.length - 1].id;
+    }
+    if (!eligibleIds.length) return NextResponse.json({ items: [], total: 0 });
 
     // Query available slots that belong to salons with last-minute discounts
     const { data, error, count } = await supabase
@@ -21,16 +54,18 @@ export async function GET(request: Request) {
          staff_member:staff_members(id, name, avatar_url)`,
         { count: "exact" }
       )
+      .in("salon_id", eligibleIds)
       .eq("status", "available")
       .gt("starts_at", new Date().toISOString())
-      .gt("salons.last_minute_discount_percent", 0)
+      .gt("salon.last_minute_discount_percent", 0)
       // Same visibility gate as the rest of search (lib/search/filter-availability.ts):
       // a hidden/test/unlisted salon must never surface a public deal.
-      .eq("salons.is_active", true)
-      .eq("salons.listed_on_marketplace", true)
-      .eq("salons.is_test", false)
+      .eq("salon.is_active", true)
+      .eq("salon.listed_on_marketplace", true)
+      .eq("salon.is_test", false)
       .order("starts_at", { ascending: true })
-      .range(offset, offset + limit - 1);
+      .order("id", { ascending: true })
+      .range(offset, offset + (limit - 1));
 
     if (error) throw error;
 

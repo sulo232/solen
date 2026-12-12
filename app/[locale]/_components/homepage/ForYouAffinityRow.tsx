@@ -27,6 +27,8 @@ interface ApiSalon {
   // getSalonCardDataMap fields TopCategoryRails.tsx already renders (salonCardData.ts).
   priceFromCHF: number | null;
   priceFromServiceNames: Record<ServiceNameLocale, string | null> | null;
+  /** True when a staff price differs: keep "from" wording. */
+  priceVaries?: boolean;
   postalCode: string | null;
   city: string | null;
 }
@@ -101,6 +103,7 @@ export default function ForYouAffinityRow() {
               photoUrl={s.cover_photo_url ?? undefined}
               variant="service"
               priceFromCHF={s.priceFromCHF}
+              priceVaries={s.priceVaries ?? false}
               priceFromService={nameForLocale(s.priceFromServiceNames, locale)}
               postalCode={s.postalCode ?? undefined}
               city={s.city ?? undefined}

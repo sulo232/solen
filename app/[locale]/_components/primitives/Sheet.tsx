@@ -237,14 +237,14 @@ export function SheetHeader({
       <div className="flex flex-col gap-1 min-w-0">
         {/* Eyebrow slot de-uppercased 2026-06-11 (owner ban): normal-case kicker. */}
         {eyebrow && (
-          <div className="font-body font-semibold text-[13px] text-s-ink-2">
+          <div className="font-body font-normal text-[14px] leading-5 text-s-ink-2">
             {eyebrow}
           </div>
         )}
         {title && (
           <Heading
             slot="title"
-            className="font-body font-semibold text-[18px] leading-[1.3] text-s-ink truncate"
+            className="font-display font-[700] text-[20px] leading-[1.25] tracking-[-0.01em] text-s-ink truncate"
           >
             {title}
           </Heading>

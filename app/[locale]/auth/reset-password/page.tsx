@@ -83,11 +83,11 @@ export default function ResetPasswordPage() {
             style={{ background: "rgba(22,163,74,.12)" }}>
             <Check size={28} className="text-s-success" />
           </div>
-          <p className="text-[12px] font-heading uppercase tracking-[.18em] text-s-success mb-2">
+          <p className="text-[13px] font-[600] leading-[18px] font-heading text-s-success mb-2">
             {t("success_label")}
           </p>
-          <p className="font-heading text-xl text-s-ink">{t("password_changed")}</p>
-          <p className="text-xs font-body text-s-ink-2 mt-2">
+          <p className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{t("password_changed")}</p>
+          <p className="text-[14px] font-normal leading-5 font-body text-s-ink-2 mt-2">
             {t("redirecting_to_login")}
           </p>
         </div>
@@ -106,26 +106,26 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-sm">
         {/* Logo lockup */}
         <div className="text-center mb-8">
-          <p className="text-[12px] font-heading uppercase tracking-[.22em] text-s-warning mb-3">
+          <p className="text-[13px] font-[600] leading-[18px] font-heading text-s-warning mb-3">
             solen.ch
           </p>
           <Link href={`/${locale}`}
-            className="inline-block font-heading text-[32px] text-s-ink leading-none hover:opacity-80 transition-opacity">
+            className="inline-block font-display text-[30px] font-[700] tracking-[-0.02em] text-s-ink leading-9 hover:opacity-80 transition-opacity">
             solen<span className="text-s-ink">.</span>ch
           </Link>
         </div>
 
         {/* Auth card */}
-        <div className="rounded-card border border-s-border bg-white p-8 shadow-elevation-1">
+        <div className="rounded-card border border-s-border bg-white p-8">
           <div className="text-center mb-6">
             <div className="mx-auto w-14 h-14 rounded-[14px] flex items-center justify-center mb-3 bg-s-bg-sunken">
               <Lock size={24} strokeWidth={2.4} className="text-s-ink" />
             </div>
-            <p className="text-[12px] font-heading uppercase tracking-[.18em] text-s-ink/45 mb-2">
+            <p className="text-[13px] font-[600] leading-[18px] font-heading text-s-ink-2 mb-2">
               {t("account_recovery")}
             </p>
-            <p className="font-heading text-lg text-s-ink">{t("new_password_title")}</p>
-            <p className="text-xs font-body text-s-ink-2 mt-1">
+            <p className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{t("new_password_title")}</p>
+            <p className="text-[14px] font-normal leading-5 font-body text-s-ink-2 mt-1">
               {t("new_password_instruction")}
             </p>
           </div>
@@ -135,20 +135,20 @@ export default function ResetPasswordPage() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[14px] bg-s-error-bg">
                 <AlertCircle size={22} strokeWidth={2.2} className="text-s-error" />
               </div>
-              <p className="font-heading text-base text-s-ink">{t("link_expired_title")}</p>
-              <p className="text-xs font-body text-s-ink-2">
+              <p className="text-[16px] font-[500] leading-[22px] text-s-ink">{t("link_expired_title")}</p>
+              <p className="text-[14px] font-normal leading-5 font-body text-s-ink-2">
                 {t("link_expired_body")}
               </p>
               <Link
                 href={`/${locale}/auth/login`}
-                className="mt-1 w-full rounded-pill bg-s-ink py-3 text-center text-xs font-heading uppercase tracking-[.04em] text-white transition-transform active:scale-[0.97]">
+                className="mt-1 w-full rounded-pill bg-s-ink py-3 text-center text-[15px] font-[600] font-heading text-white transition-transform active:scale-[0.97]">
                 {t("request_new_link")}
               </Link>
             </div>
           ) : !sessionReady ? (
             <div className="flex flex-col items-center gap-3 py-4">
               <Spinner size="md" />
-              <p className="text-xs font-body text-s-ink-2">{t("checking_link")}</p>
+              <p className="text-[14px] font-normal leading-5 font-body text-s-ink-2">{t("checking_link")}</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -160,7 +160,7 @@ export default function ResetPasswordPage() {
                   placeholder={t("new_password_title")}
                   aria-label={t("new_password_title")}
                   required
-                  className="w-full px-4 py-3.5 !pr-10 text-sm font-body text-s-ink placeholder:text-s-ink/30 transition-colors" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+                  className="w-full px-4 py-3.5 !pr-10 text-[16px] font-body text-s-ink placeholder:text-s-ink/30 transition-colors" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
                 />
                 <button
                   type="button"
@@ -186,7 +186,7 @@ export default function ResetPasswordPage() {
                       style={{ transform: `scaleX(${strength.score / 4})` }}
                     />
                   </div>
-                  <p className="text-xs font-body text-s-ink-2">
+                  <p className="text-[14px] font-normal leading-5 font-body text-s-ink-2">
                     {tp(strength.level)}
                     {strength.cause !== "clear" && `: ${tp(strength.cause)}`}
                   </p>
@@ -200,19 +200,19 @@ export default function ResetPasswordPage() {
                 placeholder={t("confirm_password_placeholder")}
                 aria-label={t("confirm_password_placeholder")}
                 required
-                className="w-full px-4 py-3.5 text-sm font-body text-s-ink placeholder:text-s-ink/30 transition-colors" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
+                className="w-full px-4 py-3.5 text-[16px] font-body text-s-ink placeholder:text-s-ink/30 transition-colors" // mockup-ok: dead-class removal only (V3-D-input-fill-2026-07-17)
               />
 
               {confirm.length > 0 && !passwordsMatch && (
                 <div className="flex items-center gap-2 px-3 py-2.5 rounded-[10px] border border-s-error/20 bg-s-error-bg">
-                  <p role="alert" className="text-xs font-body text-s-error">{t("passwords_mismatch")}</p>
+                  <p role="alert" className="text-[14px] font-normal leading-5 font-body text-s-error">{t("passwords_mismatch")}</p>
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={loading || !passwordValid || !passwordsMatch}
-                className="w-full py-4 rounded-pill bg-s-ink shadow-elevation-2 text-white text-xs font-heading uppercase tracking-[.04em] active:scale-[0.97] transition-[transform,filter] duration-150 disabled:opacity-50 flex items-center justify-center gap-2">
+                className="w-full py-4 rounded-pill bg-s-ink text-white text-[15px] font-[600] font-heading active:scale-[0.97] transition-[transform,filter] duration-150 disabled:opacity-50 flex items-center justify-center gap-2">
                 {loading ? <Spinner size="sm" invert /> : null}
                 {t("change_password")}
               </button>
@@ -222,7 +222,7 @@ export default function ResetPasswordPage() {
 
         <p className="text-center mt-6">
           <Link href={`/${locale}/auth/login`}
-            className="text-[13.5px] font-body font-semibold text-s-ink-2 transition-colors hover:text-s-ink">
+            className="text-[14px] font-body font-[600] leading-5 text-s-ink-2 transition-colors hover:text-s-ink">
             {t("back_to_login")}
           </Link>
         </p>

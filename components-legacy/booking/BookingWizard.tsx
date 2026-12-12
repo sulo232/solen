@@ -1,11 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useBooking } from '@/lib/booking-context';
 import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'motion/react'; // mockup-ok: applying owner-approved /dev/motion-recipe ENTER RECIPE (2026-07-09)
-import { useRouter } from 'next/navigation';
-import { useLocale } from 'next-intl';
 import { useStepSwapMotion, SectionErrorBoundary } from '@/app/[locale]/_components/primitives';
 import { BackButton } from '@/app/[locale]/_components/primitives/BackButton';
 import {
@@ -104,6 +102,8 @@ interface BookingWizardProps {
   // Owner 2026-08-21: surfaced from the server page so PayConfirmStep only offers the
   // gift-voucher code field when this salon actually has a redeemable voucher.
   salonHasRedeemableVoucher: boolean;
+  /** ?open=<serviceId> from the salon page: open that service's option sheet on arrival. */
+  openServiceId?: string;
 }
 
 // Step swap uses `useStepSwapMotion` (app/[locale]/_components/primitives/motion.ts),
@@ -111,10 +111,8 @@ interface BookingWizardProps {
 // (containing-block reasoning documented there, not re-derived here) and
 // full `prefers-reduced-motion` support.
 
-export default function BookingWizard({ services, staffList, salon, staffServices, serviceAddons, serviceOptions, isLoggedIn, salonHasRedeemableVoucher }: BookingWizardProps) {
+export default function BookingWizard({ services, staffList, salon, staffServices, serviceAddons, serviceOptions, isLoggedIn, salonHasRedeemableVoucher, openServiceId }: BookingWizardProps) {
   const t = useTranslations('booking') as any;
-  const locale = useLocale();
-  const router = useRouter();
   const { currentStep, goToStep, formData } = useBooking();
   const { variants: stepSwapVariants, transition: stepSwapTransition } = useStepSwapMotion();
 
@@ -151,7 +149,10 @@ export default function BookingWizard({ services, staffList, salon, staffService
       ? staffList.find((s) => s.id === formData.selectedStaffId) || null
       : null;
 
-  const canGoBack = currentIndex > 0;
+  // Keep the active payment step mounted while its appointment is held.
+  // The exit control still permits an intentional abandonment.
+  const [checkoutHeld, setCheckoutHeld] = useState(false);
+  const canGoBack = currentIndex > 0 && !checkoutHeld;
 
   const handleBack = () => {
     if (canGoBack) goToStep(STEPS[currentIndex - 1]);
@@ -160,7 +161,7 @@ export default function BookingWizard({ services, staffList, salon, staffService
   const renderStep = () => {
     switch (normalizedStep) {
       case 'services-staff':
-        return <ServicesStaffStep services={services} staffList={staffList} salonId={salon.id} salonSlug={salon.slug} staffServices={staffServices} serviceAddons={serviceAddons} serviceOptions={serviceOptions} nextStep={hasStaffStep ? 'staff' : 'datetime'} />;
+        return <ServicesStaffStep services={services} staffList={staffList} salonId={salon.id} salonSlug={salon.slug} staffServices={staffServices} serviceAddons={serviceAddons} serviceOptions={serviceOptions} nextStep={hasStaffStep ? 'staff' : 'datetime'} openServiceId={openServiceId} />;
       case 'staff':
         return <StaffStep staffList={staffList} staffServices={staffServices} salonSlug={salon.slug} />;
       case 'datetime':
@@ -168,7 +169,7 @@ export default function BookingWizard({ services, staffList, salon, staffService
       case 'hair':
         return <HairStep staff={selectedStaff} showBeard={services.some((s) => cartIds.has(s.id) && s.category === 'barbershop')} />;
       case 'pay-confirm':
-        return <PayConfirmStep salon={salon} staff={selectedStaff} isLoggedIn={isLoggedIn} salonHasRedeemableVoucher={salonHasRedeemableVoucher} />;
+        return <PayConfirmStep salon={salon} staff={selectedStaff} isLoggedIn={isLoggedIn} salonHasRedeemableVoucher={salonHasRedeemableVoucher} onHoldChange={setCheckoutHeld} />;
       default:
         return null;
     }
@@ -187,6 +188,11 @@ export default function BookingWizard({ services, staffList, salon, staffService
           shipped 2026-08-10 (NAV CONTROLS lock, see the comment above), now sourced from the
           registered BackButton primitive per FLOORS LAW 9. BackButton.tsx's own docstring names
           this exact file as one of the four approved migration targets. No new appearance. */}
+      {/* Owner 2026-10-07 on Select services: "there's a back button and an X button ... it should
+          be an X button on the left and no back button at all". The first step has nothing to go
+          back to inside the flow, so its only control is the X, on the left. Later steps keep
+          back on the left and the X on the right. The X stays mounted on every step because it
+          also owns the browser-back guard (BookingExitButton). */}
       <div className="flex items-center justify-between pt-1 pb-1">
         {canGoBack ? (
           <BackButton
@@ -196,25 +202,14 @@ export default function BookingWizard({ services, staffList, salon, staffService
             className="shrink-0"
           />
         ) : (
-          <BackButton
-            variant="flat"
-            label={t('back')}
-            onClick={() => {
-              // Step 1 back: return to where the user actually came from (the Inspo look, search, the salon page...).
-              // It was hardcoded to the salon page, which dumped anyone arriving via Inspo "Book this look" onto a
-              // page they never visited. Fall back to the salon page only on a deep link with no history.
-              if (typeof window !== 'undefined' && window.history.length > 1) router.back();
-              else router.push(`/${locale}/salon/${salon.slug}`);
-            }}
-            className="shrink-0"
-          />
+          <BookingExitButton slug={salon.slug} />
         )}
         {/* Compact header (mockup 26, owner-approved 2026-06-12): the step title sits
             small in the bar between back and X — the 30px page title read unbalanced. */}
-        <h1 className="min-w-0 flex-1 truncate text-center font-heading text-[16.5px] font-semibold tracking-[-0.01em] text-s-ink">
+        <h1 className="min-w-0 flex-1 truncate text-center font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
           {t(`stepTitles.${STEP_TITLE_KEYS[normalizedStep]}`)}
         </h1>
-        <BookingExitButton slug={salon.slug} />
+        {canGoBack ? <BookingExitButton slug={salon.slug} /> : <span className="h-11 w-11 shrink-0" aria-hidden />}
       </div>
 
       {/* Step content with slide animation */}

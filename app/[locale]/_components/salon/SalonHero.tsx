@@ -98,7 +98,7 @@ export function SalonHero({
           </div>
         ) : (
           <div className="grid aspect-[4/3] w-full place-items-center bg-s-bg-sunken">
-            <span className="font-display text-[120px] font-bold text-s-ink-disabled">
+            <span className="font-display text-[30px] font-[700] text-s-ink-disabled">
               {salon.name.charAt(0)}
             </span>
           </div>
@@ -185,12 +185,14 @@ function DesktopGallery({
   salonName: string;
   onOpenGallery: () => void;
 }) {
+  const tSalon = useTranslations("salonDetail");
+  const tCommon = useTranslations("common");
   if (photos.length === 0) {
     // V3-D202 (A2): rounded-none → rounded-card-lg token; opacity → s-ink-disabled.
     // V3-D336 (T4 conservative): rounded-card-lg → rounded-none on hero placeholder per LOCKFILE §11 non-negotiable "all images use border-radius 0 (flush rectangles)".
     return (
       <div className="grid aspect-[16/7] w-full place-items-center bg-s-bg-sunken">
-        <span className="font-display text-[140px] font-bold text-s-ink-disabled">
+        <span className="font-display text-[30px] font-[700] text-s-ink-disabled">
           {salonName.charAt(0)}
         </span>
       </div>
@@ -227,7 +229,7 @@ function DesktopGallery({
             onClick={onOpenGallery}
             className="relative overflow-hidden bg-s-bg-sunken transition-transform duration-150 active:scale-[0.99] active:duration-[80ms] active:ease-glide"
           >
-            <Image src={u} alt={`${salonName} – Foto ${i + 1}`} fill sizes="(max-width: 1180px) 50vw, 590px" className="object-cover" priority={i === 0} /> {/* copy-ok em-dash-ok */}
+            <Image src={u} alt={tCommon("photoOfSalon", { name: salonName, number: i + 1 })} fill sizes="(max-width: 1180px) 50vw, 590px" className="object-cover" priority={i === 0} />
           </button>
         ))}
       </div>
@@ -249,23 +251,23 @@ function DesktopGallery({
         onClick={onOpenGallery}
         className="relative overflow-hidden bg-s-bg-sunken transition-transform duration-150 active:scale-[0.99] active:duration-[80ms] active:ease-glide"
       >
-        <Image src={photos[1]} alt={`${salonName} – Foto 2`} fill sizes="(max-width: 1180px) 33vw, 393px" className="object-cover" /> {/* copy-ok em-dash-ok */}
+        <Image src={photos[1]} alt={tCommon("photoOfSalon", { name: salonName, number: 2 })} fill sizes="(max-width: 1180px) 33vw, 393px" className="object-cover" />
       </button>
       <button
         type="button"
         onClick={onOpenGallery}
         className="relative overflow-hidden bg-s-bg-sunken transition-transform duration-150 active:scale-[0.99] active:duration-[80ms] active:ease-glide"
       >
-        <Image src={photos[2]} alt={`${salonName} – Foto 3`} fill sizes="(max-width: 1180px) 33vw, 393px" className="object-cover" /> {/* copy-ok em-dash-ok */}
+        <Image src={photos[2]} alt={tCommon("photoOfSalon", { name: salonName, number: 3 })} fill sizes="(max-width: 1180px) 33vw, 393px" className="object-cover" />
         {photos.length > 3 && (
           <span
             onClick={(e) => {
               e.stopPropagation();
               onOpenGallery();
             }}
-            className="font-body absolute bottom-3 right-3 z-[1] rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-semibold text-s-ink shadow-md transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
+            className="font-body absolute bottom-3 right-3 z-[1] rounded-full bg-white/95 px-3 py-1.5 text-[13px] font-[600] leading-[18px] text-s-ink shadow-md transition-transform duration-150 active:scale-[0.98] active:duration-[80ms] active:ease-glide"
           >
-            Alle Fotos ansehen
+            {tSalon("showAllPhotos", { count: photos.length })}
           </span>
         )}
       </button>

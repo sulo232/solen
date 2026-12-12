@@ -1067,15 +1067,32 @@ html {
 }
 
 /* ── Skeleton shimmer utility ──────────────────────────────────────── */
+/* Owner 2026-10-07 ("skeleton loaders look wrong everywhere"). Measured cause: the old recipe was a
+   sunken-white-sunken gradient at 200% width, and its held final frame (WCAG 2.2.2 stops it after a
+   few sweeps) showed only the first half of that gradient, so every placeholder froze grey on the
+   left and pure white on the right, half its shape missing. This recipe is 300% wide with flat
+   #F4F4F5 at both ends, so the start and the held end frames are one even fill and only the sweep
+   in between shows the soft highlight. */
+.s-skeleton,
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #F0F0F0 25%, #E0E0E0 50%, #F0F0F0 75%);
-  background-size: 200% 100%;
-  /* mockup-ok: WCAG 2.2.2 conformance fix. 2 cycles (3s, under the 5s ceiling), held on the
-     final frame (forwards). The gradient is symmetric (#F0F0F0 at both the first and third
-     stop), so the 0%/100% keyframe endpoints both land on the flat #F0F0F0 fill, never a
-     mid-sweep highlight. */
-  animation: skeletonShimmer 1.5s ease-in-out 2 forwards;
+  background-color: #F4F4F5;
+  background-image: linear-gradient(90deg, #F4F4F5 0%, #F4F4F5 38%, #FBFBFB 50%, #F4F4F5 62%, #F4F4F5 100%);
+  background-size: 300% 100%;
+  background-position: 0% 0;
+  animation: sSkeletonSweep 1.5s ease-in-out 3 forwards;
+}
+.skeleton-shimmer {
   border-radius: 8px;
+}
+@keyframes sSkeletonSweep {
+  0%   { background-position: 100% 0; }
+  100% { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-skeleton,
+  .skeleton-shimmer {
+    animation: none;
+  }
 }
 
 /* ── Testimonial infinite scroll ───────────────────────────────────── */
@@ -1345,3 +1362,8 @@ html:not([data-input="pointer"]) :is(a, button, input, textarea, select, [role="
     outline-color: Highlight !important;
   }
 }
+
+/* BottomNav morph (owner 2026-10-07): the page cross-fade must not ghost the tab bar. The bar
+   keeps its own live element through a route change, so the pill's spring is seen whole. */
+::view-transition-old(bottom-nav) { display: none; }
+::view-transition-new(bottom-nav) { animation: none; }

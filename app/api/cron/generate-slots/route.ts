@@ -7,6 +7,27 @@ import { verifyCronSecret } from "@/lib/cron-auth";
 import { zurichWallClockToUtc } from "@/lib/time/zurich";
 import { withCronRun } from "@/lib/cron-run";
 import { classifyOverlapBlocks } from "@/lib/slots/overlap";
+import { runWithConcurrency } from "@/lib/concurrency";
+import { createHash } from "node:crypto";
+
+// shortcut: a fixed share of Netlify's ~30s function limit (a 502 at 30.5s measured
+// 2026-11-17), leaving room for the capacity passes; a cut-short run reports the
+// deferred rows and the next night continues. Move generation into SQL if one night stops being enough.
+const GENERATE_BUDGET_MS = 18_000;
+const READ_CONCURRENCY = 4;
+const INSERT_CHUNK = 1000;
+const INSERT_CONCURRENCY = 4;
+
+// Same value as slot_day_key_summary.key_sum: sum of the first 32 bits of md5(staff|service|epoch seconds).
+// Max ~13k rows a day x 2^32 stays well inside Number's exact range.
+function keySum(rows: { staff_member_id: string; service_id: string; starts_at: string }[]): number {
+  let sum = 0;
+  for (const r of rows) {
+    const key = `${r.staff_member_id}|${r.service_id}|${Math.round(Date.parse(r.starts_at) / 1000)}`;
+    sum += parseInt(createHash("md5").update(key).digest("hex").slice(0, 8), 16);
+  }
+  return sum;
+}
 
 // Cron: Generate availability_slots from staff_schedules. Nightly.
 // Bridges staff_schedules -> availability_slots for the next 30 days.
@@ -28,28 +49,45 @@ export async function GET(req: NextRequest) {
   const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
   // Get all active salons (include categories for nail station limiting)
-  const { data: salons } = await admin
+  const { data: salons, error: salonsError } = await admin
     .from("salons")
     .select("id, categories, vacation_start, vacation_end")
     .eq("is_active", true);
+  if (salonsError) throw new Error(`salons read failed: ${salonsError.message}`);
 
+  const errors: string[] = [];
   let totalGenerated = 0;
   // RING 3b: lightweight stage timing + counts, returned in `stages` below
   // (passes through withCronRun into the response body for the GH-actions
   // log; cron_runs itself only stores ok/processed/duration_ms/errors).
   let slotsChecked = 0;
+  let daysSkipped = 0;
+  let rowsDeferred = 0;
   const slotGenStartedAt = Date.now();
+  const todayStr = now.toISOString().split("T")[0];
+  const lastDayStr = thirtyDaysFromNow.toISOString().split("T")[0];
 
-  for (const salon of salons ?? []) {
-    // Get closures for this salon
-    const { data: closures } = await admin
-      .from("salon_closures")
-      .select("start_date, end_date")
-      .eq("salon_id", salon.id)
-      .gte("end_date", now.toISOString().split("T")[0]);
+  type SlotRow = { salon_id: string; staff_member_id: string; service_id: string; starts_at: string; ends_at: string; status: "available" };
+  const pendingDays: { day: string; rows: SlotRow[] }[] = [];
+
+  // Batched per salon (2026-11-17): the old per-staff, per-time SELECT+INSERT loop sent
+  // ~60k sequential queries and hit Netlify's 30s limit every night (502, no cron_runs
+  // row), so no salon got new slots. Now: 2 parallel read rounds per salon, a per-day
+  // row count to skip days already complete, and bulk inserts that ignore duplicates.
+  const salonResults = await runWithConcurrency(salons ?? [], READ_CONCURRENCY, async (salon) => {
+    const [closuresRes, servicesRes, staffRes, summaryRes] = await Promise.all([
+      admin.from("salon_closures").select("start_date, end_date").eq("salon_id", salon.id).gte("end_date", todayStr),
+      admin.from("services").select("id, duration_minutes, buffer_minutes").eq("salon_id", salon.id),
+      admin.from("staff_members").select("id").eq("salon_id", salon.id).eq("is_active", true),
+      // "as any": slot_day_key_summary (migration 20261117115618) is not in lib/database.types.ts yet.
+      admin.rpc("slot_day_key_summary" as any, { p_salon_id: salon.id, p_from: todayStr, p_to: lastDayStr }),
+    ]);
+    for (const [what, res] of [["closures", closuresRes], ["services", servicesRes], ["staff", staffRes], ["day summary", summaryRes]] as const) {
+      if (res.error) throw new Error(`salon ${salon.id} ${what} read failed: ${res.error.message}`);
+    }
 
     const closureDates = new Set<string>();
-    for (const c of closures ?? []) {
+    for (const c of closuresRes.data ?? []) {
       const start = new Date(c.start_date);
       const end = new Date(c.end_date);
       for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
@@ -58,44 +96,48 @@ export async function GET(req: NextRequest) {
     }
 
     // All salon services (fallback list for staff with no explicit mappings).
-    const { data: salonServices } = await admin
-      .from("services")
-      .select("id, duration_minutes, buffer_minutes")
-      .eq("salon_id", salon.id);
-    const salonServiceIds = (salonServices ?? []).map((s) => s.id);
+    const salonServices = servicesRes.data ?? [];
+    const salonServiceIds = salonServices.map((s) => s.id);
     // Per-service duration+buffer, keyed by service_id: used so each generated
     // slot row's ends_at reflects its own service, not one shared per-staff value.
     const salonServiceDuration = new Map<string, number>();
-    for (const s of salonServices ?? []) {
+    for (const s of salonServices) {
       salonServiceDuration.set(s.id, (s.duration_minutes ?? 60) + (s.buffer_minutes ?? 0));
     }
 
-    // Get staff members
-    const { data: staffMembers } = await admin
-      .from("staff_members")
-      .select("id")
-      .eq("salon_id", salon.id)
-      .eq("is_active", true);
+    const staffIds = (staffRes.data ?? []).map((s) => s.id);
+    if (!staffIds.length) return;
 
-    for (const staff of staffMembers ?? []) {
-      // Get schedule
-      const { data: schedules } = await admin
-        .from("staff_schedules")
-        .select("*")
-        .eq("staff_member_id", staff.id);
+    // shortcut: one .in() read per table relies on a salon having < 1000 rows in each
+    // (largest live salon 2026-11-17: 48 staff_services links, 24 schedules); page these if a salon nears that.
+    const [schedRes, offRes, breaksRes, staffSvcRes] = await Promise.all([
+      admin.from("staff_schedules").select("*").in("staff_member_id", staffIds),
+      admin.from("staff_time_off").select("staff_member_id, start_date, end_date").in("staff_member_id", staffIds).eq("status", "approved").gte("end_date", todayStr),
+      admin.from("staff_breaks").select("staff_member_id, day_of_week, start_time, end_time").in("staff_member_id", staffIds),
+      admin.from("staff_services").select("staff_member_id, service_id, services(duration_minutes, buffer_minutes)").in("staff_member_id", staffIds),
+    ]);
+    for (const [what, res] of [["schedules", schedRes], ["time off", offRes], ["breaks", breaksRes], ["staff services", staffSvcRes]] as const) {
+      if (res.error) throw new Error(`salon ${salon.id} ${what} read failed: ${res.error.message}`);
+    }
+    const byStaff = <T extends { staff_member_id: string | null }>(rows: T[] | null) => {
+      const m = new Map<string, T[]>();
+      for (const r of rows ?? []) if (r.staff_member_id) m.set(r.staff_member_id, [...(m.get(r.staff_member_id) ?? []), r]);
+      return m;
+    };
+    const schedulesByStaff = byStaff(schedRes.data);
+    const timeOffByStaff = byStaff(offRes.data);
+    const breaksByStaff = byStaff(breaksRes.data);
+    const staffServicesByStaff = byStaff(staffSvcRes.data);
 
-      if (!schedules?.length) continue;
+    // Candidate rows for this salon, keyed by the date the loop below generates for.
+    const byDay = new Map<string, SlotRow[]>();
 
-      // Get time off
-      const { data: timeOff } = await admin
-        .from("staff_time_off")
-        .select("start_date, end_date")
-        .eq("staff_member_id", staff.id)
-        .eq("status", "approved")
-        .gte("end_date", now.toISOString().split("T")[0]);
+    for (const staffId of staffIds) {
+      const schedules = schedulesByStaff.get(staffId) ?? [];
+      if (!schedules.length) continue;
 
       const offDates = new Set<string>();
-      for (const to of timeOff ?? []) {
+      for (const to of timeOffByStaff.get(staffId) ?? []) {
         const start = new Date(to.start_date);
         const end = new Date(to.end_date);
         for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
@@ -103,27 +145,18 @@ export async function GET(req: NextRequest) {
         }
       }
 
-      // Get breaks
-      const { data: breaks } = await admin
-        .from("staff_breaks")
-        .select("day_of_week, start_time, end_time")
-        .eq("staff_member_id", staff.id);
-
-      // Get services assigned to this staff member
-      const { data: staffServices } = await admin
-        .from("staff_services")
-        .select("service_id, services(duration_minutes, buffer_minutes)")
-        .eq("staff_member_id", staff.id);
+      const breaks = breaksByStaff.get(staffId) ?? [];
+      const staffServices = staffServicesByStaff.get(staffId) ?? [];
 
       // Default to 60 min slots if no services assigned (grid step only; each row's
       // own ends_at below is derived per-service, see the duration map)
-      const slotDuration = staffServices?.[0]
+      const slotDuration = staffServices[0]
         ? ((staffServices[0].services as any)?.duration_minutes ?? 60) + ((staffServices[0].services as any)?.buffer_minutes ?? 0)
         : 60;
 
       // Per-service duration+buffer for this staff member's mapped services.
       const staffServiceDuration = new Map<string, number>();
-      for (const s of staffServices ?? []) {
+      for (const s of staffServices) {
         staffServiceDuration.set(s.service_id, ((s.services as any)?.duration_minutes ?? 60) + ((s.services as any)?.buffer_minutes ?? 0));
       }
 
@@ -155,7 +188,7 @@ export async function GET(req: NextRequest) {
         const dayEnd = zurichWallClockToUtc(dateStr, endH, endM);
 
         // Get breaks for this day
-        const dayBreaks = (breaks ?? []).filter((b) => b.day_of_week === dayOfWeek);
+        const dayBreaks = breaks.filter((b) => b.day_of_week === dayOfWeek);
 
         while (slotStart.getTime() + slotDuration * 60000 <= dayEnd.getTime()) {
           const slotEnd = new Date(slotStart.getTime() + slotDuration * 60000);
@@ -182,40 +215,27 @@ export async function GET(req: NextRequest) {
             // service). Matches the seed shape: N service rows per time.
             // service_id is NOT NULL; staff with no mappings can do ALL salon
             // services (same convention as the booking staff filter).
-            const serviceIds: string[] = staffServices?.length
+            const serviceIds: string[] = staffServices.length
               ? staffServices.map((s) => s.service_id)
               : salonServiceIds;
             if (!serviceIds.length) { slotStart = slotEnd; continue; }
 
             slotsChecked++;
-            // Existing rows for this staff+time (any service) in one query.
-            const { data: existingRows } = await admin
-              .from("availability_slots")
-              .select("service_id")
-              .eq("salon_id", salon.id)
-              .eq("staff_member_id", staff.id)
-              .eq("starts_at", slotStart.toISOString());
-            const existingSvc = new Set((existingRows ?? []).map((r) => r.service_id));
-
-            const missing = serviceIds.filter((id) => !existingSvc.has(id));
-            if (missing.length) {
-              await admin.from("availability_slots").insert(
-                missing.map((service_id) => {
-                  // ends_at from THIS service's own duration+buffer, not the shared
-                  // per-staff slotDuration (staff-service order is nondeterministic,
-                  // so slot[0]'s duration was stamping every other service wrong).
-                  const duration = staffServiceDuration.get(service_id) ?? salonServiceDuration.get(service_id) ?? slotDuration;
-                  return {
-                    salon_id: salon.id,
-                    staff_member_id: staff.id,
-                    service_id,
-                    starts_at: slotStart.toISOString(),
-                    ends_at: new Date(slotStart.getTime() + duration * 60000).toISOString(),
-                    status: "available",
-                  };
-                }),
-              );
-              totalGenerated += missing.length;
+            const dayRows = byDay.get(dateStr) ?? [];
+            byDay.set(dateStr, dayRows);
+            for (const service_id of serviceIds) {
+              // ends_at from THIS service's own duration+buffer, not the shared
+              // per-staff slotDuration (staff-service order is nondeterministic,
+              // so slot[0]'s duration was stamping every other service wrong).
+              const duration = staffServiceDuration.get(service_id) ?? salonServiceDuration.get(service_id) ?? slotDuration;
+              dayRows.push({
+                salon_id: salon.id,
+                staff_member_id: staffId,
+                service_id,
+                starts_at: slotStart.toISOString(),
+                ends_at: new Date(slotStart.getTime() + duration * 60000).toISOString(),
+                status: "available",
+              });
             }
           }
 
@@ -223,7 +243,42 @@ export async function GET(req: NextRequest) {
         }
       }
     }
+
+    // Candidates are Zurich wall-clock on dateStr, so the summary's Zurich-date bucket matches.
+    // A day is skipped only when its stored rows have the same count AND the same key
+    // fingerprint as its candidates, i.e. the stored set is exactly the candidate set.
+    const stored = new Map(((summaryRes.data as { day: string; total: number; key_sum: number | string }[] | null) ?? []).map((r) => [r.day, r]));
+    for (const [day, rows] of byDay) {
+      const s = stored.get(day);
+      if (s && s.total === rows.length && Number(s.key_sum) === keySum(rows)) { daysSkipped++; continue; }
+      pendingDays.push({ day, rows });
+    }
+  });
+  for (const r of salonResults) {
+    if (r.status === "rejected") errors.push(r.reason instanceof Error ? r.reason.message : String(r.reason));
   }
+
+  // Nearest days first across all salons, so a run cut short by the budget still fills the next days everywhere.
+  pendingDays.sort((a, b) => a.day.localeCompare(b.day));
+  const pendingRows = pendingDays.flatMap((p) => p.rows);
+  const chunks: SlotRow[][] = [];
+  for (let i = 0; i < pendingRows.length; i += INSERT_CHUNK) chunks.push(pendingRows.slice(i, i + INSERT_CHUNK));
+
+  const insertResults = await runWithConcurrency(chunks, INSERT_CONCURRENCY, async (chunk) => {
+    if (Date.now() - now.getTime() > GENERATE_BUDGET_MS) { rowsDeferred += chunk.length; return; }
+    // Existing (salon, service, staff, starts_at) rows are skipped by availability_slots_dedup_uniq.
+    const { error, count } = await admin.from("availability_slots").upsert(chunk, {
+      onConflict: "salon_id,service_id,staff_member_id,starts_at",
+      ignoreDuplicates: true,
+      count: "exact",
+    });
+    if (error) throw new Error(`slot insert of ${chunk.length} rows from ${chunk[0].starts_at} failed: ${error.message}`);
+    totalGenerated += count ?? 0;
+  });
+  for (const r of insertResults) {
+    if (r.status === "rejected") errors.push(r.reason instanceof Error ? r.reason.message : String(r.reason));
+  }
+  if (rowsDeferred) errors.push(`time budget reached: ${rowsDeferred} candidate rows deferred to the next run`);
 
   const slotGenerationElapsedMs = Date.now() - slotGenStartedAt;
 
@@ -243,9 +298,10 @@ export async function GET(req: NextRequest) {
   for (const salon of salons ?? []) {
     if (!salon.categories?.includes("nails")) continue;
     try {
-      const { data: stationConfig } = await admin
+      const { data: stationConfig, error: configErr } = await admin
         .from("nail_stations").select("station_count, sterilization_buffer_minutes")
-        .eq("salon_id", salon.id).single();
+        .eq("salon_id", salon.id).maybeSingle();
+      if (configErr) throw new Error(`nail_stations read failed: ${configErr.message}`);
       if (!stationConfig) continue;
 
       const stationCount = stationConfig.station_count;
@@ -263,16 +319,18 @@ export async function GET(req: NextRequest) {
         .eq("status", "blocked")
         .eq("block_reason", "capacity")
         .gte("starts_at", now.toISOString());
-      if (revertErr) console.error("[generate-slots] nail capacity-block revert failed for salon " + salon.id + ":", revertErr.message);
+      // Stop here on a failed revert: re-blocking over a partial revert would over-block.
+      if (revertErr) throw new Error(`capacity-block revert failed: ${revertErr.message}`);
 
       // Get all future available slots for this salon
-      const { data: slots } = await admin
+      const { data: slots, error: slotsErr } = await admin
         .from("availability_slots")
         .select("id, starts_at, ends_at")
         .eq("salon_id", salon.id)
         .eq("status", "available")
         .gte("starts_at", now.toISOString())
         .order("starts_at", { ascending: true });
+      if (slotsErr) throw new Error(`slot read failed: ${slotsErr.message}`);
 
       if (!slots?.length) continue;
 
@@ -291,11 +349,13 @@ export async function GET(req: NextRequest) {
         const { error: blockErr } = await admin.from("availability_slots")
           .update({ status: "blocked", block_reason: "capacity" })
           .eq("id", id);
-        if (blockErr) console.error("[generate-slots] nail capacity block failed for salon " + salon.id + " slot " + id + ":", blockErr.message);
+        if (blockErr) errors.push(`nail capacity block failed for salon ${salon.id} slot ${id}: ${blockErr.message}`);
       }
     } catch (err) {
-      // Station check failure must NEVER break slot generation for other salons
+      // Station check failure must NEVER break slot generation for other salons, but it is a
+      // red run: the salon may be left over its station capacity until the next pass.
       console.error(`[generate-slots] Station limiting failed for salon ${salon.id}:`, err);
+      errors.push(`nail station limiting failed for salon ${salon.id}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -312,9 +372,10 @@ export async function GET(req: NextRequest) {
   for (const salon of salons ?? []) {
     if (!salon.categories?.includes("barbershop")) continue;
     try {
-      const { data: chairConfig } = await admin
+      const { data: chairConfig, error: configErr } = await admin
         .from("barber_chairs").select("chair_count, buffer_minutes")
-        .eq("salon_id", salon.id).single();
+        .eq("salon_id", salon.id).maybeSingle();
+      if (configErr) throw new Error(`barber_chairs read failed: ${configErr.message}`);
       if (!chairConfig) continue;
 
       const chairCount = chairConfig.chair_count;
@@ -329,15 +390,17 @@ export async function GET(req: NextRequest) {
         .eq("status", "blocked")
         .eq("block_reason", "capacity")
         .gte("starts_at", now.toISOString());
-      if (revertErr) console.error("[generate-slots] barber capacity-block revert failed for salon " + salon.id + ":", revertErr.message);
+      // Stop here on a failed revert: re-blocking over a partial revert would over-block.
+      if (revertErr) throw new Error(`capacity-block revert failed: ${revertErr.message}`);
 
-      const { data: slots } = await admin
+      const { data: slots, error: slotsErr } = await admin
         .from("availability_slots")
         .select("id, starts_at, ends_at")
         .eq("salon_id", salon.id)
         .eq("status", "available")
         .gte("starts_at", now.toISOString())
         .order("starts_at", { ascending: true });
+      if (slotsErr) throw new Error(`slot read failed: ${slotsErr.message}`);
 
       if (!slots?.length) continue;
 
@@ -351,10 +414,11 @@ export async function GET(req: NextRequest) {
         const { error: blockErr } = await admin.from("availability_slots")
           .update({ status: "blocked", block_reason: "capacity" })
           .eq("id", id);
-        if (blockErr) console.error("[generate-slots] barber capacity block failed for salon " + salon.id + " slot " + id + ":", blockErr.message);
+        if (blockErr) errors.push(`barber capacity block failed for salon ${salon.id} slot ${id}: ${blockErr.message}`);
       }
     } catch (err) {
       console.error(`[generate-slots] Chair limiting failed for salon ${salon.id}:`, err);
+      errors.push(`barber chair limiting failed for salon ${salon.id}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
@@ -363,10 +427,11 @@ export async function GET(req: NextRequest) {
   return {
     generated: totalGenerated,
     processed: totalGenerated,
+    ...(errors.length ? { errors } : {}),
     // RING 3b: per-stage timing + counts for the GH-actions cron log (not
     // persisted to cron_runs, which only keeps ok/processed/duration_ms/errors).
     stages: {
-      slotGeneration: { elapsedMs: slotGenerationElapsedMs, slotsChecked, slotsInserted: totalGenerated },
+      slotGeneration: { elapsedMs: slotGenerationElapsedMs, slotsChecked, daysSkipped, rowsDeferred, slotsInserted: totalGenerated },
       nailCapacity: { elapsedMs: nailElapsedMs, slotsChecked: nailSlotsChecked, slotsBlocked: nailSlotsBlocked },
       barberCapacity: { elapsedMs: barberElapsedMs, slotsChecked: barberSlotsChecked, slotsBlocked: barberSlotsBlocked },
     },

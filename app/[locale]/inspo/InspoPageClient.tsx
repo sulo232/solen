@@ -649,10 +649,10 @@ function DiscoverPageContent() {
                     // (FLOORS LAW 8). Selected ink-fill state untouched, not the "different style" he
                     // flagged. mockup-ok: owner-directed literal fix, values measured off shipped
                     // components, not invented.
-                    className={`inline-flex h-10 shrink-0 items-center rounded-card px-3.5 text-xs font-heading font-medium transition-colors duration-150 ${
+                    className={`inline-flex h-10 shrink-0 items-center rounded-card px-3.5 text-[13px] leading-[18px] font-heading font-[600] transition-colors duration-150 ${
                       sel
                         ? "relative z-10 border border-s-ink bg-s-ink text-white"
-                        : "border border-s-border bg-white text-s-ink-2 shadow-[0_2px_8px_0_rgba(0,0,0,0.07)] hover:text-s-ink"
+                        : "border border-s-border bg-white text-s-ink-2 hover:text-s-ink"
                     } ${sel ? "animate-[inspo-pillpop_.24s_cubic-bezier(.34,1.56,.64,1)]" : ""}`}
                   >
                     {label}
@@ -701,8 +701,8 @@ function DiscoverPageContent() {
                     ? <img src={cover} alt="" className="h-full w-full object-cover" />
                     : <span className="h-full w-full bg-s-bg-sunken" />}
                 </span>
-                <span className={`w-full text-center font-heading text-[12px] transition-colors duration-150 ${
-                  sel ? "rounded-pill bg-s-bg-sunken py-1 font-semibold text-s-ink" : "font-medium text-s-ink-2"
+                <span className={`w-full text-center font-heading text-[13px] leading-[18px] font-[600] transition-colors duration-150 ${
+                  sel ? "rounded-pill bg-s-bg-sunken py-1 text-s-ink" : "text-s-ink-2"
                 }`}>
                   {tTabs(key)}
                 </span>

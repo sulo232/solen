@@ -110,13 +110,13 @@ export default function WaitlistModal({
             <div className="mb-4 grid h-16 w-16 place-items-center rounded-full bg-s-success/10">
               <Check size={30} className="text-s-success" />
             </div>
-            <h2 className="font-heading text-xl font-bold text-s-ink">{t('successTitle')}</h2>
-            <p className="mt-2 text-sm text-s-ink-2">
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{t('successTitle')}</h2>
+            <p className="mt-2 text-[14px] font-[400] leading-5 text-s-ink-2">
               {t('successBody', { salon: salonName, date: dateLabel })}
             </p>
             <button
               onClick={onClose}
-              className="mt-6 w-full rounded-btn border border-s-border bg-white py-3.5 font-heading text-sm font-semibold text-s-ink transition-colors hover:border-s-ink/30"
+              className="mt-6 w-full rounded-btn border border-s-border bg-white py-3.5 font-heading text-[14px] font-[600] leading-5 text-s-ink transition-colors hover:border-s-ink/30"
             >
               {t('browseOther')}
             </button>
@@ -124,35 +124,35 @@ export default function WaitlistModal({
         ) : (
           <>
             <div className="flex items-start justify-between">
-              <h2 className="font-heading text-xl font-bold leading-tight text-s-ink">{t('title')}</h2>
+              <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{t('title')}</h2>
               <button onClick={onClose} aria-label={t('close')} className="-mr-1 p-1 text-s-ink/40">
                 <X size={20} strokeWidth={2.2} />
               </button>
             </div>
-            <p className="mt-1.5 mb-4 text-sm text-s-ink-2">{t('lead')}</p>
+            <p className="mt-1.5 mb-4 text-[14px] font-[400] leading-5 text-s-ink-2">{t('lead')}</p>
 
             <div className="mb-5 rounded-2xl bg-s-bg-sunken px-4 py-3">
-              <div className="flex justify-between py-0.5 text-[13px]">
+              <div className="flex justify-between py-0.5 text-[14px] font-[400] leading-5">
                 <span className="text-s-ink-2">{t('salonLabel')}</span>
                 <span className="font-semibold text-s-ink">{salonName}</span>
               </div>
               {serviceName && (
-                <div className="flex justify-between py-0.5 text-[13px]">
+                <div className="flex justify-between py-0.5 text-[14px] font-[400] leading-5">
                   <span className="text-s-ink-2">{t('serviceLabel')}</span>
                   <span className="font-semibold text-s-ink">{serviceName}</span>
                 </div>
               )}
-              <div className="flex justify-between py-0.5 text-[13px]">
+              <div className="flex justify-between py-0.5 text-[14px] font-[400] leading-5">
                 <span className="text-s-ink-2">{t('dateLabel')}</span>
                 <span className="font-semibold text-s-ink">{dateLabel}</span>
               </div>
-              <div className="flex justify-between py-0.5 text-[13px]">
+              <div className="flex justify-between py-0.5 text-[14px] font-[400] leading-5">
                 <span className="text-s-ink-2">{t('staffLabel')}</span>
                 <span className="font-semibold text-s-ink">{staff?.name ?? t('staffAny')}</span>
               </div>
             </div>
 
-            <p className="mb-2 font-heading text-xs font-bold uppercase tracking-[.04em] text-s-ink-2">
+            <p className="mb-2 font-heading text-[13px] font-[600] leading-[18px] text-s-ink-2">
               {t('preferredTime')}
             </p>
             <div className="mb-5 flex flex-wrap gap-2">
@@ -161,23 +161,23 @@ export default function WaitlistModal({
                   key={tr}
                   type="button"
                   onClick={() => setTimeRange(tr)}
-                  className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                    timeRange === tr
-                      ? 'border-s-ink bg-s-bg-sunken text-s-ink'
-                      : 'border-s-border text-s-ink hover:border-s-ink/30'
-                  }`}
+                  className={`rounded-full border px-4 py-2 text-[14px] font-[500] leading-5 transition-colors ${
+ timeRange === tr
+ ? 'border-s-ink bg-s-bg-sunken text-s-ink'
+ : 'border-s-border text-s-ink hover:border-s-ink/30'
+ }`}
                 >
                   {timeLabel(tr)}
                 </button>
               ))}
             </div>
 
-            {error && <p className="mb-3 text-center text-sm text-s-error">{error}</p>}
+            {error && <p className="mb-3 text-center text-[14px] font-[400] leading-5 text-s-error">{error}</p>}
 
             <button
               onClick={handleSubmit}
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-btn bg-s-ink py-3.5 font-heading text-sm font-semibold text-white transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.98] disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-btn bg-s-ink py-3.5 font-heading text-[14px] font-[600] leading-5 text-white transition-[transform,filter] duration-150 hover:brightness-[1.06] active:scale-[0.98] disabled:opacity-50"
             >
               {submitting ? t('submitting') : t('submit')}
             </button>

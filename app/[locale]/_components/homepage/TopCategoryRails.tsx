@@ -30,8 +30,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Section, SectionFrame, SectionTitle, ScrollRow } from "./SectionHeader";
 import { SalonCard } from "./SalonCard";
 import type { SalonCardDataMap } from "./salonCardData";
-import type { SalonCardCategory } from "../salon/_shared";
-import { SALON_CATEGORY_SLUGS } from "@/lib/validations";
+import { SALON_CARD_CATEGORIES, type SalonCardCategory } from "../salon/_shared";
 import { nameForLocale, type ServiceNameLocale } from "@/lib/min-price-service";
 
 const CATEGORY_ROUTE: Record<SalonCardCategory, { route: string; label: string }> = {
@@ -52,6 +51,9 @@ interface CategoryRailSalon {
   city: string | null;
   priceFromCHF: number | null;
   priceFromServiceNames: Record<ServiceNameLocale, string | null> | null;
+  /** True when a staff price differs: keep "from" wording. */
+  priceVaries: boolean;
+  walkIn: boolean;
 }
 
 /** One category's "Top X" rail. Self-hides at < 2 salons, same floor CategoryMobileRails.tsx's own
@@ -95,9 +97,11 @@ function CategoryRail({
               photoUrl={s.photoUrl ?? undefined}
               variant="availability"
               priceFromCHF={s.priceFromCHF}
+              priceVaries={s.priceVaries ?? false}
               priceFromService={nameForLocale(s.priceFromServiceNames, locale)}
               postalCode={s.postalCode ?? undefined}
               city={s.city ?? undefined}
+              walkIn={s.walkIn}
             />
           ))}
         </ScrollRow>
@@ -126,7 +130,7 @@ export default function TopCategoryRails({
 
   return (
     <>
-      {(SALON_CATEGORY_SLUGS as SalonCardCategory[]).map((cat) => {
+      {SALON_CARD_CATEGORIES.map((cat) => {
         const ids = idsByCategory[cat] ?? [];
         const salons: CategoryRailSalon[] = ids
           .map((id) => {
@@ -143,6 +147,8 @@ export default function TopCategoryRails({
               city: real.city,
               priceFromCHF: real.priceFromCHF,
               priceFromServiceNames: real.priceFromServiceNames,
+              priceVaries: real.priceVaries,
+              walkIn: real.walkIn,
             };
           })
           .filter((row): row is CategoryRailSalon => row !== null);

@@ -178,7 +178,7 @@ export default function StaffProfilePage({
   if (!staff) {
     return (
       <div className="grid min-h-[60vh] place-items-center bg-white px-6 text-center">
-        <p className="text-[15px] text-s-ink-2">Profil nicht gefunden.</p>
+        <p className="text-[14px] font-[400] leading-5 text-s-ink-2">Profil nicht gefunden.</p>
       </div>
     );
   }
@@ -215,7 +215,7 @@ export default function StaffProfilePage({
   return (
     <div className="flex min-h-screen flex-col bg-white pb-24">
       {/* Top bar — back (left) + name on scroll */}
-      <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-s-border bg-white px-3 py-2.5">
+      <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-s-border bg-white px-4 py-2.5">
         {onClose ? (
           <button type="button" onClick={onClose} aria-label={t("close")} className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-s-bg-sunken">
             <X size={20} strokeWidth={2.2} className="text-s-ink" />
@@ -229,10 +229,10 @@ export default function StaffProfilePage({
             {staff.avatar_url ? (
               <Image src={staff.avatar_url} alt="" width={28} height={28} className="h-full w-full object-cover" />
             ) : (
-              <span className="text-[12px] font-semibold text-s-ink-2">{staff.name.charAt(0)}</span>
+              <span className="text-[13px] font-[600] leading-[18px] text-s-ink-2">{staff.name.charAt(0)}</span>
             )}
           </span>
-          <span className="truncate font-heading text-[15px] font-semibold text-s-ink">{staff.name}</span>
+          <span className="truncate font-heading text-[14px] font-[600] leading-5 text-s-ink">{staff.name}</span>
         </div>
         {/* Mockup 18 (approved 2026-06-11): share, native share with clipboard fallback */}
         <button
@@ -246,19 +246,19 @@ export default function StaffProfilePage({
       </div>
 
       {/* Centered hero */}
-      <div ref={heroRef} className="flex flex-col items-center px-5 pt-6 text-center">
+      <div ref={heroRef} className="flex flex-col items-center px-4 pt-6 text-center">
         <Avatar src={staff.avatar_url} name={staff.name} size={104} />
-        <h1 className="mt-3 font-heading text-[24px] font-bold leading-tight tracking-[-0.01em] text-s-ink">{staff.name}</h1>
-        {langRole && <p className="mt-1 text-[14px] text-s-ink-2">{langRole}</p>}
+        <h1 className="mt-3 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{staff.name}</h1>
+        {langRole && <p className="mt-1 text-[14px] font-[400] leading-5 text-s-ink-2">{langRole}</p>}
         <div className="mt-2 flex items-center gap-3">
           {staff.average_rating != null && staff.average_rating > 0 && staff.review_count != null && (
-            <button type="button" onClick={() => goTo("reviews")} className="inline-flex items-center gap-1 text-[14px] transition-opacity hover:opacity-80" aria-label={t("viewReviewsCountAria", { count: staff.review_count })}>
+            <button type="button" onClick={() => goTo("reviews")} className="inline-flex items-center gap-1 text-[14px] font-[400] leading-5 transition-opacity hover:opacity-80" aria-label={t("viewReviewsCountAria", { count: staff.review_count })}>
               <RatingStars value={staff.average_rating} size="lg" className="font-semibold text-s-ink" />
               <span className="text-s-accent underline-offset-2 hover:underline">({staff.review_count})</span>
             </button>
           )}
           {staff.instagram_url && (
-            <a href={staff.instagram_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[14px] text-s-ink-2 transition-colors hover:text-s-accent">
+            <a href={staff.instagram_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[14px] font-[400] leading-5 text-s-ink-2 transition-colors hover:text-s-accent">
               <Instagram size={14} strokeWidth={1.6} />
               Instagram
             </a>
@@ -267,7 +267,7 @@ export default function StaffProfilePage({
         {/* Mockup 18: Fresha stats row — only rendered with REAL data, never fabricated */}
         {staff.appointments_completed != null && staff.appointments_completed > 0 && (
           <div className="mt-4 w-full max-w-[340px]">
-            <div className="flex items-center justify-between border-t border-s-border/70 py-2.5 text-[14px]">
+            <div className="flex items-center justify-between border-t border-s-border/70 py-2.5 text-[14px] font-[400] leading-5">
               <span className="font-semibold text-s-ink">Abgeschlossene Termine</span>
               <span className="tabular-nums text-s-ink-2">{staff.appointments_completed}</span>
             </div>
@@ -286,10 +286,10 @@ export default function StaffProfilePage({
                 key={t}
                 type="button"
                 onClick={() => goTo(t)}
-                className={`shrink-0 rounded-full px-4 py-2 font-heading text-[13px] font-semibold transition-colors ${
-                  // mockup-ok: locked selected-state contract (CLAUDE.md design contract, gate no-black-selected), gray sunken, never ink fill
-                  on ? "bg-s-bg-sunken text-s-ink font-semibold border border-s-border" : "border border-s-border text-s-ink hover:border-s-ink/25"
-                }`}
+                className={`shrink-0 rounded-full px-4 py-2 font-heading text-[13px] font-[600] leading-[18px] transition-colors ${
+ // mockup-ok: locked selected-state contract (CLAUDE.md design contract, gate no-black-selected), gray sunken, never ink fill
+ on ? "bg-s-bg-sunken text-s-ink border border-s-border" : "border border-s-border text-s-ink hover:border-s-ink/25"
+ }`}
               >
                 {TAB_LABEL[t]}
                 {count != null && count > 0 && <span className={on ? "text-white/70" : "text-s-ink/45"}> {count}</span>}
@@ -300,33 +300,33 @@ export default function StaffProfilePage({
       </div>
 
       {/* About */}
-      <section ref={setRef("about")} data-tab="about" className="scroll-mt-[112px] px-5 pt-6">
+      <section ref={setRef("about")} data-tab="about" className="scroll-mt-[112px] px-4 pt-6">
         {(staff.appointments_completed || staff.clients_served) ? (
           <div className="mb-6 divide-y divide-s-ink/[0.06] rounded-input border border-s-border">
             {staff.appointments_completed ? (
               <div className="flex items-center justify-between px-4 py-3">
-                <span className="text-[14px] text-s-ink-2">Abgeschlossene Termine</span>
-                <span className="font-body text-[15px] font-semibold text-s-ink tabular-nums">{staff.appointments_completed}</span>
+                <span className="text-[14px] font-[400] leading-5 text-s-ink-2">Abgeschlossene Termine</span>
+                <span className="font-body text-[14px] font-[600] leading-5 text-s-ink tabular-nums">{staff.appointments_completed}</span>
               </div>
             ) : null}
             {staff.clients_served ? (
               <div className="flex items-center justify-between px-4 py-3">
-                <span className="text-[14px] text-s-ink-2">Betreute Kund:innen</span>
-                <span className="font-body text-[15px] font-semibold text-s-ink tabular-nums">{staff.clients_served}</span>
+                <span className="text-[14px] font-[400] leading-5 text-s-ink-2">Betreute Kund:innen</span>
+                <span className="font-body text-[14px] font-[600] leading-5 text-s-ink tabular-nums">{staff.clients_served}</span>
               </div>
             ) : null}
           </div>
         ) : null}
-        {staff.bio && <p className="text-[15px] leading-relaxed text-s-ink/75">{staff.bio}</p>}
+        {staff.bio && <p className="text-[14px] font-[400] leading-5 text-s-ink/75">{staff.bio}</p>}
         {staff.years_experience != null && staff.years_experience > 0 && (
-          <p className="mt-4 text-[14px] text-s-ink-2">{staff.years_experience} Jahre Erfahrung</p>
+          <p className="mt-4 text-[14px] font-[400] leading-5 text-s-ink-2">{staff.years_experience} Jahre Erfahrung</p>
         )}
         {staff.languages && staff.languages.length > 0 && (
           <div className="mt-6">
-            <p className="mb-2.5 font-heading text-[16px] font-bold text-s-ink">Sprachen</p>
+            <p className="mb-2.5 font-heading text-[16px] font-[500] leading-[22px] text-s-ink">Sprachen</p>
             <div className="flex flex-wrap gap-2">
               {staff.languages.map((l) => (
-                <span key={l} className="rounded-full bg-s-bg-sunken px-3.5 py-1.5 text-[13px] font-medium text-s-ink">
+                <span key={l} className="rounded-full bg-s-bg-sunken px-3.5 py-1.5 text-[13px] font-[600] leading-[18px] text-s-ink">
                   {LANG[l] ?? l.toUpperCase()}
                 </span>
               ))}
@@ -341,19 +341,19 @@ export default function StaffProfilePage({
 
       {/* Leistungen */}
       {services.length > 0 && (
-        <section ref={setRef("services")} data-tab="services" className="scroll-mt-[112px] px-5 pt-9">
-          <p className="mb-4 font-heading text-[18px] font-bold text-s-ink">Leistungen</p>
+        <section ref={setRef("services")} data-tab="services" className="scroll-mt-[112px] px-4 pt-9">
+          <p className="mb-4 font-heading text-[16px] font-[500] leading-[22px] text-s-ink">Leistungen</p>
           {/* Atelier grouped card (owner 2026-06-11): rows + dividers in one card */}
-          <div className="overflow-hidden rounded-[24px] border border-s-border bg-white shadow-whisper">
+          <div className="overflow-hidden rounded-[24px] border border-s-border bg-white">
             {visibleServices.map((s) => (
               <div key={s.id} className="flex items-center justify-between gap-3 border-t border-s-border px-5 py-[18px] first:border-t-0">
                 <div className="min-w-0">
-                  <div className="text-[15px] font-semibold text-s-ink">{sName(s)}</div>
-                  <div className="mt-1 text-[13px] text-s-ink-2 tabular-nums">
+                  <div className="text-[14px] font-[600] leading-5 text-s-ink">{sName(s)}</div>
+                  <div className="mt-1 text-[14px] font-[400] leading-5 text-s-ink-2 tabular-nums">
                     {s.duration_minutes} Min {formatCurrency(s.price, locale)}
                   </div>
                 </div>
-                <Link href={`${bookHref}&service=${s.id}`} className="shrink-0 rounded-full border border-s-border px-5 py-2.5 font-heading text-[14px] font-semibold text-s-ink transition-colors hover:border-s-ink/30">
+                <Link href={`${bookHref}&service=${s.id}`} className="shrink-0 rounded-full border border-s-border px-5 py-2.5 font-heading text-[14px] font-[600] leading-5 text-s-ink transition-colors hover:border-s-ink/30">
                   Buchen
                 </Link>
               </div>
@@ -363,7 +363,7 @@ export default function StaffProfilePage({
             <button
               type="button"
               onClick={() => setShowAllServices((v) => !v)}
-              className="mt-3 w-full rounded-full border border-s-border py-3 font-heading text-[14px] font-semibold text-s-ink transition-colors hover:border-s-ink/25"
+              className="mt-3 w-full rounded-full border border-s-border py-3 font-heading text-[14px] font-[600] leading-5 text-s-ink transition-colors hover:border-s-ink/25"
             >
               {showAllServices ? "Weniger anzeigen" : `Alle ${services.length} Leistungen ansehen`}
             </button>
@@ -372,12 +372,12 @@ export default function StaffProfilePage({
       )}
 
       {/* Portfolio */}
-      <section ref={setRef("portfolio")} data-tab="portfolio" className="scroll-mt-[112px] px-5 pt-9">
-        <p className="mb-4 font-heading text-[18px] font-bold text-s-ink">
+      <section ref={setRef("portfolio")} data-tab="portfolio" className="scroll-mt-[112px] px-4 pt-9">
+        <p className="mb-4 font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
           Portfolio{portfolio.length > 0 && <span className="text-s-ink/45"> {portfolio.length}</span>}
         </p>
         {portfolio.length === 0 ? (
-          <p className="py-2 text-[14px] italic text-s-ink-2">Noch kein Portfolio vorhanden.</p>
+          <p className="py-2 text-[14px] font-[400] leading-5 italic text-s-ink-2">Noch kein Portfolio vorhanden.</p>
         ) : (
           <div className="grid grid-cols-3 gap-2">
             {portfolioShown.map((img, i) => {
@@ -392,7 +392,7 @@ export default function StaffProfilePage({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={img.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
                   {isLast && (
-                    <span className="absolute inset-0 grid place-items-center bg-s-ink/55 font-heading text-[18px] font-bold text-white">
+                    <span className="absolute inset-0 grid place-items-center bg-s-ink/55 font-heading text-[16px] font-[500] leading-[22px] text-white">
                       +{portfolioOverflow + 1}
                     </span>
                   )}
@@ -404,8 +404,8 @@ export default function StaffProfilePage({
       </section>
 
       {/* Bewertungen */}
-      <section ref={setRef("reviews")} data-tab="reviews" className="scroll-mt-[112px] px-5 pb-2 pt-9">
-        <p className="mb-4 font-heading text-[18px] font-bold text-s-ink">{t("reviews")}</p>
+      <section ref={setRef("reviews")} data-tab="reviews" className="scroll-mt-[112px] px-4 pb-2 pt-9">
+        <p className="mb-4 font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{t("reviews")}</p>
         {aggregateRating != null && staff.review_count != null && staff.review_count > 0 && (
         <div className="mb-6 flex items-baseline gap-2.5">
           <div className="flex items-center gap-0.5">
@@ -413,12 +413,12 @@ export default function StaffProfilePage({
               <Star key={i} size={18} strokeWidth={1.9} stroke="none" className={i < Math.floor(aggregateRating) ? "fill-s-star" : "fill-s-border"} />
             ))}
           </div>
-          <span className="font-body text-[18px] font-semibold tabular-nums text-s-ink">{aggregateRating.toFixed(1)}</span>
-          <span className="text-[14px] text-s-accent">({staff.review_count})</span>
+          <span className="font-body text-[16px] font-[500] leading-[22px] tabular-nums text-s-ink">{aggregateRating.toFixed(1)}</span>
+          <span className="text-[14px] font-[400] leading-5 text-s-accent">({staff.review_count})</span>
         </div>
         )}
         {reviews.length === 0 ? (
-          <p className="text-[14px] italic text-s-ink-2">{t("noReviewsModeration")}</p>
+          <p className="text-[14px] font-[400] leading-5 italic text-s-ink-2">{t("noReviewsModeration")}</p>
         ) : (
           <>
             <div className="space-y-7">
@@ -429,12 +429,12 @@ export default function StaffProfilePage({
                     <div className="flex items-center gap-2.5">
                       <Avatar src={r.profiles?.avatar_url} name={who} size={40} />
                       <div className="min-w-0">
-                        <div className="truncate text-[14px] font-semibold text-s-ink">{who}</div>
-                        <div className="text-[12px] text-s-ink-2">{fmtDate(r.created_at)}</div>
+                        <div className="truncate text-[14px] font-[600] leading-5 text-s-ink">{who}</div>
+                        <div className="text-[14px] font-[400] leading-5 text-s-ink-2">{fmtDate(r.created_at)}</div>
                       </div>
                     </div>
                     <RatingStars value={r.rating} mode="five" size="md" className="mt-2.5" />
-                    {r.comment && <p className="mt-2.5 text-[14px] leading-relaxed text-s-ink-2">{r.comment}</p>}
+                    {r.comment && <p className="mt-2.5 text-[14px] font-[400] leading-5 text-s-ink-2">{r.comment}</p>}
                   </article>
                 );
               })}
@@ -489,7 +489,7 @@ export default function StaffProfilePage({
           <button
             type="button"
             onClick={() => onSelect(staff.id)}
-            className="flex w-full items-center justify-center gap-2 rounded-btn bg-s-ink py-3.5 font-heading text-[15px] font-semibold text-white transition-[filter] hover:brightness-[1.06]"
+            className="flex w-full items-center justify-center gap-2 rounded-btn bg-s-ink py-3.5 font-heading text-[15px] font-[600] text-white transition-[filter] hover:brightness-[1.06]"
           >
             <Check size={18} strokeWidth={1.9} />
             Auswählen
@@ -497,7 +497,7 @@ export default function StaffProfilePage({
         ) : (
           <Link
             href={bookHref}
-            className="flex w-full items-center justify-center rounded-btn bg-s-ink py-3.5 font-heading text-[15px] font-semibold text-white transition-[filter] hover:brightness-[1.06]"
+            className="flex w-full items-center justify-center rounded-btn bg-s-ink py-3.5 font-heading text-[15px] font-[600] text-white transition-[filter] hover:brightness-[1.06]"
           >
             Termin buchen
           </Link>

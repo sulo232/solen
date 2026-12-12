@@ -66,6 +66,7 @@ vi.mock("@/lib/bookings/authorize", () => ({ resolveBookingActor: vi.fn() }));
 vi.mock("@/lib/bookings/claim-slot", () => ({
   claimSlot: vi.fn(() => Promise.resolve({ claimed: true, error: null })),
 }));
+vi.mock("@/lib/slots/booking-window", () => ({ loadBookingWindow: vi.fn(async () => () => true) }));
 
 const LOYALTY_IDS = {
   salonId: "9bdcb5b0-974a-4d4f-abe8-ebb30b12e9e2",
@@ -111,7 +112,7 @@ const BOOKING = {
   user_id: "1789e604-6cc3-4093-b9de-a79a663a5e17",
   salon_id: "9bdcb5b0-974a-4d4f-abe8-ebb30b12e9e2",
   service_id: "e57bfd7a-0551-46d5-adcd-f7e7350f78a2",
-  staff_member_id: null,
+  staff_member_id: "6c3426fd-4e0a-44c6-831e-138104e3f28a",
   slot_id: "de03e0ea-b683-40b7-80d4-e09af04b5728",
   starts_at: "2027-01-15T09:00:00.000Z",
   ends_at: "2027-01-15T09:30:00.000Z",
@@ -134,18 +135,16 @@ async function runReschedule(opts: {
   (authorize.resolveBookingActor as ReturnType<typeof vi.fn>).mockResolvedValue({
     actor: opts.actor ?? "customer", booking, userId: booking.user_id,
   });
-  sessionDbStub = makeDbStub([ok({ id: "new-slot-1" })]);
-  const updated = { ...booking, slot_id: "new-slot-1", starts_at: NEW_START, ends_at: NEW_END };
+  sessionDbStub = makeDbStub([ok({ id: "new-slot-1", salon_id: booking.salon_id, service_id: booking.service_id, staff_member_id: booking.staff_member_id, starts_at: NEW_START, ends_at: NEW_END, price_override: null, status: "available" })]);
+  const updated = { id: booking.id, slot_id: "new-slot-1", starts_at: NEW_START, ends_at: NEW_END };
   const script: StubResult[] = opts.casWins === false
-    ? [ok(null), ok(null)] // CAS lost -> release claimed slot
+    ? []
     : [
-        ok(updated), // bookings CAS update
-        ok(null), // free old slot
         ...(booking.user_id ? [opts.profile ?? ok({ locale: "fr", notification_email: true })] : []),
         ok(SERVICE), // services
         ok({ name: "Salon Coiffure" }), // salons
       ];
-  adminDbStub = withAuth(makeDbStub(script), opts.authEmail === undefined ? "cust@example.com" : opts.authEmail);
+  adminDbStub = withAuth(makeDbStub(script, async () => opts.casWins === false ? { data: null, error: { message: "conflict", code: "P0002" } } : ok(booking.id)), opts.authEmail === undefined ? "cust@example.com" : opts.authEmail);
   const { POST } = await import("@/app/api/bookings/[id]/reschedule/route");
   const res = await POST(
     jsonReq("http://localhost/api/bookings/x/reschedule", { new_starts_at: NEW_START, new_ends_at: NEW_END }),

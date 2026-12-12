@@ -10,7 +10,7 @@ import { FROST_GLASS } from "@/lib/frost-glass";
  * BackButton — the canonical back affordance (CONTRADICTIONS.md §4).
  * Layer 1 (chrome). Variant follows CONTROL_ELEVATION (V3-D420):
  *   glass — sits OVER a photo (hero, gallery); frosted white via shared FROST_GLASS
- *   flat  — on calm white/stone chrome; white + hairline, sink on hover, no shadow
+ *   flat  — on calm white/stone chrome; flat grey fill (Uber), darker on hover, no shadow
  *
  * Replaces 4 hand-rolled frosted back buttons (SalonHero, SalonStickyTabNav,
  * BookingWizard, Breadcrumb).
@@ -41,30 +41,46 @@ export type BackButtonProps =
 // rounded-full, s-border + shadow-elevation-2 for the flat variant, the
 // text-s-ink chevron), unchanged, only shared between the button and the new
 // Link render path below so both stay visually identical, no new appearance.
-const backButtonClassName = (variant: BackButtonVariant, className?: string) =>
+// Owner 2026-10-07: the 44px circle looked too big beside the 38px share and save circles, and
+// the 18px chevron too small inside it. The hit area stays 44 (touch floor); the visible circle is
+// 38, matching share and save, and the chevron is 22 so its weight matches their 18px icons.
+const backButtonClassName = (className?: string) =>
   cn(
-    "grid h-11 w-11 place-items-center rounded-full transition-[transform,background-color] duration-150 active:scale-[0.94] active:duration-[80ms] active:ease-glide",
-    variant === "flat" && "border border-s-border bg-white hover:bg-s-bg-sunken shadow-elevation-2",
+    "group grid h-11 w-11 place-items-center rounded-full transition-transform duration-150 active:scale-[0.94] active:duration-[80ms] active:ease-glide",
     className,
+  );
+
+/** The visible circle of the back button. Exported so every circled chevron (home and search
+ *  section arrows) draws the exact same control. */
+export const backCircleClassName = (variant: BackButtonVariant) =>
+  cn(
+    "grid h-[38px] w-[38px] place-items-center rounded-full transition-colors duration-150", // mockup-ok: matches the PDP share/save circles, owner 2026-10-07
+    // Owner 2026-10-22, Uber: a flat grey circle on white, no border, no shadow.
+    variant === "flat" && "bg-s-bg-sunken group-hover:bg-s-border",
   );
 
 export const BackButton = React.forwardRef<
   HTMLButtonElement | HTMLAnchorElement,
   BackButtonProps
 >(function BackButton(props, ref) {
+  const variant = props.variant ?? "flat";
   const glyph = (
-    <ChevronLeft size={18} strokeWidth={1.9} aria-hidden className="text-s-ink" />
+    <span
+      style={variant === "glass" ? FROST_GLASS : undefined}
+      className={backCircleClassName(variant)}
+    >
+      <ChevronLeft size={22} strokeWidth={2.2} aria-hidden className="text-s-ink" />
+    </span>
   );
 
   if (props.href !== undefined) {
-    const { variant = "flat", label, className, href, ...rest } = props;
+    const { variant: _variant, label, className, href, ...rest } = props;
     return (
       <Link
         ref={ref as React.Ref<HTMLAnchorElement>}
         href={href}
         aria-label={label}
-        style={variant === "glass" ? FROST_GLASS : undefined}
-        className={backButtonClassName(variant, className)}
+        className={backButtonClassName(className)}
         {...rest}
       >
         {glyph}
@@ -72,14 +88,13 @@ export const BackButton = React.forwardRef<
     );
   }
 
-  const { variant = "flat", label, className, href: _href, ...rest } = props;
+  const { variant: _variant, label, className, href: _href, ...rest } = props;
   return (
     <button
       ref={ref as React.Ref<HTMLButtonElement>}
       type="button"
       aria-label={label}
-      style={variant === "glass" ? FROST_GLASS : undefined}
-      className={backButtonClassName(variant, className)}
+      className={backButtonClassName(className)}
       {...rest}
     >
       {glyph}

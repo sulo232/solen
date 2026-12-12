@@ -47,25 +47,25 @@ export default function EmptyServicesState({
         <div className="mb-6 grid h-20 w-20 place-items-center rounded-full bg-s-bg-sunken">
           <Store size={34} strokeWidth={1.8} className="text-s-ink-2" aria-hidden />
         </div>
-        <h2 className="font-heading text-[24px] font-bold leading-[1.2] tracking-[-0.01em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {t("emptyTitle")}
         </h2>
-        <p className="mt-3 max-w-[340px] text-[15px] leading-relaxed text-s-ink-2">{t("emptyBody")}</p>
+        <p className="mt-3 max-w-[340px] text-[14px] font-[400] leading-5 text-s-ink-2">{t("emptyBody")}</p>
 
         {/* Salon card — real data only */}
-        <div className="mt-7 w-full max-w-[420px] rounded-card border border-s-border bg-white p-3 shadow-elevation-1">
+        <div className="mt-7 w-full max-w-[420px] rounded-card border border-s-border bg-white p-3">
           <div className="flex items-center gap-3 text-left">
             {coverPhotoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={coverPhotoUrl} alt="" className="h-14 w-14 shrink-0 rounded-[12px] object-cover" />
             ) : (
-              <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[12px] bg-s-bg-sunken font-heading text-lg font-semibold text-s-ink">
+              <div className="grid h-14 w-14 shrink-0 place-items-center rounded-[12px] bg-s-bg-sunken font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
                 {salonName.charAt(0)}
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <div className="truncate font-heading text-[16px] font-semibold text-s-ink">{salonName}</div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
+              <div className="truncate font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{salonName}</div>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px] font-[400] leading-5">
                 {rating != null && rating > 0 && (
                   <span className="flex items-center gap-1">
                     <Star size={14} strokeWidth={1.6} className="fill-s-star text-s-star" aria-hidden />
@@ -84,7 +84,7 @@ export default function EmptyServicesState({
         {/* Actions — one ink commit + a blue call link */}
         <Link
           href={`/${locale}/salon/${slug}`}
-          className="mt-6 flex h-[52px] w-full max-w-[420px] items-center justify-center gap-2 rounded-btn bg-s-ink text-[15px] font-semibold text-white transition-transform duration-150 active:scale-[0.98]"
+          className="mt-6 flex h-[52px] w-full max-w-[420px] items-center justify-center gap-2 rounded-btn bg-s-ink text-[15px] font-[600] text-white transition-transform duration-150 active:scale-[0.98]"
         >
           {t("emptyToSalon")}
           <ArrowRight size={17} strokeWidth={1.9} aria-hidden />
@@ -92,7 +92,7 @@ export default function EmptyServicesState({
         {phone && (
           <a
             href={`tel:${phone.replace(/\s+/g, "")}`}
-            className="mt-4 flex items-center justify-center gap-1.5 text-[15px] font-semibold text-s-accent transition-opacity active:opacity-60"
+            className="mt-4 flex items-center justify-center gap-1.5 text-[14px] font-[600] leading-5 text-s-accent transition-opacity active:opacity-60"
           >
             <Phone size={15} strokeWidth={1.9} aria-hidden />
             {t("emptyCallSalon")}

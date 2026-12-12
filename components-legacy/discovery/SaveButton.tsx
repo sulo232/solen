@@ -63,7 +63,7 @@ export default function SaveButton(props: SaveButtonProps) {
     <>
       <button
         onClick={onClick}
-        className="group flex items-center gap-1 text-xs"
+        className="group flex items-center gap-1 text-[14px] font-[400] leading-5"
         aria-label={saved ? tCommon("saved") : tCommon("save")}
         aria-pressed={saved}
       >

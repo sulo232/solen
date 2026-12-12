@@ -3,13 +3,11 @@
 import { Link } from "next-view-transitions";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { cva, type VariantProps } from "class-variance-authority";
+import { Flame, Footprints, Heart, Sparkles, Trophy, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { FROST_PILL } from "@/lib/frost-glass";
 import { HeartButton } from "./HeartButton";
 import { CardName, CardMeta, RatingStars, PriceFrom } from "../primitives";
-// FROM_LABEL reuse (rule 12, don't re-declare): the locale "ab"/"from"/"des"/"da"
-// record already shipped in SalonResultCard.tsx.
-import { FROM_LABEL } from "../search/SalonResultCard";
 
 /**
  * SalonCard — V3 (LIVE_TRUTH §16, V2-D34 lock).
@@ -133,33 +131,6 @@ function glassStyle(rgb: string, bgAlpha = 0.78) {
   } as const;
 }
 
-/**
- * V2-D67-fu7 (2026-05-16) — layered-glass recipe, restored from V2-D34-fu
- * (commit f965ca0, May 2026) per user "i liked that alot, go check commits".
- *
- * The recipe = tint at 22% alpha + matching 32% alpha border + crisp drop
- * shadow + dark hue-matched text. White-light blur creates the "frosted
- * glass" depth that single-layer tints lack.
- *
- * 3-color palette per semantic category (user: "light green, light yellow,
- * light blue"):
- *   - GREEN family → availability positive (now/week)
- *   - YELLOW family → offer/discount (angebot, DiscountBadge)
- *   - BLUE family → time-pressure (urgent, limited)
- *
- * Dark/muted variants kept intentional: pause (closed/negative), favorit
- * (premium signal), white-neutral (editorial chips).
- */
-function layeredGlass(rgb: string, bgAlpha = 0.22, borderAlpha = 0.32) {
-  return {
-    background: `rgba(${rgb}, ${bgAlpha})`,
-    border: `1px solid rgba(${rgb}, ${borderAlpha})`,
-    backdropFilter: "blur(14px) saturate(1.1)",
-    WebkitBackdropFilter: "blur(14px) saturate(1.1)",
-    boxShadow: "0 1px 3px rgba(26, 18, 9, 0.06)",
-  } as const;
-}
-
 // V2-D70 (2026-05-18) — Aurex/Fresha warm-minimal badge palette:
 // Heute frei + Diese Woche → SOLID pale mint #E5F2EA bg + brand-green #3B7A57 text.
 // Angebot + Discount → SOLID terracotta #D87352 bg + white text.
@@ -187,44 +158,48 @@ const angebotStyle  = { border: "1px solid rgba(204, 74, 96, 0.22)", boxShadow: 
 // older single-layer glassStyle). Now every badge has consistent border + shadow.
 //   favorit  → dark ink layered (premium signal — high alpha keeps it punchy)
 //   neutral  → white layered (editorial — Top bewertet / Beliebt / Neu)
-const yellowStyle       = layeredGlass("42, 31, 24",   0.55, 0.85); // dark ink — Solen Favorit (premium)
-const whiteNeutralStyle = layeredGlass("255, 255, 255", 0.50, 0.75); // white — Top bewertet / Beliebt / Neu
-
-/** Curation badge variants — V2-D63: now uses shared badgeGeometry. */
-const curationVariants = cva(
-  badgeGeometry,
-  {
-    variants: {
-      tone: {
-        favorit: "text-white",  // ink-tint glass + white text (premium feel)
-        neutral: "text-s-ink",  // white glass — dark text still reads
-      },
-    },
-    defaultVariants: { tone: "favorit" },
-  },
-);
-
 interface CurationProps {
-  type: "solen-favorit" | "top-bewertet" | "beliebt" | "neu";
+  type: "solen-favorit" | "top-bewertet" | "beliebt" | "neu" | "walk-in";
 }
 
+// Owner 2026-10-22: "badges ... like new or best in class ... on the left corner ... this frost thingy".
+// Fresha's card badge, measured on fresha.com at 402px (Recommended rail): 24px capsule 12px in from
+// the photo's corner, rgba(255,255,255,.7) + blur(6px), shadow 0 1px 6px rgba(19,19,19,.12) plus a
+// 1px rgba(19,19,19,.04) ring, padding 0 12 0 8, a 16px coloured icon, 13px label. Colour lives in the
+// icon only, so the label stays ink on white.
+const CURATION: Record<
+  CurationProps["type"],
+  { key: "badgeTopRated" | "badgeWalkIn" | "badgeNew" | "badgePopular" | "badgeFavorite"; Icon: LucideIcon; tone: string }
+> = {
+  "top-bewertet": { key: "badgeTopRated", Icon: Trophy, tone: "text-s-star" },
+  "walk-in": { key: "badgeWalkIn", Icon: Footprints, tone: "text-s-success" },
+  neu: { key: "badgeNew", Icon: Sparkles, tone: "text-s-accent" },
+  beliebt: { key: "badgePopular", Icon: Flame, tone: "text-s-love" },
+  "solen-favorit": { key: "badgeFavorite", Icon: Heart, tone: "text-s-love" },
+};
+
 function CurationBadge({ type }: CurationProps) {
-  const labels = {
-    "solen-favorit": "Solen Favorit",
-    "top-bewertet": "Top bewertet",
-    beliebt: "Beliebt",
-    neu: "Neu",
-  };
-  const isFavorit = type === "solen-favorit";
+  const t = useTranslations("common");
+  const { key, Icon, tone } = CURATION[type];
   return (
     <span
-      className={curationVariants({ tone: isFavorit ? "favorit" : "neutral" })}
-      style={isFavorit ? yellowStyle : whiteNeutralStyle}
-      aria-label={labels[type]}
+      // Owner 2026-10-22 "more balanced": the 16px icon's drawing starts 1.3px inside its box, so pl-2 left
+      // 9.3px of visible space against 12px after the text; pl-2.5 evens both sides at about 11.5px.
+      className="absolute left-3 top-3 z-[2] inline-flex h-6 max-w-[calc(100%-56px)] items-center gap-1 rounded-full pl-2.5 pr-3 font-body text-[13px] font-[600] leading-4 text-s-ink" // mockup-ok: measured fresha.com card badge, 2026-10-22
+      style={FROST_PILL}
     >
-      {labels[type]}
+      <Icon size={16} strokeWidth={2} className={cn("shrink-0", tone, type === "top-bewertet" && "fill-current")} aria-hidden />
+      <span className="truncate">{t(key)}</span>
     </span>
   );
+}
+
+/** Real-data badge for a card that was not given one (owner 2026-10-22). Top rated needs a 4.7 average
+ *  over at least 10 reviews, so one 5-star review never earns it; otherwise Walk-in when the salon takes
+ *  walk-ins. Thresholds are own judgment, pending the owner. */
+export function cardBadge(rating: number | null | undefined, reviewCount: number | null | undefined, walkIn?: boolean): CurationProps["type"] | null {
+  if (rating != null && rating >= 4.7 && (reviewCount ?? 0) >= 10) return "top-bewertet";
+  return walkIn ? "walk-in" : null;
 }
 
 function DiscountBadge({ percentOff }: { percentOff: number }) {
@@ -249,7 +224,7 @@ function DiscountBadge({ percentOff }: { percentOff: number }) {
 // Main SalonCard
 // ─────────────────────────────────────────────────────────────────────────────
 
-export interface SalonCardProps extends VariantProps<typeof curationVariants> {
+export interface SalonCardProps {
   /** Slug for routing → `/salon/[slug]`. */
   slug: string;
   /** Salon UUID — threaded to HeartButton so the save persists. Omit only for demo cards with no DB row. */
@@ -272,8 +247,11 @@ export interface SalonCardProps extends VariantProps<typeof curationVariants> {
    *  vestigial — kept as a no-op until a future dark-photo case (e.g. real
    *  salon photo with dark composition) re-introduces the need. */
   category: Category;
-  /** Curation badge (top-left) — mutex with `discountPercent`. */
+  /** Curation badge (top-left) — mutex with `discountPercent`. Omitted: derived from the real
+   *  rating and `walkIn` (cardBadge). `null` forces no badge. */
   curation?: CurationProps["type"] | null;
+  /** The salon takes walk-ins (salons.walkin_enabled), for the derived badge. */
+  walkIn?: boolean;
   /** Discount percent (top-left, mutex w curation). */
   discountPercent?: number | null;
   /** Initial saved state for heart. */
@@ -289,6 +267,9 @@ export interface SalonCardProps extends VariantProps<typeof curationVariants> {
    *  p.17). Omitted -> the card renders the bare price with no "from", which is the safe
    *  fallback rather than an unlawful unqualified from-price. */
   priceFromService?: string | null;
+  /** Owner 2026-10-07: no "from" on cards. The price is the named service's exact price; "from"
+   *  stays only when that service's price can vary by stylist (Art. 13 PBV). */
+  priceVaries?: boolean;
   /** CARD_REDESIGN_2026-07-13 (C2): the availability badge + Row 3 next-slot text
    *  were removed from the converged card. Kept in the interface unused-by-render
    *  so existing callers compile unchanged. */
@@ -325,6 +306,9 @@ export interface SalonCardProps extends VariantProps<typeof curationVariants> {
    *  heart settles to unsaved so it can drop the card, without a second write path. Optional and
    *  additive, every existing caller omits it and behaves exactly as before. */
   onToggled?: (isSaved: boolean) => void;
+  /** Overrides the default `/{locale}/salon/{slug}` destination (walk-in rail opens the PDP in
+   *  walk-in mode with `?walkin=1`). */
+  href?: string;
 }
 
 export function SalonCard({
@@ -336,7 +320,8 @@ export function SalonCard({
   photoUrl,
   photoAlt,
   category,
-  curation,
+  curation: curationProp,
+  walkIn,
   discountPercent,
   isSaved,
   variant,
@@ -352,6 +337,7 @@ export function SalonCard({
   widthClassName,
   priority,
   onToggled,
+  href,
 }: SalonCardProps) {
   // Locale-prefixed href (2026-06-11): the bare `/salon/x` href relied on the
   // next-intl middleware to guess a locale — which (a) could land on the wrong
@@ -359,6 +345,7 @@ export function SalonCard({
   const locale = useLocale();
   const t = useTranslations("common");
   const tNav = useTranslations("navigation");
+  const curation = curationProp === undefined ? cardBadge(rating, reviewCount, walkIn) : curationProp;
   const cat = cardCategoryColors[category];
   // V2-D48: spa cat flipped to light moss-pale bg, so this is false for all cats.
   // Kept for forward-compat when real salon photos may have dark composition.
@@ -369,7 +356,6 @@ export function SalonCard({
   // missing/empty name falls back to "?" placeholder initial instead of taking
   // down the page.
   const initial = (name ?? "").trim().charAt(0).toUpperCase() || "?";
-  const fromLabel = FROM_LABEL[locale] ?? FROM_LABEL.de;
   // CARD_REDESIGN_2026-07-13 (C6/C11/C16): Row 3 address is conditional on
   // whether the caller is on a city-scoped surface. `citySelected` true -> the
   // street `address`; false/absent -> "{postalCode} {city}" when a postal code
@@ -383,7 +369,7 @@ export function SalonCard({
 
   return (
     <Link
-      href={`/${locale}/salon/${slug}`}
+      href={href ?? `/${locale}/salon/${slug}`}
       aria-label={t("bookWithAria", { name })}
       className={cn(
         "group flex shrink-0 flex-col snap-start",
@@ -425,10 +411,9 @@ export function SalonCard({
           // CARD_REDESIGN_2026-07-13 (C1, approved card-redesign.html #c11): photo
           // ratio 3/2 -> 5/4, supersedes the 2026-07-02 3/2 approval.
           "relative aspect-[5/4] w-full overflow-hidden rounded-[22px]", // mockup-ok: CARD_REDESIGN_2026-07-13 C1 5/4 approved
-          "shadow-elevation-2",
-          "transition-[transform,box-shadow] duration-200 ease-glide",
+          // Owner 2026-10-22, Uber: content photos are flat, no shadow.
+          "bg-s-bg-sunken transition-transform duration-200 ease-glide",
           "group-hover:-translate-y-[3px] group-hover:scale-[1.015]",
-          "group-hover:shadow-elevation-3",
         )}
         // S2 (2026-08-03): the name is CARRIED here, not APPLIED here. It used to be an inline
         // `viewTransitionName: vt-salon-${slug}` on every card, and the comment that sat here
@@ -511,29 +496,37 @@ export function SalonCard({
           CARD_REDESIGN_2026-07-13-approved 3-row info stack is a deliberate
           micro-relationship (dense info stack, mockup-approved), not a bug;
           snapping to px-0/gap-1 would visibly loosen it. */}
-      <div className="mt-2 px-[2px] flex flex-col gap-[2px]">
-        <div className="flex items-baseline gap-2">
+      {/* Owner 2026-10-22 picked C on /dev/card-meta, then "calculate spacing and sizes of the sub text
+          from fresha". fresha.com card at 402px, measured: photo to name 8px, name row 22px, sub
+          lines 14px/400 on 20px rows with no gap between them, -0.1px tracking, text flush with
+          the photo edge (no inset). Name and rating stay 14/600 (owner, same day). */}
+      <div className="mt-2 flex flex-col">
+        <div className="flex items-center gap-2">
           {/* V3-D348: name anchor via <CardName> primitive (bakes text-s-ink font-medium). */}
           {/* OWNER PICK 2026-08-06, direction D: tracking off, name weight up to 600. The global
               heading rule cannot reach this arbitrary utility, so the card name carries it here. */}
-          <CardName as="h3" className="text-[14px] font-semibold leading-[1.25] truncate min-w-0 flex-1">
+          <CardName as="h3" className="text-[14px] font-[600] leading-[22px] truncate min-w-0 flex-1">
             {name}
           </CardName>
           {/* V3-D348: rating meta via <CardMeta> primitive (bakes text-s-ink-2 font-normal). */}
           {/* mockup-ok: 13px -> 12px, owner-approved public/_mockups/improve/type-scale.html
               (8 -> 4 type-scale merge); the star + color already carry the distinction. */}
-          <CardMeta className="shrink-0 text-[12px] tabular-nums">
+          {/* Owner 2026-10-22: "make the star and the text same size ... store name and star count more
+              thick". Rating at the name's 14px, both at 600 (font-[600] on purpose: the global
+              `main .font-semibold` rule renders 500). */}
+          <CardMeta className="flex shrink-0 text-[14px] leading-[22px] tabular-nums">
             {rating != null ? (
-              // psych-ok: CARD_REDESIGN_2026-07-13 C11 owner-approved converged card drops the review count from Row 1 by explicit dated design decision.
-              <RatingStars value={rating} size="sm" />
+              // Owner 2026-10-22, Fresha's card: "★ 4.8" here, the count moves to Row 2 as "16 reviews".
+              <RatingStars value={rating} size="sm" starFirst className="font-[600]" />
             ) : (
               "—" // em-dash-ok: pre-existing no-rating placeholder glyph, unchanged
             )}
           </CardMeta>
         </div>
 
-        {/* Row 2 - category label, always (address moved to Row 3, C11). */}
-        <div className="font-body text-[12px] font-normal leading-[1.35] text-s-ink-2 truncate">
+        {/* Row 2 - category only. Owner 2026-10-22: "remove 11 reviews or 15 reviews ... i never told u
+            to bring that in". */}
+        <div className="font-body text-[14px] font-normal leading-5 tracking-[-0.1px] text-s-ink-2 truncate">
           {tNav(category)}
         </div>
 
@@ -542,12 +535,12 @@ export function SalonCard({
         {(addressLine || priceFromCHF != null) && (
           <div className="flex items-baseline justify-between gap-2">
             {addressLine && (
-              <CardMeta as="span" className="min-w-0 truncate text-[12px] leading-[1.35]">
+              <CardMeta as="span" className="min-w-0 truncate text-[14px] leading-5 tracking-[-0.1px]">
                 {addressLine}
               </CardMeta>
             )}
             {priceFromCHF != null && (
-              <CardMeta as="span" className="shrink-0 text-[12px] leading-[1.35]">
+              <CardMeta as="span" className="shrink-0 text-[14px] leading-5 tracking-[-0.1px]">
                 {/* The "from" word only appears when the service it refers to is named. SECO
                     Wegleitung 2025 p.17: an advertised minimum price must describe the concrete
                     offer. Without a name we show the bare number instead of an unqualified
@@ -566,7 +559,7 @@ export function SalonCard({
                   amount={priceFromCHF}
                   emphasis
                   className="text-s-ink"
-                  label={priceFromService ? `${priceFromService} ${fromLabel}` : undefined}
+                  label={priceFromService ?? undefined /* owner 2026-10-07: no "from"; the named service and its base price */}
                 />
               </CardMeta>
             )}

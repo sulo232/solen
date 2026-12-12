@@ -50,6 +50,3 @@ export const serviceTemplates: Record<string, ServiceTemplate[]> = {
     { name_de: "Lymphdrainage", name_en: "Lymphatic Drainage", name_fr: "Drainage lymphatique", name_it: "Drenaggio linfatico", duration: 60, price: 95, category: "spa" },
   ],
 };
-
-/** Duration options for the dropdown in minutes */
-export const DURATION_OPTIONS = [10, 15, 20, 30, 45, 60, 75, 90, 120, 150, 180];

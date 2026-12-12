@@ -65,6 +65,9 @@ export const createBookingSchema = z
     // Multi-service: additional services booked with the primary; stored on the booking as
     // extras_addons. The route resolves their REAL prices server-side (never trusts the client).
     extra_service_ids: z.array(uuid).max(10).optional(),
+    option_ids: z.array(uuid).max(11).optional(),
+    // Compare only. Never price or charge a booking from the client quote.
+    quoted_total_chf: z.number().finite().nonnegative().optional(),
     // A5 B-4: optional bundle tag. When present the route loads the bundle server-side, REQUIRES
     // the selected services (primary + extras) to be EXACTLY the bundle's item set, recomputes the
     // price from pricing_mode (sum | custom | percent), and reserves the SUMMED bundle duration.
@@ -83,8 +86,8 @@ export const createBookingSchema = z
     guest_name: z.string().min(2).max(100).optional(),
     guest_phone: z.string().regex(/^\+41[0-9]{9}$/).optional(),
     guest_email: z.string().email().optional(),
-    // Hair step v3: one-line customer wish for THIS appointment (bookings.customer_note).
-    customer_note: z.string().max(140).optional().nullable(),
+    // HairStep also accepts the longer cut instruction forwarded by discovery.
+    customer_note: z.string().max(500).optional().nullable(),
     // Promo / gift-card fix (2026-06-30): the FE (PayConfirmStep) sends these; without them
     // Zod silently STRIPPED the promo, so the booking never persisted it and the discount the
     // UI promised was never applied to the charge. promo_code is persisted on the booking and
@@ -131,12 +134,6 @@ export const createReviewSchema = z.object({
 }).refine((v) => Boolean(v.booking_id) || Boolean(v.salon_id), {
   message: "booking_id or salon_id is required",
   path: ["salon_id"],
-});
-
-export const createMessageSchema = z.object({
-  content: z.string().min(1).max(2000),
-  message_type: z.enum(["text", "image", "system", "price_offer"]).default("text"),
-  image_url: z.string().url().optional().nullable(),
 });
 
 // customer_preferences was z.any(), so a caller could store an unbounded / arbitrarily
@@ -194,14 +191,6 @@ export const createConversationSchema = z.object({
   salon_id: uuid,
 });
 
-export const createPaymentIntentSchema = z.object({
-  salon_id: uuid,
-  service_id: uuid,
-  service_name: z.string().max(200).optional(),
-  estimated_price: z.number().positive(),
-  deposit_amount: z.number().positive(),
-});
-
 // Credits + voucher spend path (owner-approved 2026-07-11). booking_id was previously read
 // with ad-hoc String()/regex parsing in the route; voucher_code is net new. No FE field
 // reaches this route today (grepped PayConfirmStep + booking-context: only promoCode
@@ -210,6 +199,7 @@ export const createPaymentIntentSchema = z.object({
 // balance) under a row lock, this schema only bounds the shape, never trusts the value.
 export const bookingPayIntentSchema = z.object({
   booking_id: uuid,
+  access_token: z.string().min(1).max(256).optional(),
   voucher_code: z.string().min(1).max(30).regex(/^[A-Za-z0-9_-]+$/).transform((v) => v.toUpperCase().trim()).optional().nullable(),
 });
 
@@ -307,7 +297,7 @@ export const discoveryCommentSchema = z.object({
 
 // reinvent-ok: exporting the EXISTING canonical enum as the single source of truth for
 // reuse (overlay + api). This REDUCES the V3_CATS / VALID_CATEGORIES duplication, not adds to it.
-export const salonCategory = z.enum(["coiffeur", "barbershop", "nails", "spa"]);
+export const salonCategory = z.enum(["coiffeur", "barbershop", "nails", "spa", "physio", "fitness"]);
 /** Canonical salon category slugs, derived from the enum. */
 export const SALON_CATEGORY_SLUGS: readonly string[] = salonCategory.options;
 
@@ -401,11 +391,6 @@ export const discoveryTikTokImportSchema = z.object({
 export const priceAdjustmentSchema = z.object({
   requested_amount: z.number().int().min(0).max(100000),
   salon_reason: z.string().min(3).max(500),
-});
-
-export const disputeResponseSchema = z.object({
-  action: z.enum(["approve", "dispute"]),
-  customer_response: z.string().max(500).optional(),
 });
 
 // Eight keys from lib/staff-permissions.ts (the "eight separate areas" model),
@@ -790,22 +775,6 @@ export const barberProfileSchema = z.object({
   accent_color: z.string().max(7).optional(),
 });
 
-// ─── Payment Security Schemas ─────────────────────────────────────────────────
-
-export const giftCardRedeemSchema = z.object({
-  code: z.string().min(1).max(30).transform((v) => v.toUpperCase().trim()),
-  amount: z.number().int().min(1).max(100000),
-});
-
-export const packageRedeemSchema = z.object({
-  purchase_id: z.string().uuid(),
-  booking_id: z.string().uuid().optional(),
-});
-
-export const packagePurchaseSchema = z.object({
-  package_id: z.string().uuid(),
-});
-
 // ---------------------------------------------------------------------------
 // Auth Schemas
 // ---------------------------------------------------------------------------
@@ -823,35 +792,12 @@ export const signupSchema = z.object({
   display_name: z.string().min(1).max(100).optional(),
 });
 
-export const verifyOtpSchema = z.object({
-  email: z.string().email(),
-  token: z.string().min(4).max(10),
-  type: z.enum(["email", "sms", "magiclink"]).optional(),
-});
-
 // ---------------------------------------------------------------------------
 // Admin Schemas
 // ---------------------------------------------------------------------------
 
 export const adminTosNotifySchema = z.object({
   target: z.enum(["all", "salon_partners", "customers"]),
-});
-
-export const adminBadgeSchema = z.object({
-  name: z.string().min(1).max(100),
-  description: z.string().max(500).optional(),
-  icon: z.string().max(50).optional(),
-  criteria: z.string().max(500).optional(),
-});
-
-export const adminBadgeAssignSchema = z.object({
-  badge_id: z.string().uuid(),
-  user_ids: z.array(z.string().uuid()).min(1).max(100),
-});
-
-export const adminContentUpdateSchema = z.object({
-  content: z.string().min(1).max(50000),
-  locale: z.enum(["de", "en", "fr", "it"]).optional(),
 });
 
 export const adminCommissionSchema = z.object({
@@ -891,15 +837,6 @@ export const adminCityToggleSchema = z.object({
   is_active: z.boolean(),
 });
 
-export const reportDisputeSchema = z.object({
-  issue_type: z.enum(['quality', 'no_show_by_salon', 'wrong_service', 'overcharge', 'other']),
-  description: z.string().min(20, 'Description must be at least 20 characters').max(1000),
-});
-
-export const salonDisputeResponseSchema = z.object({
-  salon_response: z.string().min(10, 'Response must be at least 10 characters').max(1000),
-});
-
 export const adminDisputeBookingActionSchema = z.object({
   dispute_id: z.string().uuid(),
   // SP-3 adds admin_approve / admin_reject (the review-first escalation decision).
@@ -910,14 +847,6 @@ export const adminDisputeBookingActionSchema = z.object({
   ]),
   resolution_note: z.string().max(500).optional(),
   refund_amount: z.number().int().positive().optional(), // integer Rappen (Stripe smallest unit for CHF)
-});
-
-export const adminDisputeActionSchema = z.object({
-  dispute_id: z.string().uuid(),
-  action: z.enum(["resolve", "refund", "dismiss"]),
-  admin_notes: z.string().max(1000).optional(),
-  decision: z.string().max(100).optional(),
-  admin_amount: z.number().int().min(0).optional(),
 });
 
 export const adminHelpArticleSchema = z.object({
@@ -948,24 +877,10 @@ export const adminSalonOfMonthSchema = z.object({
   reason: z.string().max(500).optional(),
 });
 
-export const adminNotifyNewSalonSchema = z.object({
-  salon_id: z.string().uuid(),
-});
-
-export const adminUserUpdateSchema = z.object({
-  role: z.enum(["customer", "salon_owner", "admin"]).optional(),
-  banned_at: z.string().datetime().nullable().optional(),
-  ban_reason: z.string().max(500).nullable().optional(),
-});
-
 export const adminReviewActionSchema = z.object({
   moderation_status: z.enum(["active", "under_review", "removed"]).optional(),
   removal_reason: z.string().max(500).optional(),
   admin_response: z.string().max(500).optional(),
-});
-
-export const flagReviewSchema = z.object({
-  reason: z.string().min(5).max(500),
 });
 
 // POST /api/reports: the generic Trust & Safety report a customer files against a salon,
@@ -1348,12 +1263,12 @@ export const availabilityManageSchema = z.object({
   staff_member_id: z.string().uuid().optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   slots: z.array(z.object({
-    starts_at: z.string(),
-    ends_at: z.string(),
+    starts_at: z.string().datetime({ offset: true }),
+    ends_at: z.string().datetime({ offset: true }),
     service_id: z.string().uuid().optional(),
     staff_member_id: z.string().uuid().optional(),
     status: z.string().optional(),
-  })).min(1).max(50),
+  }).refine((s) => Date.parse(s.ends_at) > Date.parse(s.starts_at), { message: "ends_at must be after starts_at", path: ["ends_at"] })).min(1).max(50),
 });
 
 // ---------------------------------------------------------------------------
@@ -1375,13 +1290,6 @@ export const intakeFormSchema = z.object({
   salon_id: z.string().uuid().optional(),
 });
 
-export const priceOfferSchema = z.object({
-  amount_chf: z.number().int().min(100).max(100000),
-  description: z.string().max(500).optional(),
-  expires_hours: z.number().int().min(1).max(168).default(24),
-  photo_url: z.string().url().max(2048).optional(),
-});
-
 // Round 10 Y3: reviewReplySchema (the POST /api/reviews/reply duplicate write path)
 // retired , see _design-system/REMOVED.md. review_replies is the single winning
 // table; PATCH/DELETE /api/reviews/[id]/respond is the single write path into it.
@@ -1390,13 +1298,6 @@ export const priceOfferSchema = z.object({
 // 400'd silently, the actual root cause of "a reply is written and never shown").
 export const reviewRespondSchema = z.object({
   reply_text: z.string().min(1).max(1000),
-});
-
-export const intakeRecommendationSchema = z.object({
-  template_type: z.enum(["hair", "nail", "waxing", "makeup", "spa"]),
-  responses: z.record(z.string().max(50), z.unknown()),
-  salon_id: z.string().uuid().optional(),
-  intake_id: z.string().uuid().optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -1471,19 +1372,8 @@ export const saveCardSchema = z.object({
   salon_id: z.string().uuid(),
 });
 
-export const loyaltyAwardSchema = z.object({
-  customer_id: z.string().uuid(),
-  salon_id: z.string().uuid(),
-});
-
 export const loyaltyRedeemSchema = z.object({
   card_id: z.string().uuid(),
-});
-
-export const offPeakNotificationSchema = z.object({
-  salon_id: z.string().uuid(),
-  day_of_week: z.number().int().min(0).max(6).optional(),
-  enabled: z.boolean(),
 });
 
 export const newsletterSchema = z.object({

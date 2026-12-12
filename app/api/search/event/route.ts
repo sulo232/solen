@@ -218,7 +218,8 @@ export async function POST(req: NextRequest) {
   // Rotate the cookie window on every accepted request (and set it the first
   // time). We always pass this to noContent() so the identifier stays server-
   // owned + self-expiring.
-  const rotateSid = sessionId;
+  // Without consent no identifier is stored, so no cookie is set either.
+  const rotateSid = consentGiven ? sessionId : undefined;
 
   // ── 5. Click integrity (only relevant to click events) ─────────────────────
   if (kind === "click") {

@@ -76,6 +76,9 @@ jobs:
           done
           echo "::error::solen.ch/api/health unhealthy (last status $status)"; exit 1
       - uses: ./.github/actions/ping-cron
+        # Run even when the health check failed (a /api/health 503 must not skip the job pings);
+        # the job still ends red. !cancelled() rather than continue-on-error, which would hide failures.
+        if: ${{ !cancelled() }}
         with:
           paths: /api/cron/auto-complete,/api/cron/pending-timeout,/api/cron/abandon-sweep,/api/cron/walkin-no-show
           secret: ${{ secrets.CRON_SECRET }}
@@ -168,31 +171,37 @@ jobs:
           secret: ${{ secrets.CRON_SECRET }}
           method: POST
       - name: process-deletions (GET)
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/ping-cron
         with:
           paths: /api/cron/process-deletions
           secret: ${{ secrets.CRON_SECRET }}
       - name: reconcile Stripe↔DB (GET)
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/ping-cron
         with:
           paths: /api/cron/reconcile
           secret: ${{ secrets.CRON_SECRET }}
       - name: style-affinity recompute (GET)
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/ping-cron
         with:
           paths: /api/cron/style-affinity-recompute
           secret: ${{ secrets.CRON_SECRET }}
       - name: affinity-recompute (GET)
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/ping-cron
         with:
           paths: /api/cron/affinity-recompute
           secret: ${{ secrets.CRON_SECRET }}
       - name: salon-engagement-recompute (GET)
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/ping-cron
         with:
           paths: /api/cron/salon-engagement-recompute
           secret: ${{ secrets.CRON_SECRET }}
       - name: dispute-timeout (GET)
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/ping-cron
         with:
           paths: /api/cron/dispute-timeout

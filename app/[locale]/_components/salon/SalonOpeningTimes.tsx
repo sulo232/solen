@@ -29,7 +29,7 @@ export function SalonOpeningTimes({
   return (
     <section id="section-hours" className="scroll-mt-24">
       {/* V3-D202 (A13): font-body → font-display + Scale B. */}
-      <h2 className="font-display text-[clamp(18px,2vw,20px)] font-semibold leading-[1.2] tracking-[-0.02em] text-s-ink">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
         {t("openingHours")}
       </h2>
 
@@ -45,7 +45,7 @@ export function SalonOpeningTimes({
             <li
               key={day}
               className={cn(
-                "font-body flex items-center justify-between text-[15px]",
+                "font-body flex items-center justify-between text-[14px] leading-5",
                 isToday ? "font-semibold text-s-ink" : "text-s-ink-2"
               )}
             >

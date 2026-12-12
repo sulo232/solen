@@ -31,7 +31,7 @@ export interface FAQItemProps {
 export function FAQItem({ q, a, defaultOpen = false }: FAQItemProps) {
   return (
     <details open={defaultOpen} className="group py-5">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-body text-[15px] font-semibold text-s-ink">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-body text-[16px] font-medium leading-[22px] text-s-ink">
         {q}
         <ChevronDown
           size={18}

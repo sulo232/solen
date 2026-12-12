@@ -11,10 +11,11 @@
 // (category tab UI, section chrome), not a search pill.
 "use client";
 
+import { NavSearchIcon } from "../layout/NavIcons";
 import * as React from "react";
 import dynamic from "next/dynamic";
 import { Link } from "next-view-transitions";
-import { Heart, Search } from "lucide-react";
+import { Heart } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
@@ -112,29 +113,6 @@ export default function HomeSearchPill({
     setOverlayOpen(true);
   }, []);
 
-  // B AT REST, C ONCE HE SCROLLS DOWN A BIT (owner 2026-08-10). `shrunk` is the whole state: false
-  // is B, true is C. The threshold is deliberately LOW at 24px, because his words were "scrolled
-  // down a bit", not "scrolled past the hero". Hysteresis (24 down, 8 up) so a pill sitting exactly
-  // on the boundary cannot flicker between the two treatments on a jittery scroll, which is the
-  // failure mode of a single threshold.
-  const [shrunk, setShrunk] = React.useState(false);
-  React.useEffect(() => {
-    let raf = 0;
-    const read = () => {
-      raf = 0;
-      const y = window.scrollY || 0;
-      setShrunk((was) => (was ? y > 8 : y > 24));
-    };
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(read);
-    };
-    read();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (raf) window.cancelAnimationFrame(raf);
-    };
-  }, []);
 
   // BALANCE PASS 2026-08-11. Owner: "search is too small and category pills are too big, look at
   // balance of airbnb."
@@ -178,7 +156,11 @@ export default function HomeSearchPill({
   // exactly, instead of the 20 it measured, so the vertical rhythm reads 16 / 32 rather than
   // 20 / 31.
   return (
-    <div className="mx-auto w-full max-w-[680px] px-4 pt-3 pb-0">
+    // pb-3 (owner 2026-10-07, "the top bar looks weirdly together"): with pb-0 the white sticky
+    // band ended 1px under the pill, so scrolled content slid right up against its edge. 12px of
+    // band now sits under the pill; CategoryPillRow's top padding drops 20 -> 8 so the rest gap
+    // is unchanged.
+    <div className="mx-auto w-full max-w-[680px] px-4 pt-3 pb-3">
       {/* B AT REST, C ONCE HE SCROLLS. Owner 2026-08-10, correcting my first read of his "c":
           "b normal state or scrolled up, c once scrolled down a bit, you know, gets smaller."
 
@@ -221,18 +203,17 @@ export default function HomeSearchPill({
         //
         // Both states now carry that hairline. What separates them is HEIGHT and LIFT: 54 tall and
         // floating at rest, 44 and settled once he scrolls.
-        style={shrunk ? undefined : { boxShadow: "0 6px 20px rgba(0,0,0,0.10)" }} // mockup-ok: variant B lift, measured off airbnb.ch live at 390 wide, 2026-08-10
+        style={{ boxShadow: "0 6px 20px rgba(0,0,0,0.10)" }} // mockup-ok: owner 2026-10-07, the shadow stays while scrolling
         className={cn(
           "flex w-full items-center justify-center gap-2 rounded-[40px] bg-white overflow-hidden", // mockup-ok: padding moved onto the button so the whole bar is tappable, 2026-08-11
           // The morph. Height and weight are the only things that move.
-          "transition-[height,box-shadow,border-color] duration-200 ease-glide", // mockup-ok
-          "border border-s-border", // mockup-ok: the light grey hairline, their measured painted #DDDDDD, ours #E4E4E7
+          "transition-[height,box-shadow] duration-200 ease-glide", // mockup-ok
+          // No edge (owner 2026-11-17 on /dev/search-sheet: "there's like a weird line", picked
+          // "No line"): the shadow alone lifts the bar. Was `border border-s-border`.
           // 2026-08-12, owner: "scrolled down why is the search bat collapsed in homepage yk". It
           // shrank to 44 once he scrolled past 24px, which was HIS OWN ask on 2026-08-10 ("once
           // scrolled down a bit yk gets smaller"), and he has now looked at it and does not want
           // it. The later word wins. One height, 64, whatever the scroll position.
-          // `shrunk` is kept and still drives the shadow below, because the lift-at-rest versus
-          // settled-on-scroll half of that decision was never the part he objected to.
           "h-[64px]", // mockup-ok: one height, owner 2026-08-12
         )}
       >
@@ -256,7 +237,7 @@ export default function HomeSearchPill({
           // right; the button just has to be the whole bar and centre its contents INSIDE.
           className="flex min-w-0 flex-1 items-center justify-center gap-2 self-stretch px-[19px]"
         >
-          <Search size={12} strokeWidth={2.4} className="shrink-0 text-s-ink" aria-hidden />
+          <NavSearchIcon size={18} strokeWidth={2} className="shrink-0 text-s-ink" aria-hidden />
           {/* mockup-ok: font-medium = 500, their measured label weight. Balance pass 2026-08-11. */}
           <span className="block min-w-0 truncate font-body text-[14px] font-medium text-s-ink">
             {label ?? tChrome("searchPlaceholder")}

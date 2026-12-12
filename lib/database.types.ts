@@ -225,6 +225,7 @@ export type Database = {
           client_id: string | null
           created_at: string | null
           ends_at: string
+          offered_duration: unknown | null
           id: string
           last_minute_discount_percent: number | null
           price_override: number | null
@@ -242,6 +243,7 @@ export type Database = {
           client_id?: string | null
           created_at?: string | null
           ends_at: string
+          offered_duration?: unknown | null
           id?: string
           last_minute_discount_percent?: number | null
           price_override?: number | null
@@ -259,6 +261,7 @@ export type Database = {
           client_id?: string | null
           created_at?: string | null
           ends_at?: string
+          offered_duration?: unknown | null
           id?: string
           last_minute_discount_percent?: number | null
           price_override?: number | null
@@ -9344,6 +9347,29 @@ export type Database = {
         Returns: undefined
       }
       release_promo_use: { Args: { p_booking: string }; Returns: undefined }
+      release_unpaid_booking: {
+        Args: {
+          p_booking_id: string
+          p_user_id: string | null
+          p_slot_id: string
+          p_updated_at: string | null
+        }
+        Returns: string
+      }
+      reschedule_booking: {
+        Args: {
+          p_booking_id: string
+          p_user_id: string | null
+          p_updated_at: string | null
+          p_old_slot_id: string
+          p_new_slot_id: string
+          p_starts_at: string
+          p_ends_at: string
+          p_offered_end: string
+          p_price_override: number | null
+        }
+        Returns: string
+      }
       resequence_walkin_queue: {
         Args: { p_salon_id: string }
         Returns: undefined

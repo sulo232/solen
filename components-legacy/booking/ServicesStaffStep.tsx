@@ -5,10 +5,10 @@ import { useTranslations } from 'next-intl';
 import { useLocale } from 'next-intl';
 import { ArrowUp, ArrowRight, ShoppingCart } from 'lucide-react'; // ChevronDown moved with the row into primitives/ServiceDisclosureRow.tsx (2026-08-09)
 import { motion, AnimatePresence } from 'motion/react';
+import { formatCurrency } from '@/lib/format-currency';
 import { useBooking } from '@/lib/booking-context';
 import { useEnterMotion, useStaggerVariants, butterPress, PriceFrom, ENTER_DURATION, ServiceDisclosureRow } from '@/app/[locale]/_components/primitives'; // mockup-ok: shared ENTER RECIPE module (MOTION.md, owner-approved 2026-07-09), not new design exploration
 import ToggleCircle from './ToggleCircle';
-import CountUpNumber from './CountUpNumber';
 import ServiceDetailSheet from './ServiceDetailSheet';
 import Spinner from '@/components-legacy/ui/Spinner';
 import type { SelectedService } from '@/lib/booking-state';
@@ -64,6 +64,9 @@ interface ServicesStaffStepProps {
   serviceOptions: ServiceOption[];
   /** mockup 20: services -> staff step (or straight to datetime when 0/1 staff) */
   nextStep: 'staff' | 'datetime';
+  /** ?open=<serviceId> from the salon page (owner 2026-10-07, book-in-place 1B): a service with a
+   *  required option or add-ons arrives with its option sheet already open. */
+  openServiceId?: string;
 }
 
 export default function ServicesStaffStep({
@@ -75,24 +78,10 @@ export default function ServicesStaffStep({
   serviceAddons,
   serviceOptions,
   nextStep,
+  openServiceId,
 }: ServicesStaffStepProps) {
   const t = useTranslations('booking.serviceSelection');
   const locale = useLocale();
-  // Swiss thousands grouping ("1'200") for the animated total, mirroring
-  // formatCurrency's SWISS_LOCALES map so a >= CHF 1000 total keeps its
-  // separator while it counts up (bare locale strings would render the
-  // German "1.200" grouping instead of the Swiss apostrophe).
-  const swissLocale =
-    locale === 'fr' ? 'fr-CH' : locale === 'en' ? 'en-CH' : locale === 'it' ? 'it-CH' : 'de-CH';
-  // Mirrors formatCurrency's own hasFraction logic (lib/format-currency.ts) so the
-  // count-up's settled value matches it exactly: a fractional total keeps both
-  // decimals ("65.50", never "65.5" or a rounded "66"), a whole total stays bare
-  // ("85") with Swiss thousands grouping.
-  const formatTotalNumber = (n: number) =>
-    n.toLocaleString(
-      swissLocale,
-      Number.isInteger(n) ? undefined : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-    );
   const { formData, updateFormData, goToStep } = useBooking();
   const [isChecking, setIsChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -180,6 +169,14 @@ export default function ServicesStaffStep({
       setError(t('selectAtLeastOne'));
       return;
     }
+    const missingOption = !formData.bundleId && formData.services.find((service) =>
+      serviceOptions.some((option) => option.service_id === service.id) &&
+      !serviceOptions.some((option) => option.service_id === service.id && option.id === service.optionId)
+    );
+    if (missingOption) {
+      setSheetServiceId(missingOption.id);
+      return;
+    }
     setIsChecking(true);
     goToStep(nextStep);
     setIsChecking(false);
@@ -219,6 +216,19 @@ export default function ServicesStaffStep({
   // from scratch so totals can't drift. Fires LIVE on every option pick /
   // add-on toggle inside the sheet (no separate confirm tap); does NOT close
   // the sheet, closing is a separate action (the sheet's Fertig/Done button).
+  // Same path as tapping that row's + here: add-ons-only services commit at once, a required option
+  // waits for the pick inside the sheet. Runs once, on arrival.
+  const openedOnArrival = useRef(false);
+  useEffect(() => {
+    if (openedOnArrival.current || !openServiceId) return;
+    openedOnArrival.current = true;
+    if (!serviceById.has(openServiceId)) return;
+    const hasOpts = serviceOptions.some((o) => o.service_id === openServiceId);
+    if (!hasOpts && !formData.services.some((s) => s.id === openServiceId)) commitSheetSelection(openServiceId, []);
+    setSheetServiceId(openServiceId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- arrival-only
+  }, [openServiceId]);
+
   const commitSheetSelection = (
     serviceId: string,
     addonIds: string[],
@@ -227,10 +237,12 @@ export default function ServicesStaffStep({
     const svc = serviceById.get(serviceId);
     if (!svc) return;
     // A chosen required option replaces the service's base price + duration.
-    const opt = optionId ? serviceOptions.find((o) => o.id === optionId) : null;
+    const opt = optionId ? serviceOptions.find((o) => o.id === optionId && o.service_id === serviceId) : null;
+    if (serviceOptions.some((o) => o.service_id === serviceId) && !opt) return;
     const svcLine: SelectedService = opt
       ? {
           id: svc.id,
+          optionId: opt.id,
           name_de: svc.name_de,
           name_en: svc.name_en,
           name_fr: svc.name_fr ?? null,
@@ -294,14 +306,7 @@ export default function ServicesStaffStep({
   const sheetCartLine = sheetService
     ? formData.services.find((s) => s.id === sheetService.id) ?? null
     : null;
-  const sheetInitialOptionId =
-    sheetCartLine && sheetOptions.length
-      ? sheetOptions.find(
-          (o) =>
-            o.price === sheetCartLine.price &&
-            o.duration_minutes === sheetCartLine.duration_minutes
-        )?.id ?? null
-      : null;
+  const sheetInitialOptionId = sheetOptions.find((o) => o.id === sheetCartLine?.optionId)?.id ?? null;
 
   // Owner change (2026-07-19): group by the salon's own CATEGORY (subcategory,
   // falling back to the top-level category), replacing the fixed duration-tier
@@ -433,7 +438,7 @@ export default function ServicesStaffStep({
         data-service-id={service.id} // owner 2026-07-19: B17 follow-up, selected-row visibility tracking
         data-selected={inCart || undefined} // owner 2026-07-19: B17 follow-up, selected-row visibility tracking
         variants={rowItem} // mockup-ok
-        className={`flex items-center gap-2.5 border-t border-s-border px-5 py-[18px] first:border-t-0 ${
+        className={`flex items-center gap-2.5 border-t border-s-border px-5 py-[18px] transition-colors duration-200 ease-glide first:border-t-0 ${
           inCart ? 'bg-s-bg-sunken/60' : ''
         }`}
       >
@@ -444,20 +449,21 @@ export default function ServicesStaffStep({
             same 18px chevron, same 0.18s + GLIDE_EASE accordion, same type. */}
         <ServiceDisclosureRow
           title={
-            <h4 className="font-body text-[15px] font-semibold text-s-ink md:text-[16px]">
+            <h4 className="font-body text-[14px] font-[500] leading-5 text-s-ink">
               {serviceName(service)}
             </h4>
           }
           meta={
-            <p className="mt-1 text-[14px] text-s-ink-2 tabular-nums">
+            <p className="mt-1 text-[14px] font-[400] leading-5 text-s-ink-2 tabular-nums">
               {formatDuration(service.duration_minutes)}
               {gLabel && <> {gLabel}</>}
             </p>
           }
           description={desc}
           price={
-            <div className="mt-3 text-[15px] font-bold text-s-ink">
-              <PriceFrom amount={rowPrice} label={t('from')} />
+            <div className="mt-3 text-[14px] font-[400] leading-5 text-s-ink">
+              {/* Owner 2026-10-07: no "from" before prices; rowPrice is the exact base price. */}
+              <PriceFrom amount={rowPrice} emphasis />
             </div>
           }
         />
@@ -500,20 +506,20 @@ export default function ServicesStaffStep({
                 type="button"
                 aria-pressed={cat === activeCat}
                 onClick={() => goToCat(cat)} // selected-ok: owner explicitly chose a BLACK/ink selected category pill (2026-07-19), overrides the locked gray-selected + no-black-selected gate for these booking scroll-spy pills only
-                className={`h-11 shrink-0 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold capitalize transition-colors ${
-                  cat === activeCat
-                    // mockup-ok: DIRECTION D, owner-picked 2026-08-15 off the four-way comparison
-                    // at /dev/pill-ceramic ("let's use d, so, yeah, replace them"). The pure ink
-                    // this used to carry is the "just black looks kinda weird" he described.
-                    // Same token the shared TabPill now uses, so the salon page and this step
-                    // finally answer "selected" the same way, which was the inconsistency he
-                    // named. measure-ok: nothing here is derived from a reference IMAGE, so there
-                    // is no pixel to sample. The value comes from a mockup he looked at and chose,
-                    // which is a stronger provenance than a measurement, and it is already a token
-                    // in tailwind.config.js rather than a literal.
-                    ? 'bg-s-ink-soft text-white'
-                    : 'bg-white border border-s-border text-s-ink-2 hover:text-s-ink'
-                }`}
+                className={`h-11 shrink-0 whitespace-nowrap rounded-full px-3 text-[13px] leading-[18px] font-[600] capitalize transition-colors ${
+ cat === activeCat
+ // mockup-ok: DIRECTION D, owner-picked 2026-08-15 off the four-way comparison
+ // at /dev/pill-ceramic ("let's use d, so, yeah, replace them"). The pure ink
+ // this used to carry is the "just black looks kinda weird" he described.
+ // Same token the shared TabPill now uses, so the salon page and this step
+ // finally answer "selected" the same way, which was the inconsistency he
+ // named. measure-ok: nothing here is derived from a reference IMAGE, so there
+ // is no pixel to sample. The value comes from a mockup he looked at and chose,
+ // which is a stronger provenance than a measurement, and it is already a token
+ // in tailwind.config.js rather than a literal.
+ ? 'bg-s-ink-soft text-white'
+ : 'bg-white border border-s-border text-s-ink-2 hover:text-s-ink'
+ }`}
               >
                 {cat}
               </button>
@@ -529,13 +535,13 @@ export default function ServicesStaffStep({
       <div className="space-y-8 pt-4">
         {categories.map((cat) => (
           <section key={cat} id={catId(cat)} className="scroll-mt-[120px]">
-            <h3 className="font-heading text-[16px] font-semibold capitalize tracking-[-0.01em] text-s-ink mb-3">{cat}</h3>
+            <h3 className="font-heading text-[16px] font-[500] leading-[22px] capitalize text-s-ink mb-3">{cat}</h3>
             {/* mockup-ok: shared ENTER RECIPE stagger container (MOTION.md, owner-approved 2026-07-09) */}
             <motion.div // mockup-ok: shared ENTER RECIPE module, not new design exploration
               variants={rowsContainer} // mockup-ok: shared ENTER RECIPE module
               initial="hidden" // mockup-ok: shared ENTER RECIPE module
               animate="visible" // mockup-ok: shared ENTER RECIPE module
-              className="overflow-hidden rounded-[24px] border border-s-border bg-white shadow-whisper"
+              className="overflow-hidden rounded-[24px] border border-s-border bg-white"
             >
               {visibleServices.filter((s) => groupKey(s) === cat).map(renderServiceRow)}
             </motion.div> {/* mockup-ok: shared ENTER RECIPE module, not new design exploration */}
@@ -545,7 +551,7 @@ export default function ServicesStaffStep({
 
       {/* Inline error */}
       {error && (
-        <p className="text-sm text-s-error text-center mt-4">{error}</p>
+        <p className="text-[14px] font-[400] leading-5 text-s-error text-center mt-4">{error}</p>
       )}
 
       {/* Floating "X selected" pill (Fresha pattern, ink, matches selection language).
@@ -571,7 +577,7 @@ export default function ServicesStaffStep({
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               // Calm DS-compliant pill (white + hairline + elevation-2), no ink fill / grey-haze shadow.
               // mockup-ok: owner 2026-07-18 live fix + approved liftup-booking-services-tiered mockup
-              className="group pointer-events-auto flex items-center gap-2 pl-4 pr-3.5 py-2 rounded-full bg-white text-s-ink border border-s-border shadow-elevation-2 text-[13px] font-heading font-semibold transition-transform duration-200 ease-glide active:scale-[0.97]"
+              className="group pointer-events-auto flex items-center gap-2 pl-4 pr-3.5 py-2 rounded-full bg-white text-s-ink border border-s-border shadow-elevation-2 text-[13px] font-[600] leading-[18px] font-heading transition-transform duration-200 ease-glide active:scale-[0.97]"
             >
               <span key={formData.services.length} className="animate-count-bump inline-block">{formData.services.length}</span> {t('selected')}
               <ArrowUp size={15} strokeWidth={1.9} className="transition-transform duration-200 ease-glide group-hover:-translate-y-0.5" />
@@ -584,48 +590,24 @@ export default function ServicesStaffStep({
       <div className="fixed bottom-0 left-0 right-0 border-t border-s-border bg-white z-40">
         <div className="max-w-2xl mx-auto px-4 py-3 flex justify-between items-center">
           <div data-cart-anchor>
-            <p className="font-body font-bold text-xl text-s-ink tabular-nums leading-none overflow-hidden">
-              {/* Owner-approved count-up (2026-07-18 comparison lab, public/_mockups/
-                  liftup-services-motion): only the NUMBER animates on change, the CHF
-                  label stays static. fr-CH is a suffix locale (formatCurrency renders
-                  "65 CHF", not "CHF 65", verified via Intl.NumberFormat), so the
-                  label's position follows locale while the label text itself never moves. */}
-              {locale === 'fr' ? (
-                <>
-                  <CountUpNumber
-                    value={formData.totalPrice}
-                    format={formatTotalNumber}
-                  />{' '}
-                  CHF
-                </>
-              ) : (
-                <>
-                  CHF{' '}
-                  <CountUpNumber
-                    value={formData.totalPrice}
-                    format={formatTotalNumber}
-                  />
-                </>
-              )}
+            <p className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink tabular-nums overflow-hidden">
+              {/* No count-up (owner 2026-10-07: "how the price goes up, I just don't really like
+                  that"). Reverses the 2026-07-18 count-up; the total now just changes. */}
+              {formatCurrency(formData.totalPrice, locale)}
             </p>
-            <p className="flex items-center gap-1.5 text-xs text-s-ink-2 mt-1.5 tabular-nums">
+            <p className="flex items-center gap-1.5 text-[14px] font-[400] leading-5 text-s-ink-2 mt-1.5 tabular-nums">
               <ShoppingCart size={13} aria-hidden />
-              {t('items', { count: formData.services.length })}&emsp;<CountUpNumber value={formData.totalDuration} />{' '}
-              {t('minutes')}
+              {t('items', { count: formData.services.length })} · {formData.totalDuration} {t('minutes')}
             </p>
           </div>
           <button
             onClick={handleContinue}
             disabled={formData.services.length === 0 || isChecking}
-            className="group px-6 py-3 rounded-btn bg-s-ink text-white font-heading text-sm font-semibold hover:brightness-[1.06] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed transition-[transform,filter] duration-150 flex items-center gap-2"
+            className="group px-6 py-3 rounded-btn bg-s-ink text-white font-heading text-[15px] font-[600] hover:brightness-[1.06] active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed transition-[transform,filter] duration-150 flex items-center gap-2"
           >
             {isChecking && <Spinner size="sm" invert />}
             {t('continue')}
-            {/* Continue arrow: a chevron head by default; the shaft draws in to a full arrow on hover/press. mockup-ok: owner-approved liftup-booking-services-tiered mockup (2026-07-18), applying it. */}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="butt" strokeLinejoin="miter" aria-hidden>
-              <path d="M4 12h13" className="[stroke-dasharray:14] [stroke-dashoffset:14] transition-[stroke-dashoffset] duration-300 ease-glide group-hover:[stroke-dashoffset:0] group-active:[stroke-dashoffset:0]" /> {/* mockup-ok: liftup-booking-services-tiered */}
-              <path d="M13 6l6 6-6 6" className="transition-transform duration-300 ease-glide group-hover:translate-x-0.5 group-active:translate-x-0.5" /> {/* mockup-ok: liftup-booking-services-tiered */}
-            </svg>
+            {/* No arrow (owner 2026-10-07: "continue and then an arrow on the side for no reason"). */}
           </button>
         </div>
       </div>

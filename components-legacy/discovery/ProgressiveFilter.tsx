@@ -80,7 +80,7 @@ export default function ProgressiveFilter(props: ProgressiveFilterProps) {
     <div>
       {/* 1. GESCHLECHT , segmented control, morphing ink thumb. Single-select; tapping the active one toggles to "all". */}
       <div className="mb-4">
-        <p className="mb-2.5 font-heading text-[13px] font-bold text-s-ink">{t("gender")}</p>
+        <p className="mb-2.5 font-heading text-[13px] font-[600] leading-[18px] text-s-ink">{t("gender")}</p>
         <div className="relative flex rounded-[12px] bg-s-bg-sunken p-[3px]">
           {/* The ink thumb sits behind the labels and slides via translateX(i * 100%). Hidden when gender = "all". */}
           {segIndex >= 0 && (
@@ -102,9 +102,9 @@ export default function ProgressiveFilter(props: ProgressiveFilterProps) {
                 type="button"
                 aria-pressed={on}
                 onClick={() => props.onGenderChange(on ? "all" : g.value)}
-                className={`relative z-[1] h-9 flex-1 rounded-[9px] bg-transparent font-body text-[14px] transition-colors duration-200 ${
-                  on ? "font-semibold text-white" : "font-medium text-s-ink-2"
-                }`}
+                className={`relative z-[1] h-9 flex-1 rounded-[9px] bg-transparent font-body text-[14px] font-[600] leading-5 transition-colors duration-200 ${
+ on ? " text-white" : " text-s-ink-2"
+ }`}
               >
                 {t(g.tKey)}
               </button>
@@ -117,10 +117,10 @@ export default function ProgressiveFilter(props: ProgressiveFilterProps) {
           FIX 1(b): hair-only. Rendered solely for category "hair"; other categories skip straight to Sortieren. */}
       {showHair && (
       <div className="mb-4">
-        <p className="mb-2.5 flex items-center gap-2 font-heading text-[13px] font-bold text-s-ink">
+        <p className="mb-2.5 flex items-center gap-2 font-heading text-[13px] font-[600] leading-[18px] text-s-ink">
           {t("hairType")}
           {props.showProfileTag && (
-            <span className="rounded-[20px] border border-s-border bg-s-bg-sunken px-2.5 py-0.5 text-[12px] font-medium text-s-ink-2">
+            <span className="rounded-[20px] border border-s-border bg-s-bg-sunken px-2.5 py-0.5 text-[13px] font-[600] leading-[18px] text-s-ink-2">
               {t("profile_tag")}
             </span>
           )}
@@ -148,7 +148,7 @@ export default function ProgressiveFilter(props: ProgressiveFilterProps) {
                     WebkitMaskPosition: "center", maskPosition: "center",
                   }}
                 />
-                <span className={`text-[12px] ${on ? "font-semibold text-s-ink" : "font-medium text-s-ink-2"}`}>
+                <span className={`text-[13px] font-[600] leading-[18px] ${on ? " text-s-ink" : " text-s-ink-2"}`}>
                   {t(tx.tKey)}
                 </span>
               </button>
@@ -162,7 +162,7 @@ export default function ProgressiveFilter(props: ProgressiveFilterProps) {
           style={{ maxHeight: texture ? 260 : 0, opacity: texture ? 1 : 0 }}
         >
           <div className="pt-4">
-            <p className="mb-2.5 font-heading text-[13px] font-bold text-s-ink">{t("cut_for", { texture: cutWord })}</p>
+            <p className="mb-2.5 font-heading text-[13px] font-[600] leading-[18px] text-s-ink">{t("cut_for", { texture: cutWord })}</p>
             <div className="flex flex-wrap gap-2">
               {cutList.map((cut) => {
                 const on = cuts.includes(cut.tag);
@@ -172,9 +172,9 @@ export default function ProgressiveFilter(props: ProgressiveFilterProps) {
                     type="button"
                     aria-pressed={on}
                     onClick={() => toggleCut(cut.tag)}
-                    className={`h-9 rounded-[18px] border px-[15px] font-body text-[13px] transition-[background-color,border-color,color] duration-150 ${
-                      on ? "border-[#D7D7DB] bg-s-bg-sunken font-semibold text-s-ink" : "border-s-border bg-white font-medium text-s-ink-2" /* drift-ok: #D7D7DB = owner-approved grayed-selected border (drill.html) */
-                    }`}
+                    className={`h-9 rounded-[18px] border px-[15px] font-body text-[13px] font-[600] leading-[18px] transition-[background-color,border-color,color] duration-150 ${
+ on ? "border-[#D7D7DB] bg-s-bg-sunken text-s-ink" : "border-s-border bg-white text-s-ink-2" /* drift-ok: #D7D7DB = owner-approved grayed-selected border (drill.html) */
+ }`}
                   >
                     {cut.label}
                   </button>

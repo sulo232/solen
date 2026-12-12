@@ -9,40 +9,17 @@ import {
   publicReply,
   publicReviewStylist,
 } from "@/app/[locale]/_components/salon/_shared";
+import { loadStaffRatings } from "@/lib/staff-ratings";
 
 const DAY_ORDER: DayKey[] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 const SALON_DETAIL_COLUMNS =
   "id, owner_id, is_active, listed_on_marketplace, is_test, name, slug, description_de, description_en, about_text_de, about_text_en, about_text_fr, about_text_it, categories, quartier, address, postal_code, city_id, cities(name_de, name_en, name_fr, name_it), latitude, longitude, phone, website_url, instagram_url, tiktok_url, cover_photo_url, gallery_urls, opening_hours, average_rating, review_count, last_minute_discount_percent, accepts_online_payment, free_cancel_hours, booking_confirmation_mode, instant_booking_enabled, pet_friendly, kid_friendly, wheelchair_accessible, near_public_transport, lgbtq_friendly, woman_owned, family_owned, student_discount, wifi_friendly, is_featured, parent_salon_id, walkin_enabled, timezone, verification_warnings, warning_count, frozen_at, frozen_reason, vat_registered, vat_rate, vat_number";
 
-/**
- * The single three-column visibility gate (security review, 2026-09-04): a salon is HIDDEN
- * from a public/customer caller when it's inactive, explicitly unlisted, or a test row.
- * `listed_on_marketplace` is checked with `=== false`, not a bare falsy check, so `null`
- * (not-yet-set on older rows) still counts as visible (the "IS NOT FALSE" contract
- * app/api/salon/retail/route.ts documents). Owner/admin callers bypass this at the call site,
- * not here (this helper only answers "is it hidden", not "can this viewer see it anyway").
- */
-export function isSalonHidden(s: {
-  is_active?: boolean | null;
-  listed_on_marketplace?: boolean | null;
-  is_test?: boolean | null;
-}): boolean {
-  return !s.is_active || s.listed_on_marketplace === false || s.is_test === true;
-}
-
-/**
- * The shared admin-role lookup behind every hidden-salon owner/admin bypass (security
- * review, 2026-09-04): one profiles.role read, reused by loadSalonDetailWithAccess below
- * plus the booking page and POST /api/bookings, instead of each call site running its own
- * copy of the same query. Only ever called for a signed-in user looking at a salon that
- * isn't theirs and isn't currently visible, so the hot public path never pays for it.
- */
-export async function isViewerAdmin(userId: string): Promise<boolean> {
-  const { data: viewerProfile } = await createAdminSupabaseClient()
-    .from("profiles").select("role").eq("id", userId).maybeSingle();
-  return viewerProfile?.role === "admin";
-}
+// isSalonHidden / isViewerAdmin live in lib/salon-visibility.ts (no React/i18n imports, so API
+// routes and crons can use them); re-exported so every existing importer keeps working.
+import { isSalonHidden, isViewerAdmin } from "@/lib/salon-visibility";
+export { isSalonHidden, isViewerAdmin };
 
 export interface SalonDetailWithStatus {
   salon: SalonDetail;
@@ -199,12 +176,11 @@ export async function loadSalonDetailWithAccess(
     const [linksResult, ratingsResult] = await Promise.all([
       relationClient.from("staff_services").select("staff_member_id, service_id")
         .in("staff_member_id", staffIds),
-      relationClient.from("staff_ratings_view").select("staff_id, average_rating, review_count")
-        .in("staff_id", staffIds),
+      loadStaffRatings(createAdminSupabaseClient(), salon.id, staffIds),
     ]);
     const links = linksResult.data;
     if (ratingsResult.error) console.error("[salon-detail] staff ratings lookup failed:", ratingsResult.error);
-    const ratings = new Map((ratingsResult.error ? [] : ratingsResult.data ?? []).map((r) => [r.staff_id, r]));
+    const ratings = ratingsResult.ratings;
     const byStaff = new Map<string, string[]>();
     (links ?? []).forEach((l) => {
       const arr = byStaff.get(l.staff_member_id) ?? [];
@@ -219,6 +195,23 @@ export async function loadSalonDetailWithAccess(
       staff_review_count: ratings.get(s.id)?.review_count ?? null,
     }));
   }
+
+  // Owner 2026-10-07 (book-in-place 1B): services are added right on the salon page now. A service
+  // with a required option (e.g. hair length) or add-ons cannot be priced from its row alone, so it
+  // is flagged here and its + opens the booking flow's own option sheet instead of adding in place.
+  const serviceRows = servicesRes.data ?? [];
+  const serviceIds = serviceRows.map((sv) => sv.id);
+  let withChoices = new Set<string>();
+  if (serviceIds.length > 0) {
+    const [optionsRes, addonsRes] = await Promise.all([
+      relationClient.from("service_options").select("service_id").in("service_id", serviceIds),
+      relationClient.from("service_addons").select("service_id").in("service_id", serviceIds),
+    ]);
+    if (optionsRes.error) console.error("[salon-detail] service options lookup failed:", optionsRes.error);
+    if (addonsRes.error) console.error("[salon-detail] service add-ons lookup failed:", addonsRes.error);
+    withChoices = new Set([...(optionsRes.data ?? []), ...(addonsRes.data ?? [])].map((r) => r.service_id));
+  }
+  const servicesOut = serviceRows.map((sv) => ({ ...sv, has_choices: withChoices.has(sv.id) }));
 
   // The service-role read can see private owner drafts. Strip them before this
   // server result can be serialized into public client props; a render-only
@@ -256,7 +249,7 @@ export async function loadSalonDetailWithAccess(
   return {
     salon: {
       ...publicSalon,
-      services: servicesRes.data ?? [],
+      services: servicesOut,
       staff: staffWithServices,
       reviews,
     } as unknown as SalonDetail,

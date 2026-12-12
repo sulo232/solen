@@ -25,7 +25,8 @@
  * stays on record rather than being deleted.
  *
  * label from computeOpenStatus is one of:
- *   "Geöffnet bis HH:MM"
+ *   "Geöffnet HH:MM" (owner 2026-10-07 picked C "Open 19:00" over "Open until 19:00",
+ *   mockup public/_mockups/open-format-2026-10)
  *   "Geschlossen[EM SPACE]Öffnet HH:MM"
  *   "Geschlossen[EM SPACE]Öffnet Mittwoch um 09:00"
  *   "Öffnungszeiten unbekannt" / "Heute geschlossen"
@@ -58,7 +59,7 @@ export function StatusInline({
 }) {
   const [head, ...rest] = label.split(/\s+/);
   const tail = rest.join(" ");
-  const sizeCls = size === "sm" ? "text-[13px]" : size === "lg" ? "text-[16px]" : "text-[15px]";
+  const sizeCls = size === "sm" ? "text-[14px] leading-5" : size === "lg" ? "text-[16px]" : "text-[14px] ";
   // mockup-ok: restores the pre-07-24 s-ink-2 trailing-clause pattern this file's own docblock
   // already documented (Fresha ref); owner ask 2026-08-15, "write it to when it's open".
   return (
@@ -71,6 +72,9 @@ export function StatusInline({
           Öffnungszeiten section 3270px down and THIS line has no dot at all. Way two would have
           left the header with no green whatsoever, on the exact line he asked to have it. */}
       <span className={cn("font-medium", isOpen ? "text-s-open-text" : "text-s-closed")}>{head}</span>
+      {/* Owner 2026-10-07, later the same day, reversing the morning's "just Open": "it just says
+          open but it doesn't say till when ... open and 19 on the side". The closing time is back,
+          in calm ink-2 beside the green word. Closed keeps its reopening time. */}
       {tail && <span className="font-normal text-s-ink-2"> {tail}</span>}
     </span>
   );

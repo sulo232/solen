@@ -12,6 +12,9 @@ import { issueRefund, RefundError } from "@/lib/bookings/issue-refund";
 import { alertAdmin } from "@/lib/alert-admin";
 import { localizedField } from "@/lib/i18n/localized-field";
 
+/** PaymentIntent statuses Stripe lets us cancel before any money is captured. */
+const CANCELLABLE_PI_STATUSES = new Set(["requires_payment_method", "requires_confirmation", "requires_action", "requires_capture"]);
+
 export interface PendingApprovalBooking {
   id: string;
   slot_id: string | null;
@@ -84,9 +87,9 @@ export async function releasePendingApproval(
   }
 
   // 4. Since they were pending approval, payment was likely held/authorized. Check the live
-  // PI status first: only requires_capture / requires_confirmation / requires_payment_method
-  // are cancellable. If it already succeeded (a full-prepay booking's money was captured),
-  // cancelling would throw and, worse, leave the customer cancelled-but-charged, so route
+  // PI status first: every not-yet-paid status is cancellable, including requires_action (the
+  // customer abandoned the 3-D Secure step, which used to be left open). If it already
+  // succeeded (a full-prepay booking's money was captured), cancelling would throw and, worse, leave the customer cancelled-but-charged, so route
   // that case through the canonical refund chokepoint (lib/bookings/issue-refund.ts) instead.
   if (booking.payment_intent_id) {
     try {
@@ -94,11 +97,7 @@ export async function releasePendingApproval(
       const stripe = getStripe();
       const intent = await stripe.paymentIntents.retrieve(booking.payment_intent_id);
 
-      if (
-        intent.status === "requires_capture" ||
-        intent.status === "requires_confirmation" ||
-        intent.status === "requires_payment_method"
-      ) {
+      if (CANCELLABLE_PI_STATUSES.has(intent.status)) {
         await stripe.paymentIntents.cancel(booking.payment_intent_id).catch((err) => {
           console.error(`[${logTag}] failed to cancel Stripe payment intent:`, err);
           errors.push(`booking ${booking.id}: Stripe cancel failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -129,6 +128,10 @@ export async function releasePendingApproval(
             errors.push(`booking ${booking.id}: refund failed: ${refundErr instanceof Error ? refundErr.message : String(refundErr)}`);
           }
         }
+      } else if (intent.status === "processing") {
+        // Money is moving and cannot be cancelled; it settles to succeeded or failed later, and
+        // nothing here will look at this booking again, so a person has to.
+        errors.push(`booking ${booking.id}: payment still processing at release, check it by hand`);
       }
     } catch (err) {
       console.error(`[${logTag}] failed to retrieve/cancel Stripe payment intent:`, err);

@@ -175,7 +175,7 @@ export function SalonLightbox({
 
       {/* Footer row — counter gets its own layout space below the stage. */}
       <div className="flex shrink-0 items-center justify-center pt-1 pb-5" onClick={closeOnSelf}>
-        <span className="font-body rounded-full bg-white/10 px-3 py-1 text-[12px] font-semibold text-white backdrop-blur-md">
+        <span className="font-body rounded-full bg-white/10 px-3 py-1 text-[13px] font-[600] leading-[18px] text-white backdrop-blur-md">
           {idx + 1} / {photos.length}
         </span>
       </div>

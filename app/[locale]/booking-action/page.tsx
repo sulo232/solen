@@ -42,7 +42,7 @@ export default function BookingActionPage() {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white rounded-[12px] shadow-warm-md max-w-sm w-full p-6 text-center"
+        className="bg-white rounded-[12px] border border-s-border max-w-sm w-full p-6 text-center"
       >
         {loading ? (
           <div className="py-12"><Spinner size="lg" /></div>
@@ -51,24 +51,24 @@ export default function BookingActionPage() {
             <div className="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center bg-s-warning-bg">
               <AlertTriangle size={24} strokeWidth={2.4} className="text-s-warning" />
             </div>
-            <h2 className="font-heading text-lg text-s-ink mb-2">{t("error")}</h2>
-            <p className="text-sm text-s-ink-2">{error}</p>
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-2">{t("error")}</h2>
+            <p className="text-[14px] font-normal leading-5 text-s-ink-2">{error}</p>
           </>
         ) : result === "confirmed" ? (
           <>
             <div className="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center bg-s-ink/10">
               <Check size={24} strokeWidth={2.4} className="text-s-success" />
             </div>
-            <h2 className="font-heading text-lg text-s-ink mb-2">{t("confirmed")}</h2>
-            <p className="text-sm text-s-ink-2">{t("confirmedDesc")}</p>
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-2">{t("confirmed")}</h2>
+            <p className="text-[14px] font-normal leading-5 text-s-ink-2">{t("confirmedDesc")}</p>
           </>
         ) : (
           <>
             <div className="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center bg-s-ink/5">
               <X size={24} strokeWidth={2.4} className="text-s-ink/40" />
             </div>
-            <h2 className="font-heading text-lg text-s-ink mb-2">{t("cancelled")}</h2>
-            <p className="text-sm text-s-ink-2">{t("cancelledDesc")}</p>
+            <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-2">{t("cancelled")}</h2>
+            <p className="text-[14px] font-normal leading-5 text-s-ink-2">{t("cancelledDesc")}</p>
           </>
         )}
       </motion.div>

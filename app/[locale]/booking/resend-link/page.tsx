@@ -167,12 +167,12 @@ export default function ResendAccessLinkPage() {
             and text-s-ink glyph (rounded-pill = rounded-full = 9999px, tailwind.config.js:253),
             only adding the shadow-elevation-2 the 2026-08-10 lock requires. */}
         <BackButton variant="flat" href={`/${locale}/booking/lookup`} label={t("back")} />
-        <span className="font-display text-[15px] font-semibold tracking-[-0.01em]">
+        <span className="font-display text-[16px] font-[500] leading-[22px]">
           {t("appBarTitle")}
         </span>
       </header>
 
-      <main className="mx-auto flex w-full max-w-[460px] flex-col px-5 pb-10 pt-6 md:max-w-[1100px] md:flex-row md:gap-12 md:px-8 md:pt-14">
+      <main className="mx-auto flex w-full max-w-[460px] flex-col px-4 pb-10 pt-6 md:max-w-[1100px] md:flex-row md:gap-12 md:px-8 md:pt-14">
         {/* ---------------- left: form / states ---------------- */}
         <section className="w-full md:max-w-[440px] md:flex-1">
           {view === "form" && (
@@ -226,15 +226,15 @@ export default function ResendAccessLinkPage() {
 /* ===================================================================== */
 
 const inputBase = // mockup-ok: dead-class removal only, base input law (globals.css) already renders this fill/border/radius; no visual change (V3-D-input-fill-2026-07-17)
-  "w-full h-[50px] px-[15px] font-body text-[14px] text-s-ink placeholder:text-s-ink-disabled transition-[border-color,box-shadow] duration-150 ease-snap appearance-none";
+  "w-full h-[50px] px-[15px] font-body text-[16px] text-s-ink placeholder:text-s-ink-disabled transition-[border-color,box-shadow] duration-150 ease-snap appearance-none";
 /* !important: the base input law in globals.css (2026-07-17) now covers this bare
    `<input>` too and out-specifies a plain border-color utility at rest; `!` keeps the
    red error edge visible instead of silently losing to the transparent resting border. */
 const inputErr = "!border-s-closed"; // mockup-ok: keeps existing error-red visible under the widened base rule, not a new look
-const labelCls = "block text-[12.5px] font-medium text-s-ink mb-[7px]";
-const hintCls = "mt-1.5 text-[12px] leading-[1.4] text-s-ink-2";
+const labelCls = "block text-[14px] leading-5 font-medium text-s-ink mb-[7px]";
+const hintCls = "mt-1.5 text-[14px] leading-5  text-s-ink-2";
 const ctaInk =
-  "flex h-[52px] w-full items-center justify-center gap-2.5 rounded-btn bg-s-ink font-body text-[15px] font-medium tracking-[-0.005em] text-white transition-transform duration-100 ease-snap active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-s-ink-disabled disabled:active:scale-100";
+  "flex h-[52px] w-full items-center justify-center gap-2.5 rounded-btn bg-s-ink font-body text-[15px] font-[600] tracking-[-0.005em] text-white transition-transform duration-100 ease-snap active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-s-ink-disabled disabled:active:scale-100";
 
 /* ===================================================================== */
 /* state 1 — request form                                                 */
@@ -288,16 +288,16 @@ function FormView(props: {
       }}
       noValidate
     >
-      <div className="hidden md:mb-5 md:flex md:items-center md:gap-1.5 md:text-[12px] md:text-s-ink-2">
+      <div className="hidden md:mb-5 md:flex md:items-center md:gap-1.5 md:text-s-ink-2">
         <span>{t("crumbManage")}</span>
         <ChevronLeft size={13} className="rotate-180" aria-hidden />
         <span>{t("crumbResend")}</span>
       </div>
 
-      <h1 className="font-display text-[22px] font-semibold leading-[1.18] tracking-[-0.02em] md:text-[30px]">
+      <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em]">
         {t("title")}
       </h1>
-      <p className="mt-[9px] max-w-[430px] text-[13.5px] leading-[1.5] text-s-ink-2 md:text-[14.5px] md:leading-[1.55]">
+      <p className="mt-[9px] max-w-[430px] text-[14px] leading-5  text-s-ink-2">
         {t("lead")}
       </p>
 
@@ -309,7 +309,7 @@ function FormView(props: {
         <div className="relative">
           <span
             aria-hidden
-            className="pointer-events-none absolute left-[15px] top-1/2 -translate-y-1/2 font-mono-code text-[15px] font-medium tracking-[0.04em] text-s-ink-disabled"
+            className="pointer-events-none absolute left-[15px] top-1/2 -translate-y-1/2 font-mono-code text-[16px] font-[500] tracking-[0.04em] text-s-ink-disabled"
           >
             SOL-
           </span>
@@ -333,7 +333,7 @@ function FormView(props: {
               // this bare `<input>` too and out-specifies pl-[58px]/text-[15px]/font-mono-code
               // at rest; `!` keeps the code clear of the "SOL-" prefix in the locked Inter Tight
               // tabular code font instead of losing to the base rule's Inter body font.
-              "!pl-[58px] !font-display tabular-nums !text-[15px] font-medium uppercase tracking-[0.04em]",
+              "!pl-[58px] !font-display tabular-nums !text-[16px] font-[500] uppercase tracking-[0.04em]",
               showCodeErr && inputErr,
             )}
           />
@@ -342,7 +342,7 @@ function FormView(props: {
           <p
             id="resend-code-error"
             role="alert"
-            className="mt-1.5 flex items-center gap-1.5 text-[12px] font-medium text-s-closed"
+            className="mt-1.5 flex items-center gap-1.5 text-[14px] leading-5 font-medium text-s-closed"
           >
             <CircleAlert size={13} aria-hidden />
             {errors.code}
@@ -370,7 +370,7 @@ function FormView(props: {
               aria-selected={channel === c}
               onClick={() => setChannel(c)}
               className={cn(
-                "h-[34px] flex-1 rounded-[9px] font-body text-[12.5px] font-medium transition-colors duration-150 ease-snap",
+                "h-[34px] flex-1 rounded-[9px] font-body text-[14px] leading-5 font-medium transition-colors duration-150 ease-snap",
                 channel === c
                   ? "bg-white text-s-ink shadow-card"
                   : "bg-transparent text-s-ink-2",
@@ -414,7 +414,7 @@ function FormView(props: {
           <p
             id="resend-contact-error"
             role="alert"
-            className="mt-1.5 flex items-center gap-1.5 text-[12px] font-medium text-s-closed"
+            className="mt-1.5 flex items-center gap-1.5 text-[14px] leading-5 font-medium text-s-closed"
           >
             <CircleAlert size={13} aria-hidden />
             {errors.contact}
@@ -435,7 +435,7 @@ function FormView(props: {
         {t("submit")}
       </button>
 
-      <p className="mt-auto pt-[22px] text-center text-[12px] leading-[1.5] text-s-ink-2">
+      <p className="mt-auto pt-[22px] text-center text-[14px] leading-5  text-s-ink-2">
         {t("findInstead")}{" "}
         <Link href={`/${locale}/booking/lookup`} className="font-semibold text-s-ink">
           {t("findInsteadLink")}
@@ -465,10 +465,10 @@ function SentView(props: {
       <div className="my-[6px] mb-[18px] flex h-[60px] w-[60px] items-center justify-center rounded-pill bg-s-success-bg text-s-success">
         <Send size={30} strokeWidth={2.2} aria-hidden />
       </div>
-      <h2 className="font-display text-[22px] font-semibold leading-[1.18] tracking-[-0.02em]">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">
         {t("sentTitle")}
       </h2>
-      <p className="mt-2.5 text-[13.5px] leading-[1.55] text-s-ink-2">
+      <p className="mt-2.5 text-[14px] leading-5  text-s-ink-2">
         {t("sentBody", { code })}
       </p>
 
@@ -478,7 +478,7 @@ function SentView(props: {
           <Mail size={19} strokeWidth={2.2} aria-hidden />
         </span>
         <div>
-          <div className="text-[12px] text-s-ink-2">{t("sentToLabel")}</div>
+          <div className="text-[14px] leading-5 text-s-ink-2">{t("sentToLabel")}</div>
           <div className="mt-[1px] text-[14px] font-medium text-s-ink">{maskedDest}</div>
         </div>
       </div>
@@ -486,10 +486,10 @@ function SentView(props: {
       {/* privacy / anti-enumeration note */}
       <div className="mt-4 flex items-start gap-2.5 rounded-[12px] bg-s-bg-sunken px-3.5 py-3">
         <Lock size={15} strokeWidth={1.9} className="mt-[1px] flex-shrink-0 text-s-ink-2" aria-hidden />
-        <p className="text-[12px] leading-[1.5] text-s-ink-2">{t("privacyNote")}</p>
+        <p className="text-[14px] leading-5  text-s-ink-2">{t("privacyNote")}</p>
       </div>
 
-      <p className="mt-[18px] text-center text-[12px] leading-[1.5] text-s-ink-2">
+      <p className="mt-[18px] text-center text-[14px] leading-5  text-s-ink-2">
         {t("resendMeta", { time: fmtClock(resendLeft) })}
       </p>
 
@@ -498,7 +498,7 @@ function SentView(props: {
         onClick={onResend}
         disabled={!canResend}
         className={cn(
-          "mt-[18px] flex h-[52px] w-full items-center justify-center rounded-btn border border-s-border bg-white font-body text-[15px] font-medium text-s-ink transition-colors duration-150 ease-snap hover:bg-s-bg-sunken disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white",
+          "mt-[18px] flex h-[52px] w-full items-center justify-center rounded-btn border border-s-border bg-white font-body text-[15px] font-[600] text-s-ink transition-colors duration-150 ease-snap hover:bg-s-bg-sunken disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-white",
         )}
       >
         {t("resend")}
@@ -526,16 +526,16 @@ function LimitedView(props: {
       <div className="my-[6px] mb-[18px] flex h-[60px] w-[60px] items-center justify-center rounded-pill bg-s-warning-bg text-s-warning-text">
         <Clock size={28} strokeWidth={2.2} aria-hidden />
       </div>
-      <h2 className="font-display text-[22px] font-semibold leading-[1.18] tracking-[-0.02em]">
+      <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em]">
         {t("limitTitle")}
       </h2>
-      <p className="mt-2.5 text-[13.5px] leading-[1.55] text-s-ink-2">{t("limitLead")}</p>
+      <p className="mt-2.5 text-[14px] leading-5  text-s-ink-2">{t("limitLead")}</p>
 
       <div className="mt-[18px] flex items-start gap-2.5 rounded-card border border-s-warning/30 bg-s-warning-bg px-[15px] py-3.5">
         <AlertTriangle size={19} strokeWidth={2.2} className="mt-[1px] flex-shrink-0 text-s-warning-text" aria-hidden />
         <div>
-          <div className="text-[13px] font-semibold text-s-ink">{t("limitTitle")}</div>
-          <div className="mt-[3px] text-[12px] leading-[1.45] text-s-warning-text">
+          <div className="text-[14px] leading-5 font-semibold text-s-ink">{t("limitTitle")}</div>
+          <div className="mt-[3px] text-[14px] leading-5  text-s-warning-text">
             {t("countdownHelp")}
           </div>
         </div>
@@ -543,10 +543,10 @@ function LimitedView(props: {
 
       {/* countdown */}
       <div className="mt-5 rounded-card-lg border border-s-border bg-white p-5 text-center">
-        <div className="text-[12px] font-medium uppercase tracking-[0.06em] text-s-ink-2">
+        <div className="text-[14px] leading-5 font-medium text-s-ink-2">
           {t("tryAgainIn")}
         </div>
-        <div className="mt-[9px] font-mono-code text-[40px] font-semibold leading-none tracking-[-0.02em] text-s-ink">
+        <div className="mt-[9px] font-mono-code text-[30px] font-[700] leading-9 text-s-ink">
           {fmtClock(lockLeft)}
         </div>
         <div className="mt-4 h-[5px] overflow-hidden rounded-pill bg-s-bg-sunken">
@@ -555,7 +555,7 @@ function LimitedView(props: {
             style={{ width: `${pct}%` }}
           />
         </div>
-        <div className="mt-[9px] text-[12px] text-s-ink-2">{t("countdownHelp")}</div>
+        <div className="mt-[9px] text-[14px] leading-5 text-s-ink-2">{t("countdownHelp")}</div>
       </div>
 
       <button
@@ -576,10 +576,10 @@ function LimitedView(props: {
 
       {/* in-a-hurry hints (mobile shows them inline; desktop has them in the rail) */}
       <div className="mt-[18px] md:hidden">
-        <div className="mb-[9px] text-[12.5px] font-semibold text-s-ink">{t("hurryTitle")}</div>
+        <div className="mb-[9px] text-[14px] leading-5 font-semibold text-s-ink">{t("hurryTitle")}</div>
         <ul className="flex flex-col gap-2.5">
           {[t("hurryGotLink"), t("hurryReply")].map((line, i) => (
-            <li key={i} className="flex gap-2.5 text-[12px] leading-[1.45] text-s-ink-2">
+            <li key={i} className="flex gap-2.5 text-[14px] leading-5  text-s-ink-2">
               {line}
             </li>
           ))}
@@ -601,25 +601,25 @@ function HowItWorksRail({ t }: { t: ReturnType<typeof useTranslations> }) {
   ];
   return (
     <div className="max-w-[380px] rounded-card-lg border border-s-border bg-white p-[26px]">
-      <div className="font-display text-[16px] font-semibold tracking-[-0.01em]">
+      <div className="font-display text-[16px] font-[500] leading-[22px]">
         {t("howItWorks")}
       </div>
       <div className="mt-[18px] flex flex-col gap-[18px]">
         {steps.map((s, i) => (
           <div key={i} className="flex gap-3.5">
-            <span className="flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-pill bg-s-ink font-display text-[12px] font-semibold text-white">
+            <span className="flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-pill bg-s-ink font-display text-[13px] font-[600] leading-[18px] text-white">
               {i + 1}
             </span>
             <div>
-              <div className="text-[13.5px] font-medium text-s-ink">{s.h}</div>
-              <div className="mt-[2px] text-[12.5px] leading-[1.45] text-s-ink-2">{s.d}</div>
+              <div className="text-[14px] leading-5 font-medium text-s-ink">{s.h}</div>
+              <div className="mt-[2px] text-[14px] leading-5  text-s-ink-2">{s.d}</div>
             </div>
           </div>
         ))}
       </div>
       <div className="mt-[22px] flex items-start gap-2.5 border-t border-s-border pt-[18px]">
         <Lock size={16} strokeWidth={1.9} className="mt-[1px] flex-shrink-0 text-s-ink-2" aria-hidden />
-        <p className="text-[12px] leading-[1.5] text-s-ink-2">{t("railSecurity")}</p>
+        <p className="text-[14px] leading-5  text-s-ink-2">{t("railSecurity")}</p>
       </div>
     </div>
   );
@@ -632,25 +632,25 @@ function HurryRail({ t }: { t: ReturnType<typeof useTranslations> }) {
   ];
   return (
     <div className="max-w-[380px] rounded-card-lg border border-s-border bg-white p-[26px]">
-      <div className="font-display text-[16px] font-semibold tracking-[-0.01em]">
+      <div className="font-display text-[16px] font-[500] leading-[22px]">
         {t("hurryTitle")}
       </div>
       <div className="mt-[18px] flex flex-col gap-[18px]">
         {steps.map((s, i) => (
           <div key={i} className="flex gap-3.5">
-            <span className="flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-pill bg-s-ink font-display text-[12px] font-semibold text-white">
+            <span className="flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-pill bg-s-ink font-display text-[13px] font-[600] leading-[18px] text-white">
               {i + 1}
             </span>
             <div>
-              <div className="text-[13.5px] font-medium text-s-ink">{s.h}</div>
-              <div className="mt-[2px] text-[12.5px] leading-[1.45] text-s-ink-2">{s.d}</div>
+              <div className="text-[14px] leading-5 font-medium text-s-ink">{s.h}</div>
+              <div className="mt-[2px] text-[14px] leading-5  text-s-ink-2">{s.d}</div>
             </div>
           </div>
         ))}
       </div>
       <div className="mt-[22px] flex items-start gap-2.5 border-t border-s-border pt-[18px]">
         <Lock size={16} strokeWidth={1.9} className="mt-[1px] flex-shrink-0 text-s-ink-2" aria-hidden />
-        <p className="text-[12px] leading-[1.5] text-s-ink-2">{t("railSecurity")}</p>
+        <p className="text-[14px] leading-5  text-s-ink-2">{t("railSecurity")}</p>
       </div>
     </div>
   );

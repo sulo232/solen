@@ -24,7 +24,7 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
           <Link href="/" className="text-sm font-semibold text-s-ink-2 transition-colors hover:text-s-ink flex items-center gap-1 group">
             <span className="transition-transform group-hover:-translate-x-1">←</span> Zurück zur Startseite / Back to Home
           </Link>
-          <div className="text-xs font-body text-s-ink-2 bg-s-bg-sunken py-1 px-3 rounded-full">
+          <div className="text-[13px] font-[600] leading-[18px] font-body text-s-ink-2 bg-s-bg-sunken py-1 px-3 rounded-full">
             Letzte Aktualisierung / Last Updated: 23. März 2026
           </div>
         </div>
@@ -34,10 +34,10 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
 
         {/* Page Header */}
         <div className="mb-8 md:mb-16">
-          <h1 className="font-display text-3xl md:text-5xl font-semibold tracking-tight text-s-ink leading-[1.05] mb-4">
+          <h1 className="font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink mb-4">
             Allgemeine Geschäftsbedingungen (AGB)
           </h1>
-          <h2 className="font-display text-xl md:text-3xl font-semibold tracking-tight text-s-ink-2">
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink-2">
             Terms of Service
           </h2>
 
@@ -58,7 +58,7 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
           {/* ig7 (2026-07-17): hand-rolled max-w-3xl (768px, wider than the 68ch/
               80ch reading-width cap) replaced with the shared .prose-measure
               utility, same swap already applied to SalonAbout.tsx. */}
-          <div className="prose-measure min-w-0 flex-1 pb-24">
+          <div className="prose-measure min-w-0 flex-1 pb-24 [&_strong]:font-[500]">
             {/* GERMAN IS THE BINDING VERSION. English is a convenience translation that
                 already exists; French and Italian have none, so those readers are shown the
                 binding German with this notice rather than a machine translation dressed as

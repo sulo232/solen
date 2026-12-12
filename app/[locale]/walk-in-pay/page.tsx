@@ -312,10 +312,10 @@ export default function WalkInPayPage() {
   };
 
   const labels = {
-    de: { title: "Bestätigen & zahlen", total: "Gesamt", today: "Heute", now: "Sofort", secure: "Sichere Zahlung über Stripe", min: "Min", back: "Zurück", barber: "Ihr Barber", salonEyebrow: "Salon", serviceEyebrow: "Service", walkinEyebrow: "Walk-in", openUntil: "Geöffnet bis", numberOnArrival: "Nummer bei Ankunft", ahead: "vor Ihnen", payOnce: "Einmalzahlung, sofort bestätigt", wait: "Wartezeit", paymentEyebrow: "Zahlung", vat: "inkl. {rate}% MwSt", terminLabel: "Termin", afterPayment: "Nummer nach der Zahlung", paidTitle: "Sie sind in der Schlange", yourNumber: "Ihre Nummer", showInStore: "Zeigen Sie diesen Code im Salon", addressLabel: "Adresse", phoneLabel: "Telefon", walkOut: "Sie können gehen. Wir sagen Ihnen Bescheid, wenn Sie dran sind.", cancelPolicy: "Kostenlose Stornierung bis zum Aufruf", cancelBtn: "Stornieren", payVerb: "bezahlen", confirmFailed: "Bestätigung fehlgeschlagen", cancelFailed: "Stornierung fehlgeschlagen. Bitte versuchen Sie es erneut.", salonNotFound: "Salon nicht gefunden", serviceNotFound: "Service nicht gefunden", loadFailed: "Salon / Service konnte nicht geladen werden", payAtCounter: "Dieser Salon kann Walk-ins noch nicht online bezahlen. Bitte zahlen Sie am Schalter.", blockedCounterTitle: "Online-Zahlung nicht möglich", blockedCounterBody: "Dieser Salon nimmt diesen Termin nur vor Ort an. Zahlen Sie direkt im Salon am Tresen.", blockedPausedTitle: "Walk-ins gerade pausiert", blockedPausedBody: "Dieser Salon nimmt im Moment keine neuen Walk-ins an. Versuchen Sie es später nochmal oder wählen Sie einen anderen Salon.", chooseAnotherSalon: "Anderen Salon wählen", viewSalon: "Zum Salon", verifyFailed: "Token konnte nicht überprüft werden", noTokenOrSalon: "Kein Token oder Salon angegeben", stepNext: "Bald", cancelled: "Storniert", cancelledDesc: "Ihr Walk-in wurde storniert. Die Zahlung wird erstattet.", cancelledRefunded: "Ihr Walk-in wurde storniert. Die Zahlung wird erstattet.", cancelledReleased: "Ihr Walk-in wurde storniert. Die Kartenreservierung wurde aufgehoben.", paid: "Zahlung erfolgreich", paidDesc: "Ihre Zahlung wurde verarbeitet. Sie können dieses Fenster schliessen.", invalid: "Ungültiger oder abgelaufener Link", noToken: "Kein Token angegeben", errorEyebrow: "Fehler", paidEyebrow: "Zahlung", receiptTitle: "Beleg", methodLabel: "Zahlungsart", dateRowLabel: "Datum" },
-    en: { title: "Confirm & pay", total: "Total", today: "Today", now: "Now", secure: "Secure payment via Stripe", min: "min", back: "Back", barber: "Your barber", salonEyebrow: "Store", serviceEyebrow: "Service", walkinEyebrow: "Walk-in", openUntil: "Open until", numberOnArrival: "Number on arrival", ahead: "ahead of you", payOnce: "One-time payment, confirmed instantly", wait: "wait", paymentEyebrow: "Payment", vat: "incl. {rate}% VAT", terminLabel: "When", afterPayment: "Number after payment", paidTitle: "You're in the queue", yourNumber: "Your number", showInStore: "Show this code at the store", addressLabel: "Address", phoneLabel: "Phone", walkOut: "You can leave. We'll let you know when it's your turn.", cancelPolicy: "Free cancellation until you're called", cancelBtn: "Cancel", payVerb: "pay", confirmFailed: "Confirmation failed", cancelFailed: "Cancellation failed. Please try again.", salonNotFound: "Store not found", serviceNotFound: "Service not found", loadFailed: "Could not load store / service", payAtCounter: "This store can't take walk-in payments online yet. Please pay at the counter.", blockedCounterTitle: "Online payment unavailable", blockedCounterBody: "This store only takes this appointment in person. Pay at the counter when you arrive.", blockedPausedTitle: "Walk-ins paused right now", blockedPausedBody: "This store isn't taking new walk-ins at the moment. Try again later or pick another store.", chooseAnotherSalon: "Choose another store", viewSalon: "View store", verifyFailed: "Failed to verify token", noTokenOrSalon: "No token or store provided", stepNext: "Next", cancelled: "Cancelled", cancelledDesc: "Your walk-in was cancelled. Your payment will be refunded.", cancelledRefunded: "Your walk-in was cancelled. Your payment will be refunded.", cancelledReleased: "Your walk-in was cancelled. The card hold has been released.", paid: "Payment successful", paidDesc: "Your payment has been processed. You can close this window.", invalid: "Invalid or expired link", noToken: "No token provided", errorEyebrow: "Error", paidEyebrow: "Payment", receiptTitle: "Receipt", methodLabel: "Payment method", dateRowLabel: "Date" },
-    fr: { title: "Confirmer & payer", total: "Total", today: "Aujourd'hui", now: "Maintenant", secure: "Paiement sécurisé via Stripe", min: "min", back: "Retour", barber: "Votre coiffeur", salonEyebrow: "Salon", serviceEyebrow: "Service", walkinEyebrow: "Walk-in", openUntil: "Ouvert jusqu'à", numberOnArrival: "Numéro à l'arrivée", ahead: "devant vous", payOnce: "Paiement unique, confirmé immédiatement", wait: "d'attente", paymentEyebrow: "Paiement", vat: "TVA {rate}% incluse", terminLabel: "Quand", afterPayment: "Numéro après paiement", paidTitle: "Vous êtes dans la file", yourNumber: "Votre numéro", showInStore: "Montrez ce code au salon", addressLabel: "Adresse", phoneLabel: "Téléphone", walkOut: "Vous pouvez partir. Nous vous préviendrons quand ce sera votre tour.", cancelPolicy: "Annulation gratuite jusqu'à votre appel", cancelBtn: "Annuler", payVerb: "payer", confirmFailed: "Échec de la confirmation", cancelFailed: "Échec de l'annulation. Veuillez réessayer.", salonNotFound: "Salon introuvable", serviceNotFound: "Service introuvable", loadFailed: "Impossible de charger le salon / service", payAtCounter: "Ce salon ne peut pas encore accepter les paiements walk-in en ligne. Veuillez payer au comptoir.", blockedCounterTitle: "Paiement en ligne indisponible", blockedCounterBody: "Ce salon ne prend ce rendez-vous qu'en personne. Payez au comptoir à votre arrivée.", blockedPausedTitle: "Walk-ins en pause", blockedPausedBody: "Ce salon n'accepte pas de nouveaux walk-ins pour le moment. Réessayez plus tard ou choisissez un autre salon.", chooseAnotherSalon: "Choisir un autre salon", viewSalon: "Voir le salon", verifyFailed: "Échec de la vérification du jeton", noTokenOrSalon: "Aucun jeton ou salon fourni", stepNext: "Bientôt", cancelled: "Annulé", cancelledDesc: "Votre walk-in a été annulé. Votre paiement sera remboursé.", cancelledRefunded: "Votre walk-in a été annulé. Votre paiement sera remboursé.", cancelledReleased: "Votre walk-in a été annulé. La préautorisation de la carte a été levée.", paid: "Paiement réussi", paidDesc: "Votre paiement a été traité. Vous pouvez fermer cette fenêtre.", invalid: "Lien invalide ou expiré", noToken: "Aucun jeton fourni", errorEyebrow: "Erreur", paidEyebrow: "Paiement", receiptTitle: "Reçu", methodLabel: "Moyen de paiement", dateRowLabel: "Date" },
-    it: { title: "Conferma e paga", total: "Totale", today: "Oggi", now: "Subito", secure: "Pagamento sicuro con Stripe", min: "min", back: "Indietro", barber: "Il tuo barbiere", salonEyebrow: "Store", serviceEyebrow: "Servizio", walkinEyebrow: "Walk-in", openUntil: "Aperto fino alle", numberOnArrival: "Numero all'arrivo", ahead: "prima di te", payOnce: "Pagamento unico, confermato subito", wait: "di attesa", paymentEyebrow: "Pagamento", vat: "IVA {rate}% inclusa", terminLabel: "Quando", afterPayment: "Numero dopo il pagamento", paidTitle: "Sei in coda", yourNumber: "Il tuo numero", showInStore: "Mostra questo codice allo store", addressLabel: "Indirizzo", phoneLabel: "Telefono", walkOut: "Puoi uscire. Ti avviseremo quando è il tuo turno.", cancelPolicy: "Cancellazione gratuita fino alla chiamata", cancelBtn: "Annulla", payVerb: "paga", confirmFailed: "Conferma non riuscita", cancelFailed: "Annullamento non riuscito. Riprova.", salonNotFound: "Store non trovato", serviceNotFound: "Servizio non trovato", loadFailed: "Impossibile caricare store / servizio", payAtCounter: "Questo store non può ancora accettare pagamenti walk-in online. Paga allo sportello.", blockedCounterTitle: "Pagamento online non disponibile", blockedCounterBody: "Questo store accetta questo appuntamento solo di persona. Paga allo sportello all'arrivo.", blockedPausedTitle: "Walk-in in pausa", blockedPausedBody: "Questo store non accetta nuovi walk-in al momento. Riprova più tardi o scegli un altro store.", chooseAnotherSalon: "Scegli un altro store", viewSalon: "Vai allo store", verifyFailed: "Verifica del token non riuscita", noTokenOrSalon: "Nessun token o store fornito", stepNext: "A breve", cancelled: "Annullato", cancelledDesc: "Il tuo walk-in è stato annullato. Il pagamento sarà rimborsato.", cancelledRefunded: "Il tuo walk-in è stato annullato. Il pagamento sarà rimborsato.", cancelledReleased: "Il tuo walk-in è stato annullato. Il blocco sulla carta è stato rilasciato.", paid: "Pagamento riuscito", paidDesc: "Il pagamento è stato elaborato. Puoi chiudere questa finestra.", invalid: "Link non valido o scaduto", noToken: "Nessun token fornito", errorEyebrow: "Errore", paidEyebrow: "Pagamento", receiptTitle: "Ricevuta", methodLabel: "Metodo di pagamento", dateRowLabel: "Data" },
+    de: { title: "Bestätigen & zahlen", total: "Gesamt", today: "Heute", now: "Sofort", secure: "Sichere Zahlung über Stripe", min: "Min", back: "Zurück", barber: "Ihr Barber", salonEyebrow: "Salon", serviceEyebrow: "Service", walkinEyebrow: "Walk-in", openUntil: "Geöffnet", numberOnArrival: "Nummer bei Ankunft", ahead: "vor Ihnen", payOnce: "Einmalzahlung, sofort bestätigt", wait: "Wartezeit", paymentEyebrow: "Zahlung", vat: "inkl. {rate}% MwSt", terminLabel: "Termin", afterPayment: "Nummer nach der Zahlung", paidTitle: "Sie sind in der Schlange", yourNumber: "Ihre Nummer", showInStore: "Zeigen Sie diesen Code im Salon", addressLabel: "Adresse", phoneLabel: "Telefon", walkOut: "Sie können gehen. Wir sagen Ihnen Bescheid, wenn Sie dran sind.", cancelPolicy: "Kostenlose Stornierung bis zum Aufruf", cancelBtn: "Stornieren", payVerb: "bezahlen", confirmFailed: "Bestätigung fehlgeschlagen", cancelFailed: "Stornierung fehlgeschlagen. Bitte versuchen Sie es erneut.", salonNotFound: "Salon nicht gefunden", serviceNotFound: "Service nicht gefunden", loadFailed: "Salon / Service konnte nicht geladen werden", payAtCounter: "Dieser Salon kann Walk-ins noch nicht online bezahlen. Bitte zahlen Sie am Schalter.", blockedCounterTitle: "Online-Zahlung nicht möglich", blockedCounterBody: "Dieser Salon nimmt diesen Termin nur vor Ort an. Zahlen Sie direkt im Salon am Tresen.", blockedPausedTitle: "Walk-ins gerade pausiert", blockedPausedBody: "Dieser Salon nimmt im Moment keine neuen Walk-ins an. Versuchen Sie es später nochmal oder wählen Sie einen anderen Salon.", chooseAnotherSalon: "Anderen Salon wählen", viewSalon: "Zum Salon", verifyFailed: "Token konnte nicht überprüft werden", noTokenOrSalon: "Kein Token oder Salon angegeben", stepNext: "Bald", cancelled: "Storniert", cancelledDesc: "Ihr Walk-in wurde storniert. Die Zahlung wird erstattet.", cancelledRefunded: "Ihr Walk-in wurde storniert. Die Zahlung wird erstattet.", cancelledReleased: "Ihr Walk-in wurde storniert. Die Kartenreservierung wurde aufgehoben.", paid: "Zahlung erfolgreich", paidDesc: "Ihre Zahlung wurde verarbeitet. Sie können dieses Fenster schliessen.", invalid: "Ungültiger oder abgelaufener Link", noToken: "Kein Token angegeben", errorEyebrow: "Fehler", paidEyebrow: "Zahlung", receiptTitle: "Beleg", methodLabel: "Zahlungsart", dateRowLabel: "Datum" },
+    en: { title: "Confirm & pay", total: "Total", today: "Today", now: "Now", secure: "Secure payment via Stripe", min: "min", back: "Back", barber: "Your barber", salonEyebrow: "Store", serviceEyebrow: "Service", walkinEyebrow: "Walk-in", openUntil: "Open", numberOnArrival: "Number on arrival", ahead: "ahead of you", payOnce: "One-time payment, confirmed instantly", wait: "wait", paymentEyebrow: "Payment", vat: "incl. {rate}% VAT", terminLabel: "When", afterPayment: "Number after payment", paidTitle: "You're in the queue", yourNumber: "Your number", showInStore: "Show this code at the store", addressLabel: "Address", phoneLabel: "Phone", walkOut: "You can leave. We'll let you know when it's your turn.", cancelPolicy: "Free cancellation until you're called", cancelBtn: "Cancel", payVerb: "pay", confirmFailed: "Confirmation failed", cancelFailed: "Cancellation failed. Please try again.", salonNotFound: "Store not found", serviceNotFound: "Service not found", loadFailed: "Could not load store / service", payAtCounter: "This store can't take walk-in payments online yet. Please pay at the counter.", blockedCounterTitle: "Online payment unavailable", blockedCounterBody: "This store only takes this appointment in person. Pay at the counter when you arrive.", blockedPausedTitle: "Walk-ins paused right now", blockedPausedBody: "This store isn't taking new walk-ins at the moment. Try again later or pick another store.", chooseAnotherSalon: "Choose another store", viewSalon: "View store", verifyFailed: "Failed to verify token", noTokenOrSalon: "No token or store provided", stepNext: "Next", cancelled: "Cancelled", cancelledDesc: "Your walk-in was cancelled. Your payment will be refunded.", cancelledRefunded: "Your walk-in was cancelled. Your payment will be refunded.", cancelledReleased: "Your walk-in was cancelled. The card hold has been released.", paid: "Payment successful", paidDesc: "Your payment has been processed. You can close this window.", invalid: "Invalid or expired link", noToken: "No token provided", errorEyebrow: "Error", paidEyebrow: "Payment", receiptTitle: "Receipt", methodLabel: "Payment method", dateRowLabel: "Date" },
+    fr: { title: "Confirmer & payer", total: "Total", today: "Aujourd'hui", now: "Maintenant", secure: "Paiement sécurisé via Stripe", min: "min", back: "Retour", barber: "Votre coiffeur", salonEyebrow: "Salon", serviceEyebrow: "Service", walkinEyebrow: "Walk-in", openUntil: "Ouvert", numberOnArrival: "Numéro à l'arrivée", ahead: "devant vous", payOnce: "Paiement unique, confirmé immédiatement", wait: "d'attente", paymentEyebrow: "Paiement", vat: "TVA {rate}% incluse", terminLabel: "Quand", afterPayment: "Numéro après paiement", paidTitle: "Vous êtes dans la file", yourNumber: "Votre numéro", showInStore: "Montrez ce code au salon", addressLabel: "Adresse", phoneLabel: "Téléphone", walkOut: "Vous pouvez partir. Nous vous préviendrons quand ce sera votre tour.", cancelPolicy: "Annulation gratuite jusqu'à votre appel", cancelBtn: "Annuler", payVerb: "payer", confirmFailed: "Échec de la confirmation", cancelFailed: "Échec de l'annulation. Veuillez réessayer.", salonNotFound: "Salon introuvable", serviceNotFound: "Service introuvable", loadFailed: "Impossible de charger le salon / service", payAtCounter: "Ce salon ne peut pas encore accepter les paiements walk-in en ligne. Veuillez payer au comptoir.", blockedCounterTitle: "Paiement en ligne indisponible", blockedCounterBody: "Ce salon ne prend ce rendez-vous qu'en personne. Payez au comptoir à votre arrivée.", blockedPausedTitle: "Walk-ins en pause", blockedPausedBody: "Ce salon n'accepte pas de nouveaux walk-ins pour le moment. Réessayez plus tard ou choisissez un autre salon.", chooseAnotherSalon: "Choisir un autre salon", viewSalon: "Voir le salon", verifyFailed: "Échec de la vérification du jeton", noTokenOrSalon: "Aucun jeton ou salon fourni", stepNext: "Bientôt", cancelled: "Annulé", cancelledDesc: "Votre walk-in a été annulé. Votre paiement sera remboursé.", cancelledRefunded: "Votre walk-in a été annulé. Votre paiement sera remboursé.", cancelledReleased: "Votre walk-in a été annulé. La préautorisation de la carte a été levée.", paid: "Paiement réussi", paidDesc: "Votre paiement a été traité. Vous pouvez fermer cette fenêtre.", invalid: "Lien invalide ou expiré", noToken: "Aucun jeton fourni", errorEyebrow: "Erreur", paidEyebrow: "Paiement", receiptTitle: "Reçu", methodLabel: "Moyen de paiement", dateRowLabel: "Date" },
+    it: { title: "Conferma e paga", total: "Totale", today: "Oggi", now: "Subito", secure: "Pagamento sicuro con Stripe", min: "min", back: "Indietro", barber: "Il tuo barbiere", salonEyebrow: "Store", serviceEyebrow: "Servizio", walkinEyebrow: "Walk-in", openUntil: "Aperto", numberOnArrival: "Numero all'arrivo", ahead: "prima di te", payOnce: "Pagamento unico, confermato subito", wait: "di attesa", paymentEyebrow: "Pagamento", vat: "IVA {rate}% inclusa", terminLabel: "Quando", afterPayment: "Numero dopo il pagamento", paidTitle: "Sei in coda", yourNumber: "Il tuo numero", showInStore: "Mostra questo codice allo store", addressLabel: "Indirizzo", phoneLabel: "Telefono", walkOut: "Puoi uscire. Ti avviseremo quando è il tuo turno.", cancelPolicy: "Cancellazione gratuita fino alla chiamata", cancelBtn: "Annulla", payVerb: "paga", confirmFailed: "Conferma non riuscita", cancelFailed: "Annullamento non riuscito. Riprova.", salonNotFound: "Store non trovato", serviceNotFound: "Servizio non trovato", loadFailed: "Impossibile caricare store / servizio", payAtCounter: "Questo store non può ancora accettare pagamenti walk-in online. Paga allo sportello.", blockedCounterTitle: "Pagamento online non disponibile", blockedCounterBody: "Questo store accetta questo appuntamento solo di persona. Paga allo sportello all'arrivo.", blockedPausedTitle: "Walk-in in pausa", blockedPausedBody: "Questo store non accetta nuovi walk-in al momento. Riprova più tardi o scegli un altro store.", chooseAnotherSalon: "Scegli un altro store", viewSalon: "Vai allo store", verifyFailed: "Verifica del token non riuscita", noTokenOrSalon: "Nessun token o store fornito", stepNext: "A breve", cancelled: "Annullato", cancelledDesc: "Il tuo walk-in è stato annullato. Il pagamento sarà rimborsato.", cancelledRefunded: "Il tuo walk-in è stato annullato. Il pagamento sarà rimborsato.", cancelledReleased: "Il tuo walk-in è stato annullato. Il blocco sulla carta è stato rilasciato.", paid: "Pagamento riuscito", paidDesc: "Il pagamento è stato elaborato. Puoi chiudere questa finestra.", invalid: "Link non valido o scaduto", noToken: "Nessun token fornito", errorEyebrow: "Errore", paidEyebrow: "Pagamento", receiptTitle: "Ricevuta", methodLabel: "Metodo di pagamento", dateRowLabel: "Data" },
   };
   const l = labels[locale as keyof typeof labels] ?? labels.de;
   const tag = LOCALE_TAG[locale] ?? "de-CH";
@@ -375,40 +375,40 @@ export default function WalkInPayPage() {
       )}
       {loading ? (
         // mockup-ok: WCAG 2.2.2 conformance, mount-load dots bounded (tailwind.config.js pulse-bounded)
-        <div className="mx-auto flex w-full max-w-md flex-1 items-center justify-center gap-1.5 px-5">
+        <div className="mx-auto flex w-full max-w-md flex-1 items-center justify-center gap-1.5 px-4">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-1.5 w-1.5 animate-pulse-bounded rounded-full bg-s-ink/50" style={{ animationDelay: `${i * 0.2}s` }} />
           ))}
         </div>
       ) : cancelled ? (
-        <motion.div {...fade} className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-5 text-center">
+        <motion.div {...fade} className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 text-center">
           <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-s-bg-sunken">
             <Check size={24} strokeWidth={2.4} className="text-s-ink-2" />
           </div>
-          <h2 className="font-heading text-[18px] font-semibold text-s-ink">{l.cancelled}</h2>
-          <p className="mt-1.5 max-w-[280px] font-body text-[13.5px] leading-relaxed text-s-ink-2">{cancelPayment === "released" ? l.cancelledReleased : cancelPayment === "refunded" ? l.cancelledRefunded : l.cancelledDesc}</p>
+          <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">{l.cancelled}</h2>
+          <p className="mt-1.5 max-w-[280px] font-body text-[14px] leading-5 text-s-ink-2">{cancelPayment === "released" ? l.cancelledReleased : cancelPayment === "refunded" ? l.cancelledRefunded : l.cancelledDesc}</p>
         </motion.div>
       ) : paid ? (
         // brief spinner, the redirect effect sends to /queue/[token] once the ticket exists
         // mockup-ok: WCAG 2.2.2 conformance, auto-redirect dots bounded (tailwind.config.js pulse-bounded)
-        <div className="mx-auto flex w-full max-w-md flex-1 items-center justify-center gap-1.5 px-5">
+        <div className="mx-auto flex w-full max-w-md flex-1 items-center justify-center gap-1.5 px-4">
           {[0, 1, 2].map((i) => (
             <div key={i} className="h-1.5 w-1.5 animate-pulse-bounded rounded-full bg-s-ink/50" style={{ animationDelay: `${i * 0.2}s` }} />
           ))}
         </div>
       ) : error ? (
-        <motion.div {...fade} className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-5 text-center">
+        <motion.div {...fade} className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-[18px] bg-s-warning/10">
             <AlertTriangle size={26} className="text-s-warning" />
           </div>
-          <p className="mb-2 font-heading text-[12px] uppercase tracking-[.20em] text-s-ink-2">{l.errorEyebrow}</p>
-          <p className="font-body text-sm text-s-ink-2">{error ?? l.invalid}</p>
+          <p className="mb-2 font-body text-[14px] leading-5 text-s-ink-2">{l.errorEyebrow}</p>
+          <p className="font-body text-[14px] leading-5 text-s-ink-2">{error ?? l.invalid}</p>
         </motion.div>
       ) : booking ? (
         <motion.div {...fade} className="flex flex-1 flex-col">
           {/* Scrollable content */}
           <div className="mx-auto w-full max-w-md px-4 pt-1 pb-6">
-            <h1 className="mb-4 px-1 font-heading text-[22px] font-semibold leading-[1.15] tracking-[-.02em] text-s-ink">{l.title}</h1>
+            <h1 className="mb-4 px-1 font-display text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">{l.title}</h1>
 
             {/* Pay-at-counter / paused banner (audit #6 state B) — non-destructive: the summary
                 below stays fully readable. Warning (amber) refined-pastel pattern, never red:
@@ -419,28 +419,28 @@ export default function WalkInPayPage() {
                   <AlertTriangle size={18} strokeWidth={1.9} className="text-s-warning" aria-hidden />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-heading text-[15px] font-semibold text-s-ink">{payBlocked === "paused" ? l.blockedPausedTitle : l.blockedCounterTitle}</div>
-                  <p className="mt-0.5 text-[13.5px] leading-relaxed text-s-ink-2">{payBlocked === "paused" ? l.blockedPausedBody : l.blockedCounterBody}</p>
+                  <div className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{payBlocked === "paused" ? l.blockedPausedTitle : l.blockedCounterTitle}</div>
+                  <p className="mt-0.5 text-[14px] leading-5 text-s-ink-2">{payBlocked === "paused" ? l.blockedPausedBody : l.blockedCounterBody}</p>
                 </div>
               </div>
             )}
 
             {/* Card 1 — booking details, icon-led rows (Uber-checkout pattern: white card on
                 grey, leading photo/face/icon per row, hairlines between rows). */}
-            <div className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(20,18,16,.04),0_6px_18px_rgba(20,18,16,.05)]">
+            <div className="rounded-2xl border border-s-border bg-white p-4">
               {/* Salon */}
               <div className="flex items-center gap-3">
                 {booking.salon_image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={booking.salon_image} alt="" className="h-11 w-11 shrink-0 rounded-[12px] object-cover shadow-elevation-1" />
+                  <img src={booking.salon_image} alt="" className="h-11 w-11 shrink-0 rounded-[12px] object-cover" />
                 ) : (
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-s-bg-sunken font-heading text-base font-semibold text-s-ink">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] bg-s-bg-sunken font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
                     {booking.salon_name?.charAt(0) ?? "?"}
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <div className="truncate font-heading text-[15px] font-semibold tracking-[-.01em] text-s-ink">{booking.salon_name}</div>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px]">
+                  <div className="truncate font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{booking.salon_name}</div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[14px] leading-5">
                     {booking.salon_rating != null && booking.salon_rating > 0 &&
                       booking.salon_review_count != null && booking.salon_review_count > 0 && (
                       <span className="flex items-center gap-1.5">
@@ -462,7 +462,7 @@ export default function WalkInPayPage() {
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(booking.salon_address)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-0.5 flex items-center gap-1 text-[12.5px] text-s-ink-2 no-underline transition-colors hover:text-s-ink"
+                      className="mt-0.5 flex items-center gap-1 text-[14px] leading-5 text-s-ink-2 no-underline transition-colors hover:text-s-ink"
                     >
                       <MapPin size={12} className="shrink-0" />
                       <span className="truncate">{booking.salon_address}</span>
@@ -478,13 +478,13 @@ export default function WalkInPayPage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={booking.barber_avatar} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover ring-1 ring-s-border" />
                   ) : (
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-s-bg-sunken font-heading text-sm font-semibold text-s-ink-2">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-s-bg-sunken font-heading text-[14px] font-[500] leading-5 text-s-ink-2">
                       {booking.barber_name.charAt(0)}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="truncate font-heading text-[15px] font-semibold text-s-ink">{booking.barber_name}</div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-s-ink-2">
+                    <div className="truncate font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{booking.barber_name}</div>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[14px] leading-5 text-s-ink-2">
                       {booking.barber_role && <span className="truncate">{booking.barber_role}</span>}
                       {booking.barber_rating != null && booking.barber_rating > 0 &&
                         booking.barber_review_count != null && booking.barber_review_count > 0 && (
@@ -510,16 +510,16 @@ export default function WalkInPayPage() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-heading text-[15px] font-semibold text-s-ink">{booking.service_name}</span>
+                    <span className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{booking.service_name}</span>
                     {booking.service_description && (
                       <button type="button" onClick={() => setServiceInfoOpen((v) => !v)} aria-label={booking.service_name} className="grid h-5 w-5 shrink-0 place-items-center rounded-full text-s-ink-2 transition active:scale-90">
                         <Info size={14} strokeWidth={1.6} />
                       </button>
                     )}
                   </div>
-                  {booking.service_duration ? <div className="mt-0.5 text-[13px] tabular-nums text-s-ink-2">ca. {booking.service_duration} {l.min}</div> : null}
+                  {booking.service_duration ? <div className="mt-0.5 text-[14px] leading-5 tabular-nums text-s-ink-2">ca. {booking.service_duration} {l.min}</div> : null}
                   {serviceInfoOpen && booking.service_description && (
-                    <div className="mt-1.5 text-[13px] leading-relaxed text-s-ink-2">{booking.service_description}</div>
+                    <div className="mt-1.5 text-[14px] leading-5 text-s-ink-2">{booking.service_description}</div>
                   )}
                 </div>
               </div>
@@ -532,42 +532,42 @@ export default function WalkInPayPage() {
                 <div className="min-w-0 flex-1">
                   {booking.is_walkin ? (
                     <>
-                      <div className="font-heading text-[15px] font-semibold text-s-success">{l.now}</div>
-                      {booking.wait_minutes != null && <div className="mt-0.5 text-[13px] tabular-nums text-s-ink-2">~{booking.wait_minutes} {l.min} {l.wait}</div>}
-                      <div className="mt-0.5 text-[13px] text-s-ink-2">{l.afterPayment}</div>
+                      <div className="font-heading text-[16px] font-[500] leading-[22px] text-s-success">{l.now}</div>
+                      {booking.wait_minutes != null && <div className="mt-0.5 text-[14px] leading-5 tabular-nums text-s-ink-2">~{booking.wait_minutes} {l.min} {l.wait}</div>}
+                      <div className="mt-0.5 text-[14px] leading-5 text-s-ink-2">{l.afterPayment}</div>
                     </>
                   ) : (
-                    dateLabel && <div className="font-heading text-[15px] font-semibold text-s-ink">{dateLabel}</div>
+                    dateLabel && <div className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{dateLabel}</div>
                   )}
                 </div>
               </div>
             </div>
 
             {/* Card 2 — payment breakdown incl. VAT */}
-            <div className="mt-3 rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(20,18,16,.04),0_6px_18px_rgba(20,18,16,.05)]">
+            <div className="mt-3 rounded-2xl border border-s-border bg-white p-4">
               <div className="space-y-1.5">
                 <div className="flex items-baseline justify-between gap-3 text-[14px]">
                   <span className="truncate text-s-ink">{booking.service_name}</span>
                   <span className="shrink-0 font-body tabular-nums text-s-ink">{amountStr}</span>
                 </div>
                 {showVat && (
-                  <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                  <div className="flex items-baseline justify-between gap-3 text-[14px] leading-5">
                     <span className="text-s-ink-2">{l.vat.replace("{rate}", vatRateLabel)}</span>
                     <span className="shrink-0 tabular-nums text-s-ink-2">{vatStr}</span>
                   </div>
                 )}
               </div>
               <div className="mt-2.5 flex items-baseline justify-between gap-3 border-t border-s-border pt-2.5">
-                <span className="self-center font-heading text-[15px] font-semibold text-s-ink">{l.total}</span>
-                <span className="font-body text-[22px] font-semibold tabular-nums text-s-ink">{amountStr}</span>
+                <span className="self-center font-heading text-[16px] font-[500] leading-[22px] text-s-ink">{l.total}</span>
+                <span className="font-body text-[14px] font-[500] leading-5 tabular-nums text-s-ink">{amountStr}</span>
               </div>
               {/* mockup-ok: content-only fix (hierarchy-density-05), reuses the exact text-[12px] font-medium text-s-ink-2 style already used for the "secure" trust line below the CTA on this same page. Renders an i18n string (cancelPolicy) that already existed in all 4 locale objects but had zero JSX render sites. */}
-              <div className="mt-2 text-[12px] font-medium text-s-ink-2">{l.cancelPolicy}</div>
+              <div className="mt-2 text-[14px] font-normal leading-5 text-s-ink-2">{l.cancelPolicy}</div>
             </div>
 
             {/* Payment — real Stripe Elements (manual-capture hold). Demo mode skips to the CTA below. */}
             {clientSecret && (
-              <div className="mt-3 rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(20,18,16,.04),0_6px_18px_rgba(20,18,16,.05)]">
+              <div className="mt-3 rounded-2xl border border-s-border bg-white p-4">
                 <WalkInPaymentForm
                   clientSecret={clientSecret}
                   amount={summary?.amount ?? booking.amount}
@@ -581,25 +581,25 @@ export default function WalkInPayPage() {
             {token && !clientSecret && !booking.ticket_number && !payBlocked && (
               <div className="mt-4 flex justify-center"><Spinner size="sm" /></div>
             )}
-            {payError && <p className="mt-3 text-center text-[12.5px] font-medium text-s-error">{payError}</p>}
+            {payError && <p className="mt-3 text-center text-[14px] font-normal leading-5 text-s-error">{payError}</p>}
           </div>
 
           {/* Demo CTA — preview mode ONLY. Real flows (token + tokenless) use the Stripe form above. */}
           {searchParams.get("demo") && (
           <div
-            className="mt-auto bg-white px-5 pt-5 pb-[calc(18px+env(safe-area-inset-bottom))]"
+            className="mt-auto bg-white px-4 pt-5 pb-[calc(18px+env(safe-area-inset-bottom))]"
             style={{ boxShadow: "0 -10px 28px -14px rgba(10,10,10,0.12)" }}
           >
             <div className="mx-auto w-full max-w-md">
               <button
                 onClick={handleDemoPay}
                 disabled={paying}
-                className="flex h-[54px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-body text-[15px] font-semibold text-white shadow-elevation-2 transition-[transform,filter] hover:brightness-[1.06] active:scale-[0.98] disabled:opacity-50"
+                className="flex h-[54px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-body text-[15px] font-[600] text-white transition-[transform,filter] hover:brightness-[1.06] active:scale-[0.98] disabled:opacity-50"
               >
                 {payCta}
                 {paying ? <Spinner size="sm" invert /> : <ArrowRight size={16} strokeWidth={1.9} />}
               </button>
-              <div className="mt-3 flex items-center justify-center gap-1.5 text-[12px] font-medium text-s-ink-2">
+              <div className="mt-3 flex items-center justify-center gap-1.5 text-[14px] font-normal leading-5 text-s-ink-2">
                 <Lock size={12} />
                 {l.secure}
               </div>
@@ -611,20 +611,20 @@ export default function WalkInPayPage() {
               "reserve spot" CTA: there is no backend to reserve a walk-in without paying. */}
           {payBlocked && (
             <div
-              className="mt-auto bg-white px-5 pt-5 pb-[calc(18px+env(safe-area-inset-bottom))]"
+              className="mt-auto bg-white px-4 pt-5 pb-[calc(18px+env(safe-area-inset-bottom))]"
               style={{ boxShadow: "0 -10px 28px -14px rgba(10,10,10,0.12)" }}
             >
               <div className="mx-auto w-full max-w-md">
                 <button
                   onClick={() => router.push(`/${locale}/search`)}
-                  className="flex h-[54px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-body text-[15px] font-semibold text-white shadow-elevation-2 transition-[transform,filter] hover:brightness-[1.06] active:scale-[0.98]"
+                  className="flex h-[54px] w-full items-center justify-center gap-2 rounded-btn bg-s-ink font-body text-[15px] font-[600] text-white transition-[transform,filter] hover:brightness-[1.06] active:scale-[0.98]"
                 >
                   {l.chooseAnotherSalon}
                 </button>
                 {booking.salon_slug && (
                   <button
                     onClick={() => router.push(`/${locale}/salon/${booking.salon_slug}`)}
-                    className="mt-3 w-full text-center text-[14px] font-semibold text-s-ink-2 transition-colors hover:text-s-ink active:opacity-60"
+                    className="mt-3 w-full text-center text-[15px] font-[600] text-s-ink-2 transition-colors hover:text-s-ink active:opacity-60"
                   >
                     {l.viewSalon}
                   </button>

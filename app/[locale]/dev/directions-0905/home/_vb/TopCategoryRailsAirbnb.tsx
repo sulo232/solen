@@ -31,8 +31,7 @@ import { useLocale } from "next-intl";
 import { Section, SectionFrame, SectionTitle, ScrollRow } from "./SectionPrimitivesAirbnb";
 import { SalonCardAirbnb } from "./SalonCardAirbnb";
 import type { SalonCardDataMap } from "@/app/[locale]/_components/homepage/salonCardData";
-import type { SalonCardCategory } from "@/app/[locale]/_components/salon/_shared";
-import { SALON_CATEGORY_SLUGS } from "@/lib/validations";
+import { SALON_CARD_CATEGORIES, type SalonCardCategory } from "@/app/[locale]/_components/salon/_shared";
 import { nameForLocale, type ServiceNameLocale } from "@/lib/min-price-service";
 
 const CATEGORY_ROUTE: Record<SalonCardCategory, { route: string; label: string }> = {
@@ -126,7 +125,7 @@ export default function TopCategoryRailsAirbnb({
   const locale = useLocale();
   if (!idsByCategory) return null;
 
-  const rails = (SALON_CATEGORY_SLUGS as SalonCardCategory[])
+  const rails = SALON_CARD_CATEGORIES
     .map((cat) => {
       const ids = idsByCategory[cat] ?? [];
       const salons: CategoryRailSalon[] = ids

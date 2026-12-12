@@ -456,3 +456,17 @@ test('non-calendar scoped bookings retain the existing enrichment-error fallback
   const result = await bookingsGET(request('bookings', 'salon_id=store'));
   expect(result.status).toBe(200); expect((await result.json()).bookings[0].customer_name).toBe('Gast');
 });
+test('owner ?date= filter reads the Zurich civil day, not the UTC day', async () => {
+  // 2026-07-01 is UTC+2: the Zurich day is [06-30T22:00Z, 07-01T22:00Z).
+  h.rows.bookings = [
+    row('prev-2330', '2026-06-30T21:30:00Z', '2026-06-30T21:45:00Z'),
+    row('early-0030', '2026-06-30T22:30:00Z', '2026-06-30T22:45:00Z'),
+    row('late-2330', '2026-07-01T21:30:00Z', '2026-07-01T21:45:00Z'),
+    row('last-second', '2026-07-01T21:59:59.500Z', '2026-07-01T22:15:00Z'),
+    row('next-0030', '2026-07-01T22:30:00Z', '2026-07-01T22:45:00Z'),
+  ];
+  const result = await bookingsGET(request('bookings', 'salon_id=store&date=2026-07-01'));
+  expect(result.status).toBe(200);
+  expect((await result.json()).bookings.map((b: any) => b.id).sort()).toEqual(['early-0030', 'last-second', 'late-2330']);
+  expect((await bookingsGET(request('bookings', 'salon_id=store&date=2026-02-30'))).status).toBe(400);
+});

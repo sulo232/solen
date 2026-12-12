@@ -38,6 +38,8 @@ interface AvailableRow {
   city: string | null;
   priceFromCHF: number | null;
   priceFromServiceNames: Record<ServiceNameLocale, string | null> | null;
+  /** True when a staff price differs: keep "from" wording. */
+  priceVaries: boolean;
 }
 
 /**
@@ -77,6 +79,7 @@ export default function AvailableThisWeek({
         city: real.city,
         priceFromCHF: real.priceFromCHF,
         priceFromServiceNames: real.priceFromServiceNames,
+        priceVaries: real.priceVaries,
       };
     })
     .filter((row): row is AvailableRow => row !== null);
@@ -100,6 +103,7 @@ export default function AvailableThisWeek({
               photoUrl={s.photoUrl ?? undefined}
               variant="availability"
               priceFromCHF={s.priceFromCHF}
+              priceVaries={s.priceVaries ?? false}
               priceFromService={nameForLocale(s.priceFromServiceNames, locale)}
               postalCode={s.postalCode ?? undefined}
               city={s.city ?? undefined}

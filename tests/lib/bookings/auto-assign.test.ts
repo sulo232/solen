@@ -17,6 +17,7 @@ function makeQueryBuilder(result: { data?: unknown; count?: number; error?: unkn
     eq: vi.fn(() => builder),
     gte: vi.fn(() => builder),
     lte: vi.fn(() => builder),
+    lt: vi.fn(() => builder),
     in: vi.fn(() => builder),
     order: vi.fn(() => builder),
     limit: vi.fn(() => Promise.resolve(result)),
@@ -106,5 +107,56 @@ describe("pickSlotForAnyStaff", () => {
     const candidates = [slot("slot-1", "a"), slot("slot-2", "b")];
     const result = await pickSlotForAnyStaff(db as any, candidates, { method: "least_busy", dailyLimitOn: false, dailyLimit: 5, salonId: "s-1", day: "2026-08-01" });
     expect(result).toBe(candidates[0]);
+  });
+});
+
+// Zurich-day bounds: a booking between 00:00 and 02:00 Zurich time sits on the previous UTC day.
+// The db stub filters real rows by the gte/lt/lte values it is given and, like Postgres with a UTC
+// session, reads a bound without an offset as UTC.
+function makeFilteringDb(rows: { staff_member_id: string; starts_at: string }[]) {
+  return {
+    from: () => {
+      let lo = -Infinity;
+      let hi = Infinity;
+      const t = (v: string) => new Date(/(Z|[+-]\d\d:?\d\d)$/.test(v) ? v : `${v}Z`).getTime();
+      const b: any = {};
+      b.select = () => b;
+      b.eq = () => b;
+      b.in = () => b;
+      b.gte = (_c: string, v: string) => { lo = t(v); return b; };
+      b.lt = (_c: string, v: string) => { hi = t(v) - 1; return b; };
+      b.lte = (_c: string, v: string) => { hi = t(v); return b; };
+      const hit = () => rows.filter((r) => t(r.starts_at) >= lo && t(r.starts_at) <= hi);
+      b.then = (ok: any, bad: any) => Promise.resolve({ data: hit(), count: hit().length }).then(ok, bad);
+      return b;
+    },
+  };
+}
+
+describe("daily window is the Europe/Zurich calendar day, not the UTC day", () => {
+  // [day, instant just after Zurich midnight, last instant of the Zurich day, first instant of the next day]
+  const cases: [string, string, string, string, string][] = [
+    ["winter (CET, UTC+1)", "2026-01-15", "2026-01-14T23:30:00Z", "2026-01-15T22:30:00Z", "2026-01-15T23:30:00Z"],
+    ["summer (CEST, UTC+2)", "2026-07-15", "2026-07-14T22:30:00Z", "2026-07-15T21:30:00Z", "2026-07-15T22:30:00Z"],
+    ["spring-forward day (23h)", "2026-03-29", "2026-03-28T23:30:00Z", "2026-03-29T21:30:00Z", "2026-03-29T22:30:00Z"],
+    ["fall-back day (25h)", "2026-10-25", "2026-10-24T22:30:00Z", "2026-10-25T22:30:00Z", "2026-10-25T23:30:00Z"],
+  ];
+  for (const [name, day, early, late, nextDay] of cases) {
+    it(`${name}: ${day} counts 00:30 and 23:30 Zurich, and not the first instant of the next Zurich day`, async () => {
+      const count = (starts_at: string) =>
+        countStaffBookingsOnDay(makeFilteringDb([{ staff_member_id: "a", starts_at }]) as any, "s", "a", day);
+      expect(await count(early)).toBe(1);
+      expect(await count(late)).toBe(1);
+      expect(await count(nextDay)).toBe(0);
+    });
+  }
+
+  it("pickSlotForAnyStaff caps on the same Zurich day (summer, booking at 00:30 Zurich)", async () => {
+    // "a" already has 1 booking at 00:30 Zurich on 2026-07-15 (= 22:30Z on the 14th) and a limit of 1.
+    const db = makeFilteringDb([{ staff_member_id: "a", starts_at: "2026-07-14T22:30:00Z" }]);
+    const picked = await pickSlotForAnyStaff(db as any, [slot("sa", "a"), slot("sb", "b")], {
+      method: "manual", dailyLimitOn: true, dailyLimit: 1, salonId: "s", day: "2026-07-15",
+    });
+    expect(picked?.staff_member_id).toBe("b");
   });
 });

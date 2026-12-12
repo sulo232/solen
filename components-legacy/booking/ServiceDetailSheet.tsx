@@ -141,20 +141,20 @@ export default function ServiceDetailSheet({
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 pb-6">
-        <h2 className="font-heading text-[28px] font-bold leading-tight tracking-[-0.01em] text-s-ink">
+        <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
           {name(service)}
         </h2>
         {desc && (
-          <p className="mt-2.5 text-[15px] leading-relaxed text-s-ink-2">{desc}</p>
+          <p className="mt-2.5 text-[14px] font-[400] leading-5 text-s-ink-2">{desc}</p>
         )}
 
         {/* Required options — single-select */}
         {hasOptions && (
           <div className="mt-8">
-            <p className="font-heading text-[17px] font-bold text-s-ink">
+            <p className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
               {t('chooseOption')}
             </p>
-            <p className="mb-1.5 text-[13px] font-medium text-s-ink-2">
+            <p className="mb-1.5 text-[14px] font-[500] leading-5 text-s-ink-2">
               {t('required')}
             </p>
             <div className="divide-y divide-s-ink/[0.06]">
@@ -168,10 +168,10 @@ export default function ServiceDetailSheet({
                     className="flex w-full items-center justify-between gap-3 py-4 text-left"
                   >
                     <span className="min-w-0">
-                      <span className="block text-[16px] font-semibold text-s-ink">
+                      <span className="block text-[16px] font-[500] leading-[22px] text-s-ink">
                         {name(o)}
                       </span>
-                      <span className="block text-[13px] text-s-ink-2 tabular-nums">
+                      <span className="block text-[14px] font-[400] leading-5 text-s-ink-2 tabular-nums">
                         {formatCurrency(o.price, locale)} {o.duration_minutes}{' '}
                         {t('minutes')}
                       </span>
@@ -193,10 +193,10 @@ export default function ServiceDetailSheet({
         {/* Optional add-ons — multi-select */}
         {addons.length > 0 && (
           <div className="mt-8">
-            <p className="font-heading text-[17px] font-bold text-s-ink">
+            <p className="font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
               {t('addOns')}
             </p>
-            <p className="mb-1.5 text-[13px] text-s-ink-2">{t('optional')}</p>
+            <p className="mb-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">{t('optional')}</p>
             <div className="divide-y divide-s-ink/[0.06]">
               {addons.map((a) => (
                 <button
@@ -206,10 +206,10 @@ export default function ServiceDetailSheet({
                   className="flex w-full items-center justify-between gap-3 py-4 text-left"
                 >
                   <span className="min-w-0">
-                    <span className="block text-[16px] font-semibold text-s-ink">
+                    <span className="block text-[16px] font-[500] leading-[22px] text-s-ink">
                       {name(a)}
                     </span>
-                    <span className="block text-[13px] text-s-ink-2 tabular-nums">
+                    <span className="block text-[14px] font-[400] leading-5 text-s-ink-2 tabular-nums">
                       +{formatCurrency(a.price, locale)} {a.duration_minutes}{' '}
                       {t('minutes')}
                     </span>
@@ -229,14 +229,14 @@ export default function ServiceDetailSheet({
             initial={{ y: 6, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 0.22, ease: [0.2, 0.8, 0.4, 1] }}
-            className="font-body text-[22px] font-bold leading-none tabular-nums text-s-ink"
+            className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] tabular-nums text-s-ink"
           >
             {showFrom
               ? `${t('from')} ${formatCurrency(Math.min(...options.map((o) => o.price)), locale)}`
               : formatCurrency(total.price, locale)}
           </motion.p>
           {!showFrom && (
-            <p className="mt-1.5 text-[13px] text-s-ink-2">
+            <p className="mt-1.5 text-[14px] font-[400] leading-5 text-s-ink-2">
               {total.duration} {t('minutes')}
             </p>
           )}
@@ -246,7 +246,7 @@ export default function ServiceDetailSheet({
             <button
               type="button"
               onClick={() => onRemove(service.id)}
-              className="rounded-btn border border-s-border px-5 py-3.5 font-heading text-[15px] font-semibold text-s-ink transition-colors hover:border-s-ink/30"
+              className="rounded-btn border border-s-border px-5 py-3.5 font-heading text-[15px] font-[600] text-s-ink transition-colors hover:border-s-ink/30"
             >
               {t('remove')}
             </button>
@@ -254,7 +254,7 @@ export default function ServiceDetailSheet({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-btn bg-s-ink px-7 py-3.5 font-heading text-[15px] font-semibold text-white transition-[filter,opacity] hover:brightness-[1.06]"
+            className="rounded-btn bg-s-ink px-7 py-3.5 font-heading text-[15px] font-[600] text-white transition-[filter,opacity] hover:brightness-[1.06]"
           >
             {tCommon('done')}
           </button>

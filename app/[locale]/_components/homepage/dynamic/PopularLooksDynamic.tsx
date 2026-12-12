@@ -32,7 +32,7 @@ export default function PopularLooksSkeleton() {
         <div className="flex items-center justify-between mb-3">
           <Skeleton height={18} width="40%" rounded={4} />
         </div>
-        <div className="mt-1 flex gap-3 overflow-hidden pt-2.5 pb-6 -mx-3 px-3 md:-mx-4 md:px-4">
+        <div className="mt-1 flex gap-3 overflow-hidden pt-2.5 pb-6 -mx-4 px-4 md:-mx-4 md:px-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className={`shrink-0 ${CARD_W}`}>
               <Skeleton rounded={16} className="aspect-[9/16] w-full shadow-elevation-3" />

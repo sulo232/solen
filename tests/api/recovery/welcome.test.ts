@@ -4,7 +4,7 @@ const state = vi.hoisted(() => ({ send: vi.fn(), insert: vi.fn(), profiles: [] a
 vi.mock("@/lib/supabase", () => ({ createAdminSupabaseClient: () => ({ from(table: string) {
   let date = "";
   const q: any = { select: (cols: string) => { state.selects.push(cols); return q; }, eq: () => q, in: () => q, gte: (_key: string, value: string) => { date = value; return q; }, lt: () => q, insert: state.insert, then: (resolve: any) => {
-    const expected = new Date(); expected.setDate(expected.getDate() - state.day);
+    const expected = new Date(); expected.setDate(expected.getDate() - (state.day || 2)); // day 0 reads the last 48h, which starts 2 days ago
     const data = table === "profiles" ? (date.startsWith(expected.toISOString().slice(0, 10)) ? state.profiles : []) : table === "notification_preferences" ? state.prefs : [];
     return Promise.resolve({ data }).then(resolve);
   } }; return q;

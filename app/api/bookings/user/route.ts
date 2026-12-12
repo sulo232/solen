@@ -57,7 +57,7 @@ export async function GET(req: NextRequest) {
       .from('bookings')
       .select(
         `
-        id, user_id, salon_id, service_id, slot_id,
+        id, user_id, salon_id, service_id, staff_member_id, bundle_id, extras_addons, slot_id,
         starts_at, ends_at, price_paid, status, created_at,
         is_first_visit, is_recurring, payment_intent_id, payment_status, paid_amount,
         sms_sent_24h, sms_sent_1h, review_prompt_sent,

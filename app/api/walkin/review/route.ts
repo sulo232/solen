@@ -47,6 +47,13 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Visit is not completed yet", code: "VISIT_NOT_COMPLETED" }, { status: 400 });
   }
 
+  // Per-salon review switch: false blocks new reviews (a re-submit included); existing ones stay.
+  const { data: reviewTarget } = await admin
+    .from("salons").select("reviews_enabled").eq("id", entry.salon_id).maybeSingle();
+  if (reviewTarget?.reviews_enabled === false) {
+    return NextResponse.json({ error: "This salon does not accept new reviews.", code: "REVIEWS_DISABLED" }, { status: 403 });
+  }
+
   let staffId = entry.assigned_barber_id ?? entry.preferred_barber_id;
 
   // Defense in depth: re-verify the staff id still belongs to this entry's salon before it is

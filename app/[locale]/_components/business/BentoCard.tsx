@@ -96,10 +96,10 @@ export function BentoCard({ title, description, visual, className }: BentoCardPr
         <div className="relative mb-6 flex-1">{visual}</div>
         <div>
           {/* V3-D218: font-bold (700) per Section H2 spec; was font-bold (overshoots role). */}
-          <h3 className="font-display text-[20px] font-semibold leading-tight tracking-[-0.03em] text-s-ink md:text-[22px]">
+          <h3 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink">
             {title}
           </h3>
-          <p className="mt-2 font-body text-[14px] font-normal leading-[1.5] text-s-ink-2">
+          <p className="mt-2 font-body text-[14px] font-normal leading-5 text-s-ink-2">
             {description}
           </p>
         </div>

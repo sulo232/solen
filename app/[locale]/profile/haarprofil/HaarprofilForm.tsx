@@ -16,7 +16,7 @@ function PillRow({
 }: { label: string; opts: Choice[]; value: string; onSelect: (v: string) => void }) {
   return (
     <div className="mt-6">
-      <p className="text-[13px] font-semibold text-s-ink-2">{label}</p>
+      <p className="text-[16px] font-[500] leading-[22px] text-s-ink">{label}</p>
       <div className="mt-2.5 flex flex-wrap gap-2">
         {opts.map((o) => {
           const on = value === o.value;
@@ -26,9 +26,9 @@ function PillRow({
               type="button"
               onClick={() => onSelect(on ? "" : o.value)}
               aria-pressed={on}
-              className={`rounded-full border px-5 py-2.5 text-[14px] font-medium transition-colors duration-150 ${
+              className={`rounded-full border px-5 py-2.5 text-[14px] font-[500] leading-5 transition-colors duration-150 ${
                 // mockup-ok: locked selected-state contract (CLAUDE.md design contract, gate no-black-selected), gray sunken, never ink fill
-                on ? "border-s-border bg-s-bg-sunken text-s-ink font-semibold" : "border-s-border bg-white text-s-ink hover:border-s-ink/30"
+                on ? "border-s-border bg-s-bg-sunken text-s-ink font-[600]" : "border-s-border bg-white text-s-ink hover:border-s-ink/30"
               }`}
             >
               {o.label}
@@ -83,7 +83,7 @@ export default function HaarprofilForm({
         type="button"
         onClick={save}
         disabled={saving}
-        className="mt-8 h-[52px] w-full rounded-btn bg-s-ink text-[15px] font-semibold text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-60"
+        className="mt-8 h-[52px] w-full rounded-btn bg-s-ink text-[15px] font-[600] text-white transition-transform duration-150 active:scale-[0.98] disabled:opacity-60"
       >
         {t("save")}
       </button>

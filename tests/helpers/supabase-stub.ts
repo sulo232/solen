@@ -27,6 +27,7 @@ export function makeQueryBuilder<T = unknown>(result: StubResult<T>) {
     neq: vi.fn(() => builder),
     or: vi.fn(() => builder),
     is: vi.fn(() => builder),
+    not: vi.fn(() => builder),
     in: vi.fn(() => builder),
     gte: vi.fn(() => builder),
     gt: vi.fn(() => builder),

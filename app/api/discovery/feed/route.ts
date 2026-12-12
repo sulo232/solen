@@ -211,7 +211,7 @@ export async function GET(req: NextRequest) {
   } catch (e: any) {
     console.error("[discovery/feed] unhandled exception:", e);
     return NextResponse.json(
-      { error: e?.message ?? "internal error", items: [], total: 0, page: 1, limit: 30, has_more: false },
+      { error: "internal error", items: [], total: 0, page: 1, limit: 30, has_more: false },
       { status: 500 },
     );
   }

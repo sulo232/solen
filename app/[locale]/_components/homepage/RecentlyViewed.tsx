@@ -156,6 +156,7 @@ export default function RecentlyViewed({
       <SectionFrame>
         <SectionTitle
           title={title}
+          mobilePageTitle
           link={{ label: linkLabel, href: linkHref }}
           scrollRef={scrollRef}
         />
@@ -172,8 +173,12 @@ export default function RecentlyViewed({
                 reviewCount={real?.reviewCount ?? null}
                 category={s.category}
                 photoUrl={s.photoUrl}
+                widthClassName={list.length === 4
+                  ? "w-[calc((100vw-44px)/1.5)] sm:w-[calc((100%-24px)/3)] md:w-[calc((100%-36px)/4)]"
+                  : undefined}
                 variant="availability"
                 priceFromCHF={real?.priceFromCHF ?? null}
+                priceVaries={real?.priceVaries ?? false}
                 priceFromService={nameForLocale(real?.priceFromServiceNames, locale)}
                 citySelected={false}
                 postalCode={real?.postalCode ?? undefined}

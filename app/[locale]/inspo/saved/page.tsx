@@ -69,7 +69,7 @@ export default function SavedPage() {
           onClick={() => router.push(`/${locale}/inspo`)}
           label={tBack("back")}
         />
-        <h1 className="font-heading text-[22px] font-bold tracking-[-0.02em] text-s-ink">Gespeichert</h1>
+        <h1 className="font-heading text-[30px] font-[700] leading-9 tracking-[-0.02em] text-s-ink">Gespeichert</h1>
       </div>
 
       {!loaded ? (
@@ -83,12 +83,12 @@ export default function SavedPage() {
         // the button reuses the feed's own name, and its recipe is the same ink pill the search
         // panel's own submit uses.
         <div className="mt-4 px-4"> {/* mockup-ok: adds the missing way out to a locked empty state */}
-          <p className="max-w-xs text-[14px] leading-relaxed text-s-ink-2">
+          <p className="max-w-xs text-[14px] leading-5 text-s-ink-2">
             Tippe bei einem Look auf das Herz, um ihn hier zu speichern.
           </p>
           <button
             onClick={() => router.push(`/${locale}/inspo`)}
-            className="mt-5 inline-flex h-11 items-center rounded-full bg-s-ink px-6 font-heading text-[15px] font-bold text-white transition-transform duration-150 active:scale-[0.98]" /* selected-ok: the one commit action on this screen. mockup-ok */
+            className="mt-5 inline-flex h-11 items-center rounded-full bg-s-ink px-6 font-heading text-[15px] font-[600] text-white transition-transform duration-150 active:scale-[0.98]" /* selected-ok: the one commit action on this screen. mockup-ok */
           >
             Inspo
           </button>

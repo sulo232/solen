@@ -16,14 +16,15 @@ function client(results: Record<string, any[]>) {
     const result = results[table]?.shift();
     if (!result) throw new Error(`Unexpected query ${table}`);
     const q: any = { then: (resolve: any, reject: any) => Promise.resolve(result).then(resolve, reject) };
-    for (const op of ["select", "eq", "gte", "order", "limit", "insert", "single", "update", "delete"]) q[op] = (...args: any[]) => { call.ops.push([op, ...args]); return q; };
+    for (const op of ["select", "eq", "gte", "order", "limit", "insert", "single", "maybeSingle", "update", "delete"]) q[op] = (...args: any[]) => { call.ops.push([op, ...args]); return q; };
     return q;
   } };
 }
 const ok = (data: any) => ({ data, error: null });
+const liveSalon = { owner_id: "owner", is_active: true, listed_on_marketplace: true, is_test: false }; // salon gate row, admin read
 function setup(overrides: Record<string, any> = {}) {
   state.session = client({ services: [overrides.service ?? ok({ price: 55, name_de: "Cut" })], recurring_booking_rules: [overrides.rule ?? ok({ id: "rule-new" })], profiles: [overrides.profile ?? ok({ locale: "fr", is_first_visit_default: false })], bookings: [overrides.booking ?? ok({ id: "booking-new" })], salons: [ok({ name: "Store" })], staff_members: [overrides.staff ?? ok({ id: "staff" })] });
-  state.admin = client({ availability_slots: [overrides.lookup ?? ok([slot]), overrides.claim ?? ok([{ id: slot.id }])], bookings: [overrides.deleted ?? ok([{ id: "booking-new" }])], recurring_booking_rules: [overrides.deactivated ?? ok([{ id: "rule-new" }])] });
+  state.admin = client({ salons: [ok(liveSalon)], availability_slots: [overrides.lookup ?? ok([slot]), overrides.claim ?? ok([{ id: slot.id }])], bookings: [overrides.deleted ?? ok([{ id: "booking-new" }])], recurring_booking_rules: [overrides.deactivated ?? ok([{ id: "rule-new" }])] });
 }
 function run(extra: Record<string, unknown> = {}) { return POST(new NextRequest("http://localhost/api/bookings/recurring", { method: "POST", body: JSON.stringify({ salon_id: salon, service_id: service, frequency: "weekly", ...extra }) })); }
 beforeEach(() => { vi.clearAllMocks(); setup(); });
@@ -33,11 +34,11 @@ describe("recurring creation through the real handler and claimSlot", () => {
     expect(await res.json()).toEqual({ data: { rule: { id: "rule-new" }, first_booking: { id: "booking-new" } } });
     expect(state.session.calls[0].ops).toContainEqual(["eq", "salon_id", salon]);
     const insertedRule = state.session.calls.find((c: any) => c.table === "recurring_booking_rules");
-    expect(insertedRule.ops.find((o: any) => o[0] === "insert")[1].next_booking_date).toBe("2026-09-10");
+    expect(insertedRule.ops.find((o: any) => o[0] === "insert")[1].next_booking_date).toBe("2026-09-17"); // first Zurich day 2026-09-10 + 1 week
     expect(state.admin.calls[0].ops).toContainEqual(["eq", "service_id", service]);
     expect(state.admin.calls[0].ops).toContainEqual(["eq", "salon_id", salon]);
-    expect(state.admin.calls[1].ops).toContainEqual(["eq", "status", "available"]);
-    expect(state.admin.calls[1].ops).toContainEqual(["update", { status: "booked", booked_by: "customer", booking_id: "booking-new" }]);
+    expect(state.admin.calls[2].ops).toContainEqual(["eq", "status", "available"]);
+    expect(state.admin.calls[2].ops).toContainEqual(["update", { status: "booked", booked_by: "customer", booking_id: "booking-new" }]);
     expect(state.send.mock.calls[0][0][2]).toBe("fr");
   });
   it.each(["lookup", "service", "rule"])("surfaces %s errors before booking/claim", async (key) => {
@@ -59,13 +60,13 @@ describe("recurring creation through the real handler and claimSlot", () => {
   it.each(["XX000", "23P01"])("deactivates new rule on booking write failure %s without deleting other bookings", async (code) => {
     setup({ booking: { data: null, error: { code, message: "insert failed" } } });
     expect((await run()).status).toBe(code === "23P01" ? 409 : 500);
-    expect(state.admin.calls.map((c: any) => c.table)).toEqual(["availability_slots", "recurring_booking_rules"]);
+    expect(state.admin.calls.map((c: any) => c.table)).toEqual(["availability_slots", "salons", "recurring_booking_rules"]);
     expect(state.send).not.toHaveBeenCalled();
   });
   it.each(["deleted", "deactivated"])("surfaces zero-row %s rollback and still attempts both compensations", async (key) => {
     setup({ claim: ok([]), [key]: ok([]) });
     const res = await run(); expect(res.status).toBe(500); expect((await res.json()).code).toBe("ROLLBACK_FAILED");
-    expect(state.admin.calls.map((c: any) => c.table)).toEqual(["availability_slots", "availability_slots", "bookings", "recurring_booking_rules"]);
+    expect(state.admin.calls.map((c: any) => c.table)).toEqual(["availability_slots", "salons", "availability_slots", "bookings", "recurring_booking_rules"]);
   });
   it("scopes optional staff lookup before privileged reads and rejects mismatches", async () => {
     setup({ staff: { data: null, error: { message: "not found" } } });
@@ -76,7 +77,7 @@ describe("recurring creation through the real handler and claimSlot", () => {
   it("deactivates the new rule when profile lookup fails", async () => {
     setup({ profile: { data: null, error: { message: "lookup failure" } } });
     expect((await run()).status).toBe(500);
-    expect(state.admin.calls.map((c: any) => c.table)).toEqual(["availability_slots", "recurring_booking_rules"]);
+    expect(state.admin.calls.map((c: any) => c.table)).toEqual(["availability_slots", "salons", "recurring_booking_rules"]);
     expect(state.send).not.toHaveBeenCalled();
   });
   it.each(["deleted", "deactivated"])("surfaces %s rollback DB errors", async (key) => {

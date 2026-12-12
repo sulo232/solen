@@ -48,7 +48,7 @@ const BADGE_SHADOW = "0 2px 4px rgba(26,18,9,0.15)";
 const BADGE_SHADOW_LIGHT = "0 2px 4px rgba(26,18,9,0.10)";
 
 const BASE_CLASSES =
-  "inline-flex items-center gap-1 font-heading text-[12px] font-semibold tracking-[.01em] px-2.5 py-1 rounded-full leading-[1]";
+  "inline-flex items-center gap-1 font-heading text-[13px] font-[600] leading-[18px] px-2.5 py-1 rounded-full";
 
 export default function SalonBadge({ salon }: SalonBadgeProps) {
   const pct = salon.last_minute_discount_percent;

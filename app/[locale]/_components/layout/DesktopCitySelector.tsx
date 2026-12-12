@@ -98,7 +98,7 @@ export default function DesktopCitySelector({ locale }: Props) {
         aria-label={tSD("selectCity")}
         className={cn(
           "inline-flex items-center gap-1.5 rounded-full border border-s-border bg-white",
-          "px-3 py-[7px] font-body text-[13.5px] font-medium text-s-ink",
+          "px-3 py-[7px] font-body text-[14px] font-medium leading-5 text-s-ink",
           "transition-colors duration-150 ease-glide hover:bg-s-bg-sunken hover:border-s-ink/30",
           "focus-visible:outline-2 focus-visible:outline-s-ink focus-visible:outline-offset-2",
         )}
@@ -137,7 +137,7 @@ export default function DesktopCitySelector({ locale }: Props) {
                 aria-selected={isActive}
                 onClick={() => handlePick(c.slug)}
                 className={cn(
-                  "block w-full px-3 py-2 text-left font-body text-[13px]",
+                  "block w-full px-3 py-2 text-left font-body text-[14px] leading-5",
                   "transition-colors hover:bg-s-bg-sunken",
                   isActive
                     ? "font-bold text-s-ink"

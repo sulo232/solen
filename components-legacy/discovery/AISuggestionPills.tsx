@@ -68,7 +68,7 @@ export default function AISuggestionPills({ category, onSelect }: AISuggestionPi
   return (
     <div>
       {/* Plain "Trending" label (no decorative icon, per the approved search mockup 2026-06-23). */}
-      <p className="px-1 font-heading text-[13px] font-bold tracking-[-0.01em] text-s-ink">{t("trending")}</p>
+      <p className="px-1 font-heading text-[13px] font-[600] leading-[18px] text-s-ink">{t("trending")}</p>
       {/* Pills WRAP (calm, all visible). Selected = calm GRAY fill (owner 2026-06-29, never black; the TabPill
           treatment), NO ring (the blue outline read as the banned focus ring, 2026-06-23). Unselected = white +
           hairline. */}
@@ -82,7 +82,7 @@ export default function AISuggestionPills({ category, onSelect }: AISuggestionPi
               onSelect(selected === label ? "" : label);
             }}
             className={[
-              "rounded-pill px-3.5 py-2 text-[13.5px] font-semibold whitespace-nowrap transition-[background-color,color,border-color] duration-150",
+              "rounded-pill px-3.5 py-2 text-[13px] font-[600] leading-[18px] whitespace-nowrap transition-[background-color,color,border-color] duration-150",
               selected === label
                 ? "border border-s-border bg-s-bg-sunken text-s-ink"
                 : "border border-s-border bg-white text-s-ink-2 hover:text-s-ink",

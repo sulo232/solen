@@ -81,19 +81,19 @@ export default function MyIntakeFormsPage() {
 
   return (
     <div className="min-h-screen bg-s-bg-surface">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 pt-6 pb-24">
+      <div className="max-w-3xl mx-auto px-4 pt-6 pb-24">
         {/* Title now sits beside the global back tile (Header deepPageTitle). */}
         {/* List */}
         {forms.length === 0 ? (
           <div className="bg-white rounded-[12px] border border-s-border p-8 text-center text-s-ink/40">
             <ClipboardList className="w-10 h-10 mx-auto mb-3 opacity-30" />
-            <p className="text-sm font-medium">{t("intakeFormsEmpty")}</p>
+            <p className="text-[14px] font-[500] leading-5">{t("intakeFormsEmpty")}</p>
           </div>
         ) : (
           <div className="space-y-8">
             {Object.entries(grouped).map(([templateKey, templateForms]) => (
               <div key={templateKey}>
-                <h2 className="text-sm font-bold text-s-ink mb-3 uppercase tracking-wide">
+                <h2 className="font-display text-[20px] font-[700] leading-[1.25] tracking-[-0.01em] text-s-ink mb-3">
                   {TEMPLATE_NAMES[templateKey] ?? humanizeKey(templateKey)}
                 </h2>
                 <div className="grid gap-3">
@@ -110,15 +110,15 @@ export default function MyIntakeFormsPage() {
                           className="w-full text-left p-4 flex justify-between items-center hover:bg-s-bg-sunken transition-colors"
                         >
                           <div>
-                            <p className="font-medium text-sm text-s-ink">
+                            <p className="text-[14px] font-[600] leading-5 text-s-ink">
                               {form.salons?.name ?? t("intakeUnknownSalon")}
                             </p>
-                            <p className="text-xs text-s-ink-2 flex items-center gap-1 mt-1">
+                            <p className="text-[14px] font-normal leading-5 text-s-ink-2 flex items-center gap-1 mt-1">
                               <Clock size={12} />
                               {new Date(form.filled_at).toLocaleDateString(localeFmt)}
                             </p>
                           </div>
-                          <span className="text-xs font-medium text-s-ink/40 px-3 py-1.5 bg-s-ink/5 rounded-btn">
+                          <span className="text-[13px] font-[600] leading-[18px] text-s-ink-2 px-3 py-1.5 bg-s-ink/5 rounded-btn">
                             {isExpanded ? t("intakeClose") : t("intakeShow")}
                           </span>
                         </button>
@@ -128,10 +128,10 @@ export default function MyIntakeFormsPage() {
                             {form.ai_recommendation && (
                               // V3-D286: AI recommendation block — undefined s-amber → s-accent pale (Layer 2 info wash, refined pastel pattern per CLAUDE.md V3-D199)
                               <div className="mt-4 mb-5 p-3 rounded-[12px] bg-s-bg-sunken border border-s-border">
-                                <p className="text-xs font-bold text-s-ink flex items-center gap-1 mb-1.5">
+                                <p className="text-[14px] font-[600] leading-5 text-s-ink flex items-center gap-1 mb-1.5">
                                   <Bot size={12} /> {t("intakeAiAnalysis")}
                                 </p>
-                                <p className="text-sm text-s-ink/80 leading-relaxed">
+                                <p className="text-[14px] font-normal leading-5 text-s-ink-2">
                                   {form.ai_recommendation}
                                 </p>
                               </div>
@@ -142,10 +142,10 @@ export default function MyIntakeFormsPage() {
                                 const questionI18nKey = `intakeQuestions.${templateKey}.${q}`;
                                 return (
                                 <div key={q}>
-                                  <p className="text-xs font-medium text-s-ink-2 mb-0.5">
+                                  <p className="text-[14px] font-normal leading-5 text-s-ink-2 mb-0.5">
                                     {t.has(questionI18nKey) ? t(questionI18nKey) : humanizeKey(q)}
                                   </p>
-                                  <p className="text-sm text-s-ink bg-s-bg-surface px-3 py-2 rounded-btn">
+                                  <p className="text-[14px] font-normal leading-5 text-s-ink bg-s-bg-surface px-3 py-2 rounded-btn">
                                     {String(a)}
                                   </p>
                                 </div>
