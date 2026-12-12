@@ -174,3 +174,20 @@ it.each([
   expect(JSON.parse(calls('/api/stripe/booking-pay-intent')[2][1].body)).toEqual({ booking_id: 'booking-2', access_token: 'token-2' });
   expect(tree!.root.findByType('payment-fixture').props.clientSecret).toBe('new-secret');
 });
+
+it('keeps one exit guard when leaving date selection resets the flow to services', async () => {
+  vi.stubGlobal('window', { scrollTo: vi.fn() });
+  const salon = { id: 'salon', slug: 'salon', name: 'Salon', payment_mode: 'at_salon', accepts_online_payment: false };
+  const renderStep = (currentStep: string) => React.createElement(BookingTestContext.Provider, {
+    value: { currentStep, goToStep: h.goToStep, formData: { services: [] } },
+  }, React.createElement(BookingWizard, {
+    salon: salon as React.ComponentProps<typeof BookingWizard>['salon'], services: [], staffList: [],
+    staffServices: [], serviceAddons: [], serviceOptions: [], isLoggedIn: false, salonHasRedeemableVoucher: false,
+  }));
+  await act(async () => { tree = create(renderStep('datetime')); });
+  const guard = () => tree!.root.find(node => String(node.type) === 'exit-fixture');
+  const first = guard();
+  await act(async () => tree!.update(renderStep('services-staff')));
+  expect(guard() === first).toBe(true);
+  expect(tree!.root.findAllByProps({ 'data-testid': 'wizard-back' })).toHaveLength(0);
+});

@@ -70,6 +70,7 @@ function CategoryRail({
 }) {
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const tNav = useTranslations("navigation");
+  const t = useTranslations("home.sections");
   if (salons.length < 2) return null;
 
   const { route } = CATEGORY_ROUTE[category];
@@ -78,10 +79,8 @@ function CategoryRail({
     <Section>
       <SectionFrame>
         <SectionTitle
-          title={`Top ${label}`}
-          // Same "Alle {label}-Stores" template ForYouSalonRows.tsx already ships for its own
-          // category-scoped rows, not a new string.
-          link={{ label: `Alle ${label}-Salons`, href: `/${locale}/${route}` }}
+          title={t("categoryHighlights", { category: label })}
+          link={{ label: t("browseCategory", { category: label }), href: `/${locale}/${route}` }}
           scrollRef={scrollRef}
         />
         <ScrollRow ref={scrollRef}>

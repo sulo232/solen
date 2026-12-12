@@ -57,7 +57,7 @@ const DAY = 24 * 3600 * 1000;
 
 async function post(amount = 500) {
   const { POST } = await import("@/app/api/walkin/tip/route");
-  const res = await POST(new NextRequest("http://localhost/api/walkin/tip", { method: "POST", body: JSON.stringify({ token: "tok_12345678", amount }) }));
+  const res = await POST(new NextRequest("http://localhost/api/walkin/tip", { method: "POST", body: JSON.stringify({ token: "test-queue", amount }) }));
   return { status: res.status, json: await res.json() };
 }
 

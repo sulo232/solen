@@ -416,7 +416,7 @@ jobs:
   # `next build` throws without it). Skips green while secrets are absent; activate with
   # the same gh secret set one-liners as the e2e job above.
   visual:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -526,7 +526,7 @@ jobs:
   # Supabase secrets for the DB-backed routes in DEFAULT_ROUTES); skips green while secrets
   # are absent, same gh secret set one-liners as the e2e job.
   motion:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -588,7 +588,7 @@ jobs:
   # shrinks: delete an entry when its surface is fixed, never add one to route around a new
   # failure. Same build/serve shape as motion, on port 3002 so the two can run concurrently.
   floors:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

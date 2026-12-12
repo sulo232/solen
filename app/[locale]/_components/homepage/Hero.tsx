@@ -166,7 +166,7 @@ export default async function Hero({ locale }: { locale: string }) {
             // V2-D70 (2026-05-18): greeting weight bumped 500 medium → still 500
             // but now in Plus Jakarta Sans (single-family typography lock).
             <p className="mb-3 font-body text-[14px] md:text-[16px] font-medium text-s-ink-2 tracking-[-0.005em]">
-              Hallo, {displayName}
+              {t("hello")}, {displayName}
             </p>
           )}
           {/* V3-D139 (2026-05-25): rotating slogans REMOVED per Fix 1+2 spec.
@@ -218,7 +218,7 @@ export default async function Hero({ locale }: { locale: string }) {
               section-H2 bucket (clamp(18px,2vw,20px)) instead of floating between it and
               body/CTA sizes. Weight/leading/tracking/color untouched. */}
           <p className="font-body text-[clamp(18px,2vw,20px)] font-normal leading-[1.35] tracking-[-0.005em] text-s-ink-2">
-            Beauty &amp; Wellness in der ganzen Schweiz.
+            {t("coverage")}
           </p>
         </div>
 

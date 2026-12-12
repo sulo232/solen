@@ -31,6 +31,7 @@ import { WalkInQueueProvider } from "@/components-legacy/salon/WalkInQueueContex
 import type { SalonDetail, TabKey, OpenStatus, DayKey } from "./_shared";
 import { postalToCity } from "./_shared";
 import { usePostHog } from "posthog-js/react";
+import { useCookieConsent } from "../primitives/CookieConsent";
 import { trackSalonView } from "@/components-legacy/RecentlyViewed";
 import { generateSalonSchema, safeJsonLd } from "@/lib/seo";
 import { useTranslations } from "next-intl";
@@ -113,6 +114,7 @@ export function SalonDetailV3({
   // OBJECTS), so the feed silently dropped every V3-written entry. trackSalonView
   // writes the correct rich-object shape, fixing the broken feed AND matching legacy.
   const posthog = usePostHog();
+  const { consent } = useCookieConsent();
   React.useEffect(() => {
     if (!salon?.id) return;
 
@@ -125,8 +127,11 @@ export function SalonDetailV3({
       average_rating: salon.average_rating ?? undefined,
       categories: salon.categories,
     });
+  }, [salon?.id, salon?.slug, salon?.name, salon?.cover_photo_url, salon?.average_rating, salon?.categories]);
 
-    // Server-side view analytics
+  React.useEffect(() => {
+    if (!salon?.id || consent?.analytics !== true) return;
+    // The first-party counter also sets a session cookie. Both analytics paths need opt-in.
     fetch("/api/analytics/track-view", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -135,7 +140,7 @@ export function SalonDetailV3({
 
     // Product analytics
     posthog?.capture("salon_profile_viewed", { salon_id: salon.id, salon_name: salon.name });
-  }, [salon?.id, salon?.slug, salon?.name, salon?.cover_photo_url, salon?.average_rating, salon?.categories, posthog]);
+  }, [salon?.id, salon?.name, consent?.analytics, posthog]);
 
   // Decide which sections have content → drives sticky tab nav visibility.
   // V3-D237 (2026-05-27, golden-route): dropped `portfolio` + `loyalty` tab keys

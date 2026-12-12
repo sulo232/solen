@@ -194,6 +194,7 @@
       "trustRating": "valut. media",
       "trustReviews": "recensioni",
       "trustFree": "Prenota gratis",
+      "coverage": "Bellezza e benessere in tutta la Svizzera.",
       "instantlyConfirmed": "Appuntamenti, confermati subito."
     },
     "cta": {
@@ -330,6 +331,9 @@
       "theApp": "L'app Solen",
       "fromYourPocket": "Direttamente in tasca.",
       "walkInSub": "Senza appuntamento. Veda l'attesa e prenda il Suo posto.",
+      "browseCategory": "Vedi tutto nella categoria {category}",
+      "basedOnCategory": "Per chi ama la categoria {category}",
+      "categoryHighlights": "Il meglio di {category}",
       "allWalkIns": "Tutti i walk-in",
       "allSalons": "Tutti i saloni",
       "untilFree": "fino a libero",

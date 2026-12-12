@@ -194,6 +194,7 @@
       "trustRating": "avg rating",
       "trustReviews": "reviews",
       "trustFree": "Free to book",
+      "coverage": "Beauty & wellness across Switzerland.",
       "instantlyConfirmed": "Appointments, confirmed instantly."
     },
     "cta": {
@@ -330,6 +331,9 @@
       "theApp": "The Solen app",
       "fromYourPocket": "Straight from your pocket.",
       "walkInSub": "No appointment. See the wait and take your place.",
+      "browseCategory": "See all in {category}",
+      "basedOnCategory": "Because you like {category}",
+      "categoryHighlights": "Top picks in {category}",
       "allWalkIns": "All walk-ins",
       "allSalons": "All salons",
       "untilFree": "until free",

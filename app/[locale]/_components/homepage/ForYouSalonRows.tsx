@@ -39,6 +39,7 @@ function ForYouRow({
 }) {
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const tNav = useTranslations("navigation");
+  const t = useTranslations("home.sections");
   const salons = [...FORYOU_SALONS[category]];
   // Sort by the REAL fetched rating only, missing rating sorts last, so the
   // "Top bewertet" badge below always lands on the actually-top-rated card
@@ -60,8 +61,8 @@ function ForYouRow({
     <Section>
       <SectionFrame>
         <SectionTitle
-          title={`Weil Sie ${label} mögen`}
-          link={{ label: `Alle ${label}-Salons`, href: `/${locale}/${category}` }}
+          title={t("basedOnCategory", { category: label })}
+          link={{ label: t("browseCategory", { category: label }), href: `/${locale}/${category}` }}
           scrollRef={scrollRef}
         />
         <ScrollRow ref={scrollRef}>

@@ -9,7 +9,7 @@ import { DateTimePicker, type DateTimeValue } from "@/app/[locale]/_components/p
 import Spinner from "@/components-legacy/ui/Spinner";
 import { formatCurrency } from "@/lib/format-currency";
 import type { Booking } from "./BookingCard";
-import { isAvailableSelection, pickerSlots, readAvailability } from "./DateTimeStep";
+import { isAvailableSelection, pickerSlots, readAvailability, readCalendarData } from "./DateTimeStep";
 import { zurichHhmm } from "@/lib/time/zurich";
 
 // Platform rule mirrored from app/api/bookings/[id]/reschedule/route.ts (RESCHEDULE_MIN_LEAD_HOURS).
@@ -115,9 +115,7 @@ export default function RescheduleSheet({
     (async () => {
       try {
         const params = new URLSearchParams(selection);
-        const res = await fetch(`/api/availability/unavailable-dates?${params}`, { signal: controller.signal });
-        if (!res.ok) throw new Error("Failed to fetch unavailable dates");
-        const data = await res.json();
+        const data = await readCalendarData("unavailable-dates", params, controller.signal);
         if (!Array.isArray(data.unavailableDates)) throw new Error("Invalid unavailable dates");
         if (!controller.signal.aborted) setUnavailableDates(new Set(data.unavailableDates));
       } catch (err) {

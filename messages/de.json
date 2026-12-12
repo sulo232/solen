@@ -194,6 +194,7 @@
       "trustRating": "Ø Bewertung",
       "trustReviews": "Bewertungen",
       "trustFree": "Kostenlos buchen",
+      "coverage": "Beauty & Wellness in der ganzen Schweiz.",
       "instantlyConfirmed": "Termine, sofort bestätigt."
     },
     "cta": {
@@ -330,6 +331,9 @@
       "theApp": "Die Solen-App",
       "fromYourPocket": "Direkt aus der Tasche.",
       "walkInSub": "Ohne Termin. Sehen Sie die Wartezeit und sichern Sie sich Ihren Platz.",
+      "browseCategory": "Alle in der Kategorie {category} ansehen",
+      "basedOnCategory": "Weil Sie {category} mögen",
+      "categoryHighlights": "Top {category}",
       "allWalkIns": "Alle Walk-ins",
       "allSalons": "Alle Salons",
       "untilFree": "bis frei",

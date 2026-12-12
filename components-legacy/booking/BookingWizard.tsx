@@ -193,7 +193,9 @@ export default function BookingWizard({ services, staffList, salon, staffService
           back to inside the flow, so its only control is the X, on the left. Later steps keep
           back on the left and the X on the right. The X stays mounted on every step because it
           also owns the browser-back guard (BookingExitButton). */}
-      <div className="flex items-center justify-between pt-1 pb-1">
+      {/* Keep the exit guard mounted. Moving it between React slots pushed a new
+          history entry during resetForm and interrupted the return to the salon. */}
+      <div className={`flex items-center justify-between pt-1 pb-1${canGoBack ? '' : ' flex-row-reverse'}`}>
         {canGoBack ? (
           <BackButton
             variant="flat"
@@ -202,14 +204,14 @@ export default function BookingWizard({ services, staffList, salon, staffService
             className="shrink-0"
           />
         ) : (
-          <BookingExitButton slug={salon.slug} />
+          <span className="h-11 w-11 shrink-0" aria-hidden />
         )}
         {/* Compact header (mockup 26, owner-approved 2026-06-12): the step title sits
             small in the bar between back and X — the 30px page title read unbalanced. */}
         <h1 className="min-w-0 flex-1 truncate text-center font-heading text-[16px] font-[500] leading-[22px] text-s-ink">
           {t(`stepTitles.${STEP_TITLE_KEYS[normalizedStep]}`)}
         </h1>
-        {canGoBack ? <BookingExitButton slug={salon.slug} /> : <span className="h-11 w-11 shrink-0" aria-hidden />}
+        <BookingExitButton slug={salon.slug} />
       </div>
 
       {/* Step content with slide animation */}

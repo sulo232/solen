@@ -37,14 +37,38 @@ export function isAvailableSelection(availability: Availability | null, key: str
   return Number.isFinite(instant.getTime()) && zurichYmd(instant) === date && zurichHhmm(instant) === time && instant.getTime() > now;
 }
 
+// Keep a stalled gateway from blocking the picker for its full 30-second timeout.
+// Only repeat these idempotent reads, once, with exactly the same selection.
+export async function readCalendarData(endpoint: 'time-slots' | 'unavailable-dates', params: URLSearchParams, parent: AbortSignal): Promise<{ slots?: TimeSlot[]; unavailableDates?: string[] }> {
+  const url = `/api/availability/${endpoint}?${params}`;
+  for (let attempt = 0; attempt < 2 && !parent.aborted; attempt++) {
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    const timer = setTimeout(cancel, 7000);
+    parent.addEventListener('abort', cancel, { once: true });
+    try {
+      const res = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+      if (!res.ok) {
+        if (attempt === 0 && [502, 503, 504].includes(res.status)) continue;
+        throw new Error('Failed to fetch availability');
+      }
+      return await res.json();
+    } catch (err) {
+      if (parent.aborted || !controller.signal.aborted || attempt !== 0) throw err;
+    } finally {
+      clearTimeout(timer);
+      parent.removeEventListener('abort', cancel);
+    }
+  }
+  throw new Error('Availability request cancelled');
+}
+
 export async function readAvailability(key: string, base: { salon_id: string; staff_id: string; service_ids: string; option_ids?: string; bundle_id?: string }, date: string, duration: number, signal: AbortSignal): Promise<Availability | null> {
   const params = new URLSearchParams({ ...base, date, duration_minutes: String(duration) });
-  const [slotsResponse, datesResponse] = await Promise.all([
-    fetch(`/api/availability/time-slots?${params}`, { signal }),
-    fetch(`/api/availability/unavailable-dates?${new URLSearchParams(base)}`, { signal }),
+  const [slotData, dateData] = await Promise.all([
+    readCalendarData('time-slots', params, signal),
+    readCalendarData('unavailable-dates', new URLSearchParams(base), signal),
   ]);
-  if (!slotsResponse.ok || !datesResponse.ok) throw new Error('Failed to fetch availability');
-  const [slotData, dateData] = await Promise.all([slotsResponse.json(), datesResponse.json()]);
   if (!Array.isArray(slotData.slots) || !Array.isArray(dateData.unavailableDates) || !slotData.slots.every((s: TimeSlot) => typeof s.time === 'string' && typeof s.startsAt === 'string' && Number.isFinite(Date.parse(s.startsAt)))) throw new Error('Invalid availability response');
   if (signal.aborted) return null;
   return { key, slots: slotData.slots.map((s: TimeSlot) => ({ time: s.time, startsAt: new Date(s.startsAt).toISOString(), available: s.isAvailable === true })), unavailableDates: new Set(dateData.unavailableDates) };
@@ -101,10 +125,8 @@ export default function DateTimeStep({ salonId, staffList, nextStep = 'confirm' 
     if (date || !serviceIds) return;
     const controller = new AbortController();
     const params = new URLSearchParams({ salon_id: salonId, staff_id: formData.selectedStaffId === 'any' ? '' : formData.selectedStaffId, service_ids: serviceIds, ...(optionIds ? { option_ids: optionIds } : {}), ...(bundleId ? { bundle_id: bundleId } : {}) });
-    fetch(`/api/availability/unavailable-dates?${params}`, { signal: controller.signal })
-      .then(async (res) => {
-        if (!res.ok) throw new Error('Failed to fetch unavailable dates');
-        const data = await res.json();
+    readCalendarData('unavailable-dates', params, controller.signal)
+      .then((data) => {
         if (!Array.isArray(data.unavailableDates)) throw new Error('Invalid unavailable dates');
         if (!controller.signal.aborted) setCalendarDates({ key: calendarKey, dates: new Set(data.unavailableDates) });
       })

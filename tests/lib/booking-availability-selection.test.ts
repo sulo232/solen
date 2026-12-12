@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initialSwissStart } from '@/lib/booking-context';
-import { isAvailableSelection, readAvailability, pickerSlots } from '@/components-legacy/booking/DateTimeStep';
+import { isAvailableSelection, readAvailability, readCalendarData, pickerSlots } from '@/components-legacy/booking/DateTimeStep';
 
 const base = { salon_id: 'salon', staff_id: 'staff', service_ids: 'service' };
 const response = (data: unknown, ok = true) => ({ ok, json: async () => data });
@@ -79,5 +79,45 @@ describe('booking availability selection', () => {
     expect(isAvailableSelection({ ...repeated, slots: repeated.slots.slice(0, 1) }, 'k', '2026-10-25', '02:30', late, 0)).toBe(false);
     expect(initialSwissStart(early)?.selectedStartAt).toBe(early);
     expect(initialSwissStart(late)?.selectedStartAt).toBe(late);
+  });
+});
+
+describe('calendar read recovery', () => {
+  const params = new URLSearchParams(base);
+  it.each([502, 503, 504])('retries a %i once, preserving the exact query', async status => {
+    const request = vi.fn().mockResolvedValueOnce({ ok: false, status }).mockResolvedValueOnce(response({ slots: [] }));
+    vi.stubGlobal('fetch', request);
+    await expect(readCalendarData('time-slots', params, new AbortController().signal)).resolves.toEqual({ slots: [] });
+    expect(request).toHaveBeenCalledTimes(2);
+    expect(request.mock.calls[0][0]).toBe(request.mock.calls[1][0]);
+  });
+
+  it.each([[400, 1], [401, 1], [409, 1], [429, 1], [502, 2]])('bounds failed %i requests at %i', async (status, count) => {
+    const request = vi.fn().mockResolvedValue({ ok: false, status });
+    vi.stubGlobal('fetch', request);
+    await expect(readCalendarData('time-slots', params, new AbortController().signal)).rejects.toThrow();
+    expect(request).toHaveBeenCalledTimes(count);
+  });
+
+  it.each([true, false])('retries a hung body only for an active picker (cancelled=%s)', async cancelled => {
+    vi.useFakeTimers();
+    try {
+      const caller = new AbortController();
+      const request = vi.fn().mockImplementationOnce((_url, { signal }) => ({
+        ok: true, json: () => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted')))),
+      })).mockResolvedValueOnce(response({ unavailableDates: [] }));
+      vi.stubGlobal('fetch', request);
+      const result = readCalendarData('unavailable-dates', params, caller.signal);
+      await Promise.resolve();
+      if (cancelled) {
+        caller.abort();
+        await expect(result).rejects.toThrow('aborted');
+      } else {
+        await vi.advanceTimersByTimeAsync(7000);
+        await expect(result).resolves.toEqual({ unavailableDates: [] });
+      }
+      expect(request).toHaveBeenCalledTimes(cancelled ? 1 : 2);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
   });
 });
