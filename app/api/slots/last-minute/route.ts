@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { createServerSupabaseClient } from "@/lib/supabase";
 import { NextRequest, NextResponse } from "next/server";
 import { applyRateLimit, generalLimiter, getClientIp } from "@/lib/ratelimit";
@@ -17,7 +18,7 @@ export async function GET(request: NextRequest) {
     if (!/^\d+$/.test(limitInput) || !/^\d+$/.test(offsetInput) ||
         !Number.isSafeInteger(limit) || limit < 1 || limit > 50 ||
         !Number.isSafeInteger(offset) || offset < 0 || offset > Number.MAX_SAFE_INTEGER - (limit - 1)) {
-      return NextResponse.json({ error: "Invalid pagination parameters" }, { status: 400 });
+      return apiError({ error: "Invalid pagination parameters" }, { status: 400 });
     }
 
     const supabase = await createServerSupabaseClient();
@@ -84,6 +85,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ items, total: count ?? items.length });
   } catch (err) {
     console.error("GET /api/slots/last-minute error:", err);
-    return NextResponse.json({ error: "Internal Server Error", items: [], total: 0 }, { status: 500 });
+    return apiError({ error: "Internal Server Error", items: [], total: 0 }, { status: 500 });
   }
 }

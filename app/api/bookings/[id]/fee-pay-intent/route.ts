@@ -5,6 +5,7 @@
 // it does not duplicate them.
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminSupabaseClient } from "@/lib/supabase";
 import { applyRateLimit, paymentLimiter, getClientIp } from "@/lib/ratelimit";
@@ -40,14 +41,14 @@ export async function POST(
   try {
     rawBody = await req.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    return apiError({ error: "Invalid JSON body" }, { status: 400 });
   }
   const { data: body, error: bodyError } = validateBody(feePayIntentSchema, rawBody);
-  if (bodyError) return NextResponse.json({ message: bodyError.message, code: "VALIDATION_ERROR" }, { status: 400 });
+  if (bodyError) return apiError({ message: bodyError.message, code: "VALIDATION_ERROR" }, { status: 400 });
 
   const { bookingId, kind: linkFeeKind, valid } = verifyFeePayToken(body.token);
-  if (!valid) return NextResponse.json({ error: "Invalid or expired token" }, { status: 403 });
-  if (bookingId !== id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return NextResponse.json({ error: "Token mismatch" }, { status: 403 });
+  if (!valid) return apiError({ error: "Invalid or expired token" }, { status: 403 });
+  if (bookingId !== id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return apiError({ error: "Token mismatch" }, { status: 403 });
 
   const admin = createAdminSupabaseClient();
   const { data: bookingData } = await admin
@@ -58,19 +59,19 @@ export async function POST(
     .eq("id", id)
     .single();
 
-  if (!bookingData) return NextResponse.json({ error: "Booking not found" }, { status: 404 });
+  if (!bookingData) return apiError({ error: "Booking not found" }, { status: 404 });
   const booking = bookingData as any;
 
   if (booking.fee_charge_status === "charged") {
-    return NextResponse.json({ error: "FEE_ALREADY_SETTLED" }, { status: 409 });
+    return apiError({ error: "FEE_ALREADY_SETTLED" }, { status: 409 });
   }
   if (booking.fee_charge_status !== "failed" && booking.fee_charge_status !== "requires_action") {
-    return NextResponse.json({ error: "FEE_NOT_DUE" }, { status: 409 });
+    return apiError({ error: "FEE_NOT_DUE" }, { status: 409 });
   }
 
   // fee_charge_kind is the persisted source of truth (set by chargeFee at the failed
   // attempt); the token's kind is only a fallback for a legacy row without it.
-  if (booking.fee_charge_kind && booking.fee_charge_kind !== linkFeeKind) return NextResponse.json({ error: "Invalid or expired token" }, { status: 403 });
+  if (booking.fee_charge_kind && booking.fee_charge_kind !== linkFeeKind) return apiError({ error: "Invalid or expired token" }, { status: 403 });
   const kind: "no_show" | "cancellation" =
     (booking.fee_charge_kind as "no_show" | "cancellation" | null) ??
     (linkFeeKind === "cancellation" ? "cancellation" : "no_show");
@@ -110,7 +111,7 @@ export async function POST(
   }
 
   if (feeCents <= 0) {
-    return NextResponse.json({ error: "FEE_NOT_DUE" }, { status: 409 });
+    return apiError({ error: "FEE_NOT_DUE" }, { status: 409 });
   }
 
   let pi;
@@ -118,13 +119,13 @@ export async function POST(
     pi = await prepareFeePayment(admin, booking, kind, feeCents);
     if (pi.status === "succeeded") {
       await settleFeePayment(admin, req, pi);
-      return NextResponse.json({ error: "FEE_ALREADY_SETTLED" }, { status: 409 });
+      return apiError({ error: "FEE_ALREADY_SETTLED" }, { status: 409 });
     }
     if (pi.status === "processing" || pi.status === "requires_capture") {
-      return NextResponse.json({ error: "FEE_PAYMENT_PENDING" }, { status: 409 });
+      return apiError({ error: "FEE_PAYMENT_PENDING" }, { status: 409 });
     }
     if (!pi.client_secret || !["requires_payment_method", "requires_confirmation", "requires_action"].includes(pi.status)) {
-      return NextResponse.json({ error: "FEE_RECONCILIATION_REQUIRED" }, { status: 409 });
+      return apiError({ error: "FEE_RECONCILIATION_REQUIRED" }, { status: 409 });
     }
   } catch (err) {
     console.error(`[fee-pay-intent] preparation failed for booking ${id}:`, err);
@@ -132,7 +133,7 @@ export async function POST(
       const { alertAdmin } = await import("@/lib/alert-admin");
       await alertAdmin("fee payment requires reconciliation", { booking_id: id, reason: err.message });
     }
-    return NextResponse.json({ error: err instanceof FeePaymentPending ? (err.retryable ? "FEE_PAYMENT_PENDING" : "FEE_RECONCILIATION_REQUIRED") : "FEE_PREPARATION_FAILED" }, { status: err instanceof FeePaymentPending ? 409 : 503 });
+    return apiError({ error: err instanceof FeePaymentPending ? (err.retryable ? "FEE_PAYMENT_PENDING" : "FEE_RECONCILIATION_REQUIRED") : "FEE_PREPARATION_FAILED" }, { status: err instanceof FeePaymentPending ? 409 : 503 });
   }
 
   const locale = body.locale ?? new URL(req.url).searchParams.get("locale") ?? "de";

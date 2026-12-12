@@ -4,7 +4,7 @@
     "routes": 334,
     "endpoints": 369,
     "components": 605,
-    "lib": 183,
+    "lib": 184,
     "rpcs": 74,
     "tables": 154,
     "columns": 1739
@@ -6541,6 +6541,10 @@
     {
       "name": "animations",
       "file": "lib/animations.ts"
+    },
+    {
+      "name": "api-error",
+      "file": "lib/api-error.ts"
     },
     {
       "name": "audit",

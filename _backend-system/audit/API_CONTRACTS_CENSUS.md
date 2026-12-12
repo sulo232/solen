@@ -6,13 +6,13 @@ extraction over `NextResponse.json(...)` call sites), not a type-checker.
 
 ## Error response shapes (status 400-599)
 
-- **1394** : legacy: error alone
-- **203** : legacy: message+code
-- **81** : legacy: error+code
+- **1373** : legacy: error alone
+- **201** : legacy: message+code
+- **62** : legacy: error+code
 - **39** : legacy: other
-- **33** : legacy: message alone
-- **5** : legacy: error+code+message combined
-- **1755** total classified call sites
+- **31** : legacy: message alone
+- **2** : legacy: error+code+message combined
+- **1708** total classified call sites
 
 Canonical target (LAW.md section 7, "Error shape" row): the RFC 9457 subset
 `{type, title, status, detail}`, extension keys (e.g. `code`) allowed. No mass
@@ -21,19 +21,19 @@ canonical bucket.
 
 ## Paginated-list success shapes
 
-- **19** : canonical (list): items+total+page+limit
+- **20** : canonical (list): items+total+page+limit
 - **1** : legacy (list, non-items key): warnings+page+limit+total
 - **1** : legacy (list, non-items key): reports+total+page+limit
 - **1** : legacy (list, non-items key): bookings+total+page+limit
 - **1** : legacy (list, non-items key): images+total+page+limit
-- **23** total classified call sites
+- **24** total classified call sites
 
 Canonical target (api-contracts-02): `{items, total, page, limit}`, never a
 domain-named key (`bookings`, `results`, ...) in place of `items`.
 
 ## 201-Created responses missing a Location header
 
-44 of 44 do not set one.
+44 of 45 do not set one.
 
 - app/api/admin/feature-requests/route.ts
 - app/api/admin/help/route.ts
@@ -44,7 +44,7 @@ domain-named key (`bookings`, `results`, ...) in place of `items`.
 - app/api/bookings/[id]/report/route.ts
 - app/api/bookings/group/route.ts
 - app/api/bookings/recurring/route.ts
-- app/api/bookings/route.ts
+- app/api/bookings/salon/route.ts
 - app/api/bookings/walk-in/route.ts
 - app/api/client-notes/route.ts
 - app/api/clients/[id]/formulas/route.ts
@@ -88,6 +88,6 @@ three counts against a frozen baseline and fails only if one of them
 INCREASES (a new route introducing a legacy shape or an unlabeled 201), never
 because the pre-existing count is nonzero.
 
-RATCHET_LEGACY_ERROR_SHAPES=1755
+RATCHET_LEGACY_ERROR_SHAPES=1708
 RATCHET_LEGACY_SUCCESS_SHAPES=4
 RATCHET_MISSING_LOCATION_201=44

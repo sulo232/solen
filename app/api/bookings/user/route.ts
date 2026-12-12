@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 export const runtime = 'edge';
 
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { checkUserBanned } from '@/lib/feature-flags';
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
     // callers), same unauthorized response as a null user below.
     const hasSbCookie = req.cookies.getAll().some((c) => c.name.startsWith('sb-'));
     if (!hasSbCookie) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return apiError({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Auth check
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return apiError({ error: 'Unauthorized' }, { status: 401 });
     }
 
     const banned = await checkUserBanned(user.id);
@@ -99,7 +100,7 @@ export async function GET(req: NextRequest) {
 
     if (error) {
       console.error('[GET /api/bookings/user] Supabase error:', error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return apiError({ error: "Could not load bookings" }, { status: 500 });
     }
 
     const list = bookings ?? [];
@@ -115,7 +116,7 @@ export async function GET(req: NextRequest) {
     });
   } catch (err) {
     console.error('[GET /api/bookings/user] Unexpected error:', err);
-    return NextResponse.json(
+    return apiError(
       { error: 'Internal server error' },
       { status: 500 }
     );

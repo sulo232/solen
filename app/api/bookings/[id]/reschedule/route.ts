@@ -1,3 +1,4 @@
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser, createAdminSupabaseClient } from "@/lib/supabase";
 import { resolveBookingActor } from "@/lib/bookings/authorize";
@@ -21,7 +22,7 @@ export async function POST(
   const body = await req.json().catch(() => null);
   const { data: validated, error: valError } = validateBody(bookingRescheduleSchema, body);
   if (valError) {
-    return NextResponse.json(
+    return apiError(
       { error: "new_starts_at and new_ends_at required (ISO datetime)", message: valError.message, code: "VALIDATION_ERROR" },
       { status: 400 }
     );
@@ -35,12 +36,12 @@ export async function POST(
   // it. The relational fetch for the slot's salon_id is kept below, entitlement proven.
   const { actor, booking, userId } = await resolveBookingActor(req, bookingId);
   if (!booking) {
-    return NextResponse.json({ error: "Booking not found", code: "NOT_FOUND" }, { status: 404 });
+    return apiError({ error: "Booking not found", code: "NOT_FOUND" }, { status: 404 });
   }
   if (actor !== "customer" && actor !== "guest") {
     return actor === null
-      ? NextResponse.json({ error: "Booking not found", code: "NOT_FOUND" }, { status: 404 })
-      : NextResponse.json({ error: "Forbidden", code: "FORBIDDEN" }, { status: 403 });
+      ? apiError({ error: "Booking not found", code: "NOT_FOUND" }, { status: 404 })
+      : apiError({ error: "Forbidden", code: "FORBIDDEN" }, { status: 403 });
   }
 
   // userId is set for a logged-in customer, null for a token-verified guest
@@ -55,7 +56,7 @@ export async function POST(
   // cancelled/completed/no_show booking through, which could resurrect a dead booking's
   // slot claim).
   if (booking.status !== "confirmed" && booking.status !== "pending") {
-    return NextResponse.json(
+    return apiError(
       { error: "Booking cannot be rescheduled", code: "INVALID_STATUS" },
       { status: 400 }
     );
@@ -76,7 +77,7 @@ export async function POST(
   const hoursUntilBooking = (bookingDate.getTime() - now.getTime()) / (1000 * 60 * 60);
 
   if (hoursUntilBooking < RESCHEDULE_MIN_LEAD_HOURS) {
-    return NextResponse.json(
+    return apiError(
       { error: "Cannot reschedule within 24 hours of booking", code: "RESCHEDULE_WINDOW_PASSED" },
       { status: 403 }
     );
@@ -93,19 +94,19 @@ export async function POST(
   const newEnd = Date.parse(new_ends_at);
   const durationMs = oldEnd - oldStart;
   if (!Number.isFinite(oldStart) || !Number.isFinite(oldEnd) || !Number.isFinite(newStart) || !Number.isFinite(newEnd) || durationMs <= 0 || newStart <= Date.now() || newEnd - newStart !== durationMs) {
-    return NextResponse.json({ error: "Invalid appointment interval", code: "INVALID_INTERVAL" }, { status: 400 });
+    return apiError({ error: "Invalid appointment interval", code: "INVALID_INTERVAL" }, { status: 400 });
   }
   if (!salonId || !booking.service_id || !booking.staff_member_id || !booking.slot_id) {
-    return NextResponse.json({ error: "Booking cannot be rescheduled", code: "INVALID_BOOKING" }, { status: 400 });
+    return apiError({ error: "Booking cannot be rescheduled", code: "INVALID_BOOKING" }, { status: 400 });
   }
   let extras: unknown;
   try {
     extras = typeof booking.extras_addons === "string" ? JSON.parse(booking.extras_addons) : booking.extras_addons ?? [];
   } catch {
-    return NextResponse.json({ error: "Booking services unavailable", code: "INVALID_BOOKING" }, { status: 400 });
+    return apiError({ error: "Booking services unavailable", code: "INVALID_BOOKING" }, { status: 400 });
   }
   if (!Array.isArray(extras) || extras.some((extra) => !extra || typeof extra.id !== "string" || !extra.id)) {
-    return NextResponse.json({ error: "Booking services unavailable", code: "INVALID_BOOKING" }, { status: 400 });
+    return apiError({ error: "Booking services unavailable", code: "INVALID_BOOKING" }, { status: 400 });
   }
   // A primary option adjustment uses the primary service ID as its extra row.
   const serviceIds = [...new Set<string>([booking.service_id, ...extras.map((extra) => extra.id)])];
@@ -127,10 +128,10 @@ export async function POST(
 
   if (slotError) {
     console.error("[Reschedule] Slot lookup failed:", slotError);
-    return NextResponse.json({ error: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
+    return apiError({ error: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
   }
   if (!newSlot || newSlot.salon_id !== salonId || newSlot.service_id !== booking.service_id || newSlot.staff_member_id !== booking.staff_member_id || newSlot.status !== "available" || Date.parse(newSlot.starts_at) !== newStart || !Number.isFinite(Date.parse(newSlot.ends_at)) || newSlot.price_override === undefined) {
-    return NextResponse.json(
+    return apiError(
       { error: "New time slot is not available", code: "SLOT_TAKEN" },
       { status: 409 }
     );
@@ -141,11 +142,11 @@ export async function POST(
     if (!range) throw new Error("Invalid appointment day");
     const fits = await loadBookingWindow(admin, { salonId, serviceIds, staffId: booking.staff_member_id, from: range.start, to: range.end });
     if (!fits(booking.staff_member_id, newSlot.starts_at, durationMs / 60_000)) {
-      return NextResponse.json({ error: "New time slot is not available", code: "SLOT_TAKEN" }, { status: 409 });
+      return apiError({ error: "New time slot is not available", code: "SLOT_TAKEN" }, { status: 409 });
     }
   } catch (error) {
     console.error("[Reschedule] Availability lookup failed:", error);
-    return NextResponse.json({ error: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
+    return apiError({ error: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
   }
 
   // The service-role RPC locks and moves both slots and the booking atomically.
@@ -162,18 +163,18 @@ export async function POST(
     moveError = result.error;
   } catch (error) {
     console.error("[Reschedule] Atomic move request failed:", error);
-    return NextResponse.json({ error: "Reschedule unavailable", code: "DB_ERROR" }, { status: 503 });
+    return apiError({ error: "Reschedule unavailable", code: "DB_ERROR" }, { status: 503 });
   }
   if (moveError) {
     console.error("[Reschedule] Atomic move failed:", moveError);
     if (moveError.code === "P0002" || moveError.code === "23P01") {
-      return NextResponse.json({ error: "Slot no longer available", code: "SLOT_TAKEN" }, { status: 409 });
+      return apiError({ error: "Slot no longer available", code: "SLOT_TAKEN" }, { status: 409 });
     }
-    return NextResponse.json({ error: "Reschedule unavailable", code: "DB_ERROR" }, { status: 503 });
+    return apiError({ error: "Reschedule unavailable", code: "DB_ERROR" }, { status: 503 });
   }
   if (movedId !== bookingId) {
     console.error("[Reschedule] Atomic move returned an unexpected booking ID");
-    return NextResponse.json({ error: "Reschedule unavailable", code: "DB_ERROR" }, { status: 503 });
+    return apiError({ error: "Reschedule unavailable", code: "DB_ERROR" }, { status: 503 });
   }
 
   // Notify only after the RPC confirms the committed move.

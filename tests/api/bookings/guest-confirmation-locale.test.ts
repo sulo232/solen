@@ -193,6 +193,24 @@ describe("POST /api/bookings guest confirmation locale (B7-guestlocale)", () => 
     createAdminClientMock.mockReset().mockImplementation(() => dbStub);
   });
 
+  it("keeps database diagnostics out of guest errors and never sends a confirmation after failed insert", async () => {
+    dbStub = makeDbStub([
+      ok([SLOT_ROW]), ok([]),
+      { data: null, error: { message: "private database diagnostics" } },
+    ]);
+    const { POST } = await import("@/app/api/bookings/route");
+    const res = await POST(makeReq(GUEST_BODY));
+    const body = await res.json();
+    expect(res.status).toBe(500);
+    expect(res.headers.get("location")).toBeNull();
+    expect(body).toMatchObject({
+      code: "DB_ERROR", status: 500, type: "about:blank", title: "Internal Server Error",
+      message: "Could not create booking", detail: "Could not create booking",
+    });
+    expect(JSON.stringify(body)).not.toContain("private database diagnostics");
+    expect(sendEmailMock).not.toHaveBeenCalled();
+  });
+
   it.each([
     ["de", "Buchungsbestätigung: Herrenschnitt bei Salon Coiffure"],
     ["en", "Booking confirmed: Men's Haircut at Salon Coiffure"],
@@ -204,6 +222,7 @@ describe("POST /api/bookings guest confirmation locale (B7-guestlocale)", () => 
     const res = await POST(makeReq({ ...GUEST_BODY, locale }));
     const body = await res.json();
     expect(res.status, JSON.stringify(body)).toBe(201);
+    expect(res.headers.get("location")).toBe(`/api/bookings/${body.data.id}`);
 
     expect(sendEmailMock).toHaveBeenCalledTimes(1);
     const emailPayload = sendEmailMock.mock.calls[0][0] as { subject: string };
@@ -227,7 +246,8 @@ describe("POST /api/bookings guest confirmation locale (B7-guestlocale)", () => 
     const { POST } = await import("@/app/api/bookings/route");
     const res = await POST(makeReq({ ...GUEST_BODY, locale: "es" }));
     expect(res.status).toBe(400);
-    await expect(res.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" });
+    const problem = await res.json();
+    expect(problem).toMatchObject({ code: "VALIDATION_ERROR", type: "about:blank", title: "Bad Request", status: 400, detail: problem.message });
     expect(sendEmailMock).not.toHaveBeenCalled();
   });
 

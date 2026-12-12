@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { checkSalonVisible, checkSalonAcceptsBooking, type SalonGateFields } from "@/lib/bookings/salon-booking-gate";
 import { createAdminSupabaseClient } from "@/lib/supabase";
@@ -41,7 +42,7 @@ export async function GET(request: NextRequest) {
   const resolvedUser = await resolveRequestUser(request);
   if (resolvedUser instanceof NextResponse) return resolvedUser;
   const { user, supabase } = resolvedUser;
-  if (!user) return NextResponse.json({ message: "Unauthorized", code: "UNAUTHORIZED" }, { status: 401 });
+  if (!user) return apiError({ message: "Unauthorized", code: "UNAUTHORIZED" }, { status: 401 });
 
   const { searchParams } = new URL(request.url);
   const status = searchParams.get("status");
@@ -54,9 +55,9 @@ export async function GET(request: NextRequest) {
   const calendarRange = calendar ? zurichCalendarRange(searchParams.get("from"), searchParams.get("to")) : null;
   const calendarOffset = Number(searchParams.get("offset") ?? "0");
   const dateRange = date ? zurichCalendarRange(date, date) : null;
-  if (date && !dateRange) return NextResponse.json({ message: "Invalid date", code: "VALIDATION_ERROR" }, { status: 400 });
+  if (date && !dateRange) return apiError({ message: "Invalid date", code: "VALIDATION_ERROR" }, { status: 400 });
   if (calendar && (!salonId || !calendarRange || !Number.isSafeInteger(calendarOffset) || calendarOffset < 0 || !Number.isFinite(limit) || !Number.isSafeInteger(calendarOffset + limit - 1))) {
-    return NextResponse.json({ message: "Invalid calendar interval or offset", code: "VALIDATION_ERROR" }, { status: 400 });
+    return apiError({ message: "Invalid calendar interval or offset", code: "VALIDATION_ERROR" }, { status: 400 });
   }
 
   // ── Owner / salon-scoped mode (G1, 2026-06-03): the dashboard passes ?salon_id.
@@ -91,8 +92,8 @@ export async function GET(request: NextRequest) {
     if (dateRange) q = q.gte("starts_at", dateRange.start).lt("starts_at", dateRange.end);
 
     const { data, error, count } = await q;
-    if (error) return NextResponse.json({ message: error.message, code: "DB_ERROR" }, { status: 500 });
-    if (calendar && count == null) return NextResponse.json({ message: "Calendar population unavailable", code: "DB_ERROR" }, { status: 500 });
+    if (error) return apiError({ message: "Could not load bookings", code: "DB_ERROR" }, { status: 500 });
+    if (calendar && count == null) return apiError({ message: "Calendar population unavailable", code: "DB_ERROR" }, { status: 500 });
 
     // Enrich customer_name from public_profiles (logged-in) or guest_name (guest booking).
     const userIds = [...new Set((data ?? []).map((b) => b.user_id).filter(Boolean) as string[])];
@@ -101,7 +102,7 @@ export async function GET(request: NextRequest) {
       const { data: profs, error: profileError } = await admin.from("public_profiles").select("id, display_name").in("id", userIds);
       if (calendar && profileError) {
         console.error("[bookings] calendar customer names unavailable:", profileError.message);
-        return NextResponse.json({ message: "Calendar customer names unavailable", code: "DB_ERROR" }, { status: 500 });
+        return apiError({ message: "Calendar customer names unavailable", code: "DB_ERROR" }, { status: 500 });
       }
       (profs ?? []).forEach((p) => { if (p.id) nameMap.set(p.id, p.display_name); });
     }
@@ -141,7 +142,7 @@ export async function GET(request: NextRequest) {
   if (status) query = query.eq("status", status);
 
   const { data, error, count } = await query;
-  if (error) return NextResponse.json({ message: error.message, code: "DB_ERROR" }, { status: 500 });
+  if (error) return apiError({ message: "Could not load bookings", code: "DB_ERROR" }, { status: 500 });
 
   return NextResponse.json({ items: data, total: count ?? 0, page, limit });
 }
@@ -195,7 +196,7 @@ export async function POST(request: NextRequest) {
 
   const body = await request.json();
   const { data: validated, error: valError } = validateBody(createBookingSchema, body);
-  if (valError) return NextResponse.json({ message: valError.message, code: "VALIDATION_ERROR" }, { status: 400 });
+  if (valError) return apiError({ message: valError.message, code: "VALIDATION_ERROR" }, { status: 400 });
 
   const { slot_id, salon_id, service_id, staff_member_id, starts_at, is_first_visit,
           referral_code, payment_method, guest_name, guest_phone, guest_email, extra_service_ids, customer_note,
@@ -213,7 +214,7 @@ export async function POST(request: NextRequest) {
   // Zod cannot see the session, so it keeps guest fields optional. The route enforces them:
   // no session => name + phone are required (the CHECK constraint is the DB-level backstop).
   if (isGuest && (!guest_name || !guest_phone)) {
-    return NextResponse.json(
+    return apiError(
       { message: "Guest bookings require name and phone", code: "GUEST_INFO_REQUIRED" },
       { status: 400 },
     );
@@ -253,13 +254,13 @@ export async function POST(request: NextRequest) {
 
   if (slotError) {
     console.error("[bookings] slot lookup failed", slotError.code);
-    return NextResponse.json({ message: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
+    return apiError({ message: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
   }
   let candidateSlots = (rows ?? []).filter(row => row.service_id === service_id &&
     (!salon_id || row.salon_id === salon_id) && Date.parse(row.starts_at) > Date.now() &&
     (!starts_at || Date.parse(row.starts_at) === Date.parse(starts_at)));
   if (!candidateSlots.length) {
-    return NextResponse.json({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
+    return apiError({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
   }
 
   // Hidden-salon gate (security review, 2026-09-04): this route never checked
@@ -274,7 +275,7 @@ export async function POST(request: NextRequest) {
     isAdmin: async () => (user?.id ? await isViewerAdmin(user.id) : false),
   });
   if (hiddenRefusal) {
-    return NextResponse.json({ error: hiddenRefusal.message }, { status: hiddenRefusal.status });
+    return apiError({ error: hiddenRefusal.message }, { status: hiddenRefusal.status });
   }
 
   // Phase E: pick the slot. Explicit slot_id or a specifically chosen staff → that one. "Any" staff
@@ -313,7 +314,7 @@ export async function POST(request: NextRequest) {
   // The booked slot must carry the same staff identity as the appointment for
   // the database exclusion constraint to apply. Never bind a manual slot here.
   if (slot_id && staff_member_id && staff_member_id !== slot.staff_member_id) {
-    return NextResponse.json({ message: "Stylist does not match this slot", code: "STAFF_SLOT_MISMATCH" }, { status: 400 });
+    return apiError({ message: "Stylist does not match this slot", code: "STAFF_SLOT_MISMATCH" }, { status: 400 });
   }
 
   // Phase 2 toggle enforcement (online booking off), vacation guard and the Phase D deposit/prepay
@@ -324,10 +325,10 @@ export async function POST(request: NextRequest) {
     paymentMethod: payment_method,
   });
   if (!salonGate.ok) {
-    return NextResponse.json({ message: salonGate.message, code: salonGate.code }, { status: salonGate.status });
+    return apiError({ message: salonGate.message, code: salonGate.code }, { status: salonGate.status });
   }
   if (isOnlinePay && !canTakeOnlinePayment(slot.salons ?? {})) {
-    return NextResponse.json({ message: "Online payment unavailable", code: "NOT_CONNECTED" }, { status: 409 });
+    return apiError({ message: "Online payment unavailable", code: "NOT_CONNECTED" }, { status: 409 });
   }
 
   // Resolve the entire cart before choosing "any" staff. A free first service
@@ -339,10 +340,10 @@ export async function POST(request: NextRequest) {
     selection = await loadBookingSelection(adminForAssign, {
       salonId: slotSalonId, serviceIds, optionIds: option_ids, bundle: !!bundle_id,
     });
-    if (!selection) return NextResponse.json({ message: "Service selection unavailable", code: "INVALID_SERVICE" }, { status: 400 });
+    if (!selection) return apiError({ message: "Service selection unavailable", code: "INVALID_SERVICE" }, { status: 400 });
     const { totalMinutes: minutes, primaryPrice: basePrice } = selection;
     const range = zurichCalendarRange(bookingDay, bookingDay);
-    if (!range) return NextResponse.json({ message: "Invalid appointment day", code: "INVALID_DATE" }, { status: 400 });
+    if (!range) return apiError({ message: "Invalid appointment day", code: "INVALID_DATE" }, { status: 400 });
     const fits = candidateSlots.some(row => row.staff_member_id)
       ? await loadBookingWindow(adminForAssign, { salonId: slotSalonId, serviceIds, staffId: staff_member_id, from: range.start, to: range.end })
       : null;
@@ -354,10 +355,10 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error("[bookings] selection or schedule lookup failed", error);
-    return NextResponse.json({ message: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
+    return apiError({ message: "Availability lookup failed", code: "DB_ERROR" }, { status: 503 });
   }
   if (!candidateSlots.length) {
-    return NextResponse.json({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
+    return apiError({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
   }
   slot = candidateSlots[0] as unknown as LooseSlot;
   if (!slot_id && !staff_member_id && (autoMethod !== "manual" || dailyLimitOn)) {
@@ -365,13 +366,13 @@ export async function POST(request: NextRequest) {
       method: autoMethod, dailyLimitOn, dailyLimit, salonId: slotSalonId, day: bookingDay,
     });
     if (!picked) {
-      return NextResponse.json({ message: "Alle Stylist:innen sind an diesem Tag ausgebucht.", code: "STAFF_DAILY_LIMIT" }, { status: 409 });
+      return apiError({ message: "Alle Stylist:innen sind an diesem Tag ausgebucht.", code: "STAFF_DAILY_LIMIT" }, { status: 409 });
     }
     slot = picked as unknown as LooseSlot;
   } else if (dailyLimitOn && slot.staff_member_id) {
     const cnt = await countStaffBookingsOnDay(adminForAssign, slotSalonId, slot.staff_member_id as string, bookingDay);
     if (cnt >= dailyLimit) {
-      return NextResponse.json({ message: "Diese:r Stylist:in ist an diesem Tag ausgebucht.", code: "STAFF_DAILY_LIMIT" }, { status: 409 });
+      return apiError({ message: "Diese:r Stylist:in ist an diesem Tag ausgebucht.", code: "STAFF_DAILY_LIMIT" }, { status: 409 });
     }
   }
 
@@ -394,7 +395,7 @@ export async function POST(request: NextRequest) {
   const primaryPrice = Number(slot.price_override ?? selection.primaryPrice);
   let price = Math.round(extrasAddons.reduce((sum, item) => sum + item.price, primaryPrice) * 100) / 100;
   if (!bundle_id && quoted_total_chf !== undefined && Math.round(quoted_total_chf * 100) !== Math.round(price * 100)) {
-    return NextResponse.json({ message: "Service price changed", code: "PRICE_CHANGED" }, { status: 409 });
+    return apiError({ message: "Service price changed", code: "PRICE_CHANGED" }, { status: 409 });
   }
   const firstVisit = is_first_visit ?? profile?.is_first_visit_default ?? true;
 
@@ -418,7 +419,7 @@ export async function POST(request: NextRequest) {
     });
     if (!result.ok) {
       if (result.code === "BUNDLE_READ_FAILED") {
-        return NextResponse.json({ message: "Bundle lookup failed", code: "DB_ERROR" }, { status: 503 });
+        return apiError({ message: "Bundle lookup failed", code: "DB_ERROR" }, { status: 503 });
       }
       // FIX-3: machine error code + message, matching EVERY other 400 in this route's
       // { message, code } shape (the client translates by `code`; `message` is the
@@ -428,7 +429,7 @@ export async function POST(request: NextRequest) {
       const message = result.code === "BUNDLE_MISMATCH"
         ? "Selected services do not match the bundle"
         : "Bundle not available";
-      return NextResponse.json({ message, code: result.code }, { status: 400 });
+      return apiError({ message, code: result.code }, { status: 400 });
     }
     const pricedBundle = result.bundle;
 
@@ -437,14 +438,14 @@ export async function POST(request: NextRequest) {
     price = pricedBundle.priceChf;
 
     if (pricedBundle.totalMinutes !== selection.totalMinutes) {
-      return NextResponse.json({ message: "Bundle changed", code: "BUNDLE_MISMATCH" }, { status: 409 });
+      return apiError({ message: "Bundle changed", code: "BUNDLE_MISMATCH" }, { status: 409 });
     }
     validBundleId = pricedBundle.id;
   }
 
   // Match the intent endpoint before holding inventory for an unpayable visit.
   if (isOnlinePay && (!Number.isFinite(price) || price < 0.5)) {
-    return NextResponse.json({ message: "Invalid booking price", code: "INVALID_PRICE" }, { status: 409 });
+    return apiError({ message: "Invalid booking price", code: "INVALID_PRICE" }, { status: 409 });
   }
 
   // SP-G2: an online-pay booking starts as "pending" (awaiting payment) with
@@ -496,7 +497,7 @@ export async function POST(request: NextRequest) {
     dupQuery = user ? dupQuery.eq("user_id", user.id) : dupQuery.eq("guest_phone", guest_phone!);
     const { data: dup } = await dupQuery;
     if (dup?.length) {
-      return NextResponse.json(
+      return apiError(
         { message: "Sie haben diesen Termin bereits gebucht.", code: "DUPLICATE_BOOKING" },
         { status: 409 },
       );
@@ -554,7 +555,7 @@ export async function POST(request: NextRequest) {
     // trigger's RAISE to a clean 409 for the race loser instead of a 500 (the trigger is live
     // but dormant today, 0 salons use the daily cap, so this is cheap race-loser politeness).
     if (bookingError.message?.includes("staff_daily_limit_reached")) {
-      return NextResponse.json(
+      return apiError(
         { error: "Diese:r Stylist:in ist an diesem Tag ausgebucht.", message: "Diese:r Stylist:in ist an diesem Tag ausgebucht.", code: "STYLIST_FULLY_BOOKED" },
         { status: 409 },
       );
@@ -568,9 +569,9 @@ export async function POST(request: NextRequest) {
     // constraint text stays server-side in the console.error only.
     if (bookingError.code === "23505" || bookingError.message?.includes("bookings_one_active_per_slot")) {
       console.error("[bookings] insert lost the race on bookings_one_active_per_slot:", bookingError);
-      return NextResponse.json({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
+      return apiError({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
     }
-    return NextResponse.json({ message: bookingError.message, code: "DB_ERROR" }, { status: 500 });
+    return apiError({ message: "Could not create booking", code: "DB_ERROR" }, { status: 500 });
   }
 
   // 5. Stamp the human order number (SP-2 generator + 23505 retry against the unique index).
@@ -615,13 +616,13 @@ export async function POST(request: NextRequest) {
       .delete().eq("id", booking.id).select("id");
     if (rollbackError || removed?.[0]?.id !== booking.id) {
       console.error("[bookings] failed to undo unclaimed booking", booking.id, rollbackError?.code);
-      return NextResponse.json({ message: "Booking could not be finalized", code: "ROLLBACK_FAILED" }, { status: 500 });
+      return apiError({ message: "Booking could not be finalized", code: "ROLLBACK_FAILED" }, { status: 500 });
     }
     if (slotUpdateError && slotUpdateError.code !== "23P01") {
       console.error("[bookings] slot claim failed", slotUpdateError.code);
-      return NextResponse.json({ message: "Booking could not be finalized", code: "DB_ERROR" }, { status: 503 });
+      return apiError({ message: "Booking could not be finalized", code: "DB_ERROR" }, { status: 503 });
     }
-    return NextResponse.json({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
+    return apiError({ message: "Slot not available", code: "SLOT_TAKEN" }, { status: 409 });
   }
 
   // 7. Send confirmation email to customer.
@@ -765,6 +766,6 @@ export async function POST(request: NextRequest) {
       data: booking,
       ...(isGuest ? { access_token: access?.raw, reference_code: referenceCode } : {}),
     },
-    { status: 201 },
+    { status: 201, headers: { Location: `/api/bookings/${encodeURIComponent(booking.id)}` } },
   );
 }

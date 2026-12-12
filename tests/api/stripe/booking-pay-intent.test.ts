@@ -203,7 +203,10 @@ describe("authorization and atomic quote refusal", () => {
     setup({ booking: booking(patch) });
     rpcResults.release_unpaid_booking = { data: BOOKING_ID, error: null };
     const result = await post();
-    expect(result).toMatchObject({ status, json: { code, released: true } });
+    expect(result).toMatchObject({
+      status,
+      json: { code, released: true, type: "about:blank", status, title: "Conflict", detail: result.json.error },
+    });
     expect(rpcCalls).toEqual([{ fn: "release_unpaid_booking", args: { p_booking_id: BOOKING_ID, p_user_id: null, p_slot_id: "slot1", p_updated_at: "2026-12-01T09:00:00Z" } }]);
     expect(piCreate).not.toHaveBeenCalled(); expect(piUpdate).not.toHaveBeenCalled();
   });
@@ -224,7 +227,10 @@ describe("authorization and atomic quote refusal", () => {
 
   it("releases an invalid below-minimum price before creating an intent", async () => {
     setup({ price: 0.49 }); rpcResults.release_unpaid_booking = { data: BOOKING_ID, error: null };
-    expect(await post()).toMatchObject({ status: 400, json: { code: "INVALID_PRICE", released: true } });
+    expect(await post()).toMatchObject({
+      status: 400,
+      json: { code: "INVALID_PRICE", released: true, type: "about:blank", status: 400, title: "Bad Request", detail: expect.any(String) },
+    });
     expect(piCreate).not.toHaveBeenCalled();
   });
 

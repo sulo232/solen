@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/supabase";
 import { stripe, toRappen } from "@/lib/stripe";
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   const parsedBody = bookingPayIntentSchema.safeParse(body);
   if (!parsedBody.success) {
-    return NextResponse.json({ error: "booking_id is required", code: "VALIDATION_ERROR" }, { status: 400 });
+    return apiError({ error: "booking_id is required", code: "VALIDATION_ERROR" }, { status: 400 });
   }
   const booking_id = parsedBody.data.booking_id;
   // Credits + voucher spend path: a voucher code offered fresh in THIS request's body (no
@@ -72,21 +73,21 @@ export async function POST(req: NextRequest) {
     .select("id, user_id, salon_id, service_id, slot_id, starts_at, staff_member_id, status, payment_status, payment_intent_id, guest_email, guest_name, extras_addons, promo_code, bundle_id, price_paid, updated_at, cancellation_reason, access_token_hash, access_token_expires_at")
     .eq("id", booking_id)
     .single();
-  if (!booking) return NextResponse.json({ error: "Booking not found", code: "NOT_FOUND" }, { status: 404 });
+  if (!booking) return apiError({ error: "Booking not found", code: "NOT_FOUND" }, { status: 404 });
 
   // An account booking belongs to its authenticated customer; a guest booking
   // requires its own scoped access token, even when a session is present.
   if (booking.user_id) {
     if (!userId || userId !== booking.user_id) {
-      return NextResponse.json({ error: "Not authorized for this booking", code: "FORBIDDEN" }, { status: 403 });
+      return apiError({ error: "Not authorized for this booking", code: "FORBIDDEN" }, { status: 403 });
     }
   } else if (!verifyAccessToken(parsedBody.data.access_token ?? "", booking.access_token_hash, booking.access_token_expires_at)) {
-    return NextResponse.json({ error: "Not authorized for this booking", code: "FORBIDDEN" }, { status: 403 });
+    return apiError({ error: "Not authorized for this booking", code: "FORBIDDEN" }, { status: 403 });
   }
 
   if (booking.status === "cancelled" && booking.cancellation_reason === "checkout_price_changed" &&
       booking.payment_status === "none" && !booking.payment_intent_id) {
-    return NextResponse.json({ error: "Booking price changed", code: "PRICE_CHANGED", released: true }, { status: 409 });
+    return apiError({ error: "Booking price changed", code: "PRICE_CHANGED", released: true }, { status: 409 });
   }
 
   const priceRefusal = async (error: string, code: "PRICE_CHANGED" | "INVALID_PRICE", status: number) => {
@@ -103,16 +104,16 @@ export async function POST(req: NextRequest) {
         console.error("[booking-pay-intent] unpaid booking release failed:", releaseError);
       }
     }
-    return NextResponse.json({ error, code, ...(released ? { released: true } : {}) }, { status });
+    return apiError({ error, code, ...(released ? { released: true } : {}) }, { status });
   };
 
   // Don't re-charge an already-paid booking (idempotent at the booking level).
   if (booking.payment_status === "paid") {
-    return NextResponse.json({ error: "Booking is already paid", code: "ALREADY_PAID" }, { status: 409 });
+    return apiError({ error: "Booking is already paid", code: "ALREADY_PAID" }, { status: 409 });
   }
   // Only a live booking awaiting payment can be charged.
   if (!["pending", "pending_approval", "confirmed"].includes(booking.status ?? "")) {
-    return NextResponse.json({ error: "Booking is not payable", code: "NOT_PAYABLE" }, { status: 409 });
+    return apiError({ error: "Booking is not payable", code: "NOT_PAYABLE" }, { status: 409 });
   }
 
   // 2. Salon must accept online payment.
@@ -121,9 +122,9 @@ export async function POST(req: NextRequest) {
     .select("name, stripe_account_id, accepts_online_payment, payment_mode, deposit_percent, member_commission_waiver_rate")
     .eq("id", booking.salon_id)
     .single();
-  if (!salon) return NextResponse.json({ error: "Salon not found", code: "NOT_FOUND" }, { status: 404 });
+  if (!salon) return apiError({ error: "Salon not found", code: "NOT_FOUND" }, { status: 404 });
   if (!salon.accepts_online_payment) {
-    return NextResponse.json({ error: "Salon does not accept online payments", code: "ONLINE_PAYMENT_NOT_ACCEPTED" }, { status: 400 });
+    return apiError({ error: "Salon does not accept online payments", code: "ONLINE_PAYMENT_NOT_ACCEPTED" }, { status: 400 });
   }
   // Connect guard (mirrors walk-in/pay-intent): without a connected account the PI below
   // would carry no transfer_data/application_fee, so the charge would land on the PLATFORM
@@ -136,7 +137,7 @@ export async function POST(req: NextRequest) {
     // online pay is testable on seed salons locally; production keeps the hard block
     // (the transfer_data block below is already conditional on stripe_account_id).
     if (process.env.NODE_ENV === "production") {
-      return NextResponse.json(
+      return apiError(
         { error: "Dieser Salon hat die Online-Zahlung noch nicht abgeschlossen. Bitte vor Ort bezahlen.", code: "NOT_CONNECTED" },
         { status: 409 },
       );
@@ -153,7 +154,7 @@ export async function POST(req: NextRequest) {
     .eq("id", booking.service_id)
     .single();
   if (serviceError && serviceError.code !== "PGRST116") {
-    return NextResponse.json({ error: "Service lookup failed", code: "DB_ERROR" }, { status: 503 });
+    return apiError({ error: "Service lookup failed", code: "DB_ERROR" }, { status: 503 });
   }
   if (!service || service.salon_id !== booking.salon_id || service.is_active === false) {
     return priceRefusal("Service no longer available", "PRICE_CHANGED", 409);
@@ -213,7 +214,7 @@ export async function POST(req: NextRequest) {
     });
     if (!bundleResult.ok) {
       if (bundleResult.code === "BUNDLE_READ_FAILED") {
-        return NextResponse.json({ error: "Bundle lookup failed", code: "DB_ERROR" }, { status: 503 });
+        return apiError({ error: "Bundle lookup failed", code: "DB_ERROR" }, { status: 503 });
       }
       return priceRefusal("Bundle no longer available", "PRICE_CHANGED", 409);
     }
@@ -364,7 +365,7 @@ export async function POST(req: NextRequest) {
       .eq("id", booking.slot_id)
       .single();
     if (!slot || (slot.status !== "booked" && slot.status !== "available") || (slot.booking_id && slot.booking_id !== booking.id)) {
-      return NextResponse.json({ error: "Slot no longer available", code: "SLOT_TAKEN" }, { status: 409 });
+      return apiError({ error: "Slot no longer available", code: "SLOT_TAKEN" }, { status: 409 });
     }
   }
 
@@ -402,7 +403,7 @@ export async function POST(req: NextRequest) {
     }
   } catch (err) {
     console.error("[booking-pay-intent] Stripe customer create/resolve failed:", err);
-    return NextResponse.json({ error: "Could not initialize payment", code: "PAYMENT_INIT_FAILED" }, { status: 500 });
+    return apiError({ error: "Could not initialize payment", code: "PAYMENT_INIT_FAILED" }, { status: 500 });
   }
 
   // 6. Platform commission (Connect destination charge).
@@ -570,7 +571,7 @@ export async function POST(req: NextRequest) {
         console.error("[booking-pay-intent] member-discount release after PI-create failure failed:", e);
       }
     }
-    return NextResponse.json({ error: "Could not create payment", code: "PAYMENT_INIT_FAILED" }, { status: 500 });
+    return apiError({ error: "Could not create payment", code: "PAYMENT_INIT_FAILED" }, { status: 500 });
   }
 
   // 9. Stamp the PI id onto the booking now so the webhook's booking_id-keyed
@@ -824,7 +825,7 @@ export async function POST(req: NextRequest) {
         }
       }
     }
-    return NextResponse.json({ error: "Could not create payment", code: "PAYMENT_INIT_FAILED" }, { status: 500 });
+    return apiError({ error: "Could not create payment", code: "PAYMENT_INIT_FAILED" }, { status: 500 });
   }
 
   const piChargeChf = finalChargeRappen / 100;

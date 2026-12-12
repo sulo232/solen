@@ -1,5 +1,6 @@
 export const dynamic = "force-dynamic";
 export const runtime = "edge";
+import { apiError } from "@/lib/api-error";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient, createAdminSupabaseClient } from "@/lib/supabase";
 import { SALON_CATEGORY_SLUGS } from "@/lib/validations";
@@ -787,7 +788,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ items, total: count ?? 0, page, limit }, { headers: ANON_CACHE_HEADERS });
   } catch (err) {
     console.error("[api/salons GET] error:", err);
-    return NextResponse.json({ error: "Internal error", code: "INTERNAL_ERROR" }, { status: 500 });
+    return apiError({ error: "Internal error", code: "INTERNAL_ERROR" }, { status: 500 });
   }
 }
 
@@ -799,7 +800,7 @@ export async function POST(request: NextRequest) {
 
     const supabase = await createServerSupabaseClient();
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return NextResponse.json({ error: "Unauthorized", code: "UNAUTHORIZED" }, { status: 401 });
+    if (!user) return apiError({ error: "Unauthorized", code: "UNAUTHORIZED" }, { status: 401 });
 
     const banned = await checkUserBanned(user.id);
     if (banned) return banned;
@@ -810,7 +811,7 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { data: validated, error: valError } = validateBody(createSalonSchema, body);
     if (valError) {
-      return NextResponse.json({ message: valError.message, code: "VALIDATION_ERROR" }, { status: 400 });
+      return apiError({ message: valError.message, code: "VALIDATION_ERROR" }, { status: 400 });
     }
 
     const {
@@ -898,13 +899,13 @@ export async function POST(request: NextRequest) {
       }
       if (insertErr && !insertErr.message?.includes("duplicate") && !insertErr.message?.includes("unique")) {
         console.error("[api/salons POST] salon insert:", insertErr.message);
-        return NextResponse.json({ error: "Failed to create salon", message: insertErr.message, code: "DB_ERROR" }, { status: 500 });
+        return apiError({ error: "Failed to create salon", message: "Failed to create salon", code: "DB_ERROR" }, { status: 500 });
       }
     }
 
     if (!salon) {
       console.error("[api/salons POST] slug collision after 3 attempts");
-      return NextResponse.json({ error: "Failed to create salon", code: "DB_ERROR" }, { status: 500 });
+      return apiError({ error: "Failed to create salon", code: "DB_ERROR" }, { status: 500 });
     }
 
     const salonId = salon.id;
@@ -1042,7 +1043,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ id: salonId, slug });
   } catch (err) {
     console.error("[api/salons POST] error:", err);
-    return NextResponse.json({ error: "Internal error", code: "INTERNAL_ERROR" }, { status: 500 });
+    return apiError({ error: "Internal error", code: "INTERNAL_ERROR" }, { status: 500 });
   }
 }
 
